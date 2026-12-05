@@ -864,16 +864,17 @@ proc addCustomProperty*(wb: Workbook, name: string, value: string,
 proc protectSheet*(sheet: Sheet, password = "",
                    allowFormatting = false, allowSorting = false,
                    allowAutoFilter = false) =
-  ## Protect the sheet. With a `password`, the legacy XOR hash is stored so Excel
-  ## accepts it; the `allow*` flags unprotect the matching operations.
-  var spec = XlSheetProtectionSpec(sheet: true)
+  ## Protect the sheet. With a `password`, the legacy hash is stored so Excel
+  ## accepts it; the `allow*` flags permit the matching operations.
+  var spec = SheetProtection(enabled: true, allowed: defaultAllowed())
   if password.len > 0:
     spec.password = legacyPasswordHash(password)
-  spec.formatCells = allowFormatting
-  spec.formatColumns = allowFormatting
-  spec.formatRows = allowFormatting
-  spec.sort = allowSorting
-  spec.autoFilter = allowAutoFilter
+  if allowFormatting:
+    spec.allowed.incl {paFormatCells, paFormatColumns, paFormatRows}
+  if allowSorting:
+    spec.allowed.incl paSort
+  if allowAutoFilter:
+    spec.allowed.incl paAutoFilter
   let bs = sheet.ensureSheet()
   bs.document.protection = spec
   bs.dirty = true
@@ -881,14 +882,14 @@ proc protectSheet*(sheet: Sheet, password = "",
 proc unprotectSheet*(sheet: Sheet) =
   ## Remove sheet protection.
   let bs = sheet.ensureSheet()
-  bs.document.protection = XlSheetProtectionSpec(sheet: false)
+  bs.document.protection = SheetProtection()
   bs.dirty = true
 
 proc protectWorkbook*(wb: Workbook, password = "",
                       lockStructure = true, lockWindows = false) =
   ## Protect the workbook structure (and optionally windows).
-  var spec = XlWorkbookProtectionSpec(lockStructure: lockStructure,
-                                      lockWindows: lockWindows)
+  var spec = WorkbookProtection(lockStructure: lockStructure,
+                                lockWindows: lockWindows)
   if password.len > 0:
     spec.password = legacyPasswordHash(password)
   wb.doc.workbookProtection = spec
@@ -966,14 +967,14 @@ proc put*(r: Range, values: openArray[Value]) =
         Cell(sheet: r.sheet, row: row, col: col)[] = values[i]
         inc i
 
-proc protectSheet*(sheet: Sheet, spec: XlSheetProtectionSpec) =
-  ## Protect the sheet using a full `<sheetProtection>` spec.
+proc protectSheet*(sheet: Sheet, spec: SheetProtection) =
+  ## Protect the sheet using a full `SheetProtection` value.
   let bs = sheet.ensureSheet()
   bs.document.protection = spec
   bs.dirty = true
 
-proc protectWorkbook*(wb: Workbook, spec: XlWorkbookProtectionSpec) =
-  ## Protect the workbook using a full `<workbookProtection>` spec.
+proc protectWorkbook*(wb: Workbook, spec: WorkbookProtection) =
+  ## Protect the workbook using a full `WorkbookProtection` value.
   wb.doc.workbookProtection = spec
   wb.doc.protectWorkbook = true
 

@@ -1143,49 +1143,43 @@ proc setHeaderFooter*(writer: XlStreamingWriter,
   writer.writeSheetElement(sekHeaderFooter, fragment)
 
 proc sheetProtectionXml(p: readerTypes.XlStreamSheetProtection): string =
-  result = "<sheetProtection"
-  template addOptBool(name: string, v: Option[bool]) =
-    if v.isSome:
-      result.add(' ')
-      result.add(name)
-      result.add(if v.get: "=\"1\"" else: "=\"0\"")
-  addOptBool("sheet", p.sheet)
-  addOptBool("objects", p.objects)
-  addOptBool("scenarios", p.scenarios)
-  addOptBool("selectLockedCells", p.selectLockedCells)
-  addOptBool("selectUnlockedCells", p.selectUnlockedCells)
-  addOptBool("formatCells", p.formatCells)
-  addOptBool("formatColumns", p.formatColumns)
-  addOptBool("formatRows", p.formatRows)
-  addOptBool("insertColumns", p.insertColumns)
-  addOptBool("insertRows", p.insertRows)
-  addOptBool("insertHyperlinks", p.insertHyperlinks)
-  addOptBool("deleteColumns", p.deleteColumns)
-  addOptBool("deleteRows", p.deleteRows)
-  addOptBool("sort", p.sort)
-  addOptBool("autoFilter", p.autoFilter)
-  addOptBool("pivotTables", p.pivotTables)
-  if p.password.isSome and p.password.get.len > 0:
-    result.add(" password=\"")
-    addEscapedAttr(result, p.password.get)
-    result.add('"')
-  if p.algorithmName.isSome and p.algorithmName.get.len > 0:
-    result.add(" algorithmName=\"")
-    addEscapedAttr(result, p.algorithmName.get)
-    result.add('"')
-  if p.hashValue.isSome and p.hashValue.get.len > 0:
-    result.add(" hashValue=\"")
-    addEscapedAttr(result, p.hashValue.get)
-    result.add('"')
-  if p.saltValue.isSome and p.saltValue.get.len > 0:
-    result.add(" saltValue=\"")
-    addEscapedAttr(result, p.saltValue.get)
-    result.add('"')
-  if p.spinCount.isSome:
-    result.add(" spinCount=\"")
-    result.add($p.spinCount.get)
-    result.add('"')
-  result.add("/>")
+  ## Serialize `<sheetProtection>` from the allowed-action model. An allowed
+  ## editing action is written as `="0"`; a locked one is omitted (its default).
+  result = "<sheetProtection sheet=\"1\""
+  if p.objects: result.add " objects=\"1\""
+  if p.scenarios: result.add " scenarios=\"1\""
+  for action in ProtectedAction:
+    if action notin {paSelectLockedCells, paSelectUnlockedCells} and
+       action in p.allowed:
+      result.add ' '
+      result.add ooxmlAttribute(action)
+      result.add "=\"0\""
+    elif action in {paSelectLockedCells, paSelectUnlockedCells} and
+         action notin p.allowed:
+      result.add ' '
+      result.add ooxmlAttribute(action)
+      result.add "=\"1\""
+  if p.password.len > 0:
+    result.add " password=\""
+    addEscapedAttr(result, p.password)
+    result.add '"'
+  if p.algorithmName.len > 0:
+    result.add " algorithmName=\""
+    addEscapedAttr(result, p.algorithmName)
+    result.add '"'
+  if p.hashValue.len > 0:
+    result.add " hashValue=\""
+    addEscapedAttr(result, p.hashValue)
+    result.add '"'
+  if p.saltValue.len > 0:
+    result.add " saltValue=\""
+    addEscapedAttr(result, p.saltValue)
+    result.add '"'
+  if p.spinCount > 0:
+    result.add " spinCount=\""
+    result.add($p.spinCount)
+    result.add '"'
+  result.add "/>"
 
 proc setSheetProtection*(writer: XlStreamingWriter,
                          protection: readerTypes.XlStreamSheetProtection) =
@@ -2957,32 +2951,27 @@ proc packageRelsXml(hasCustomProperties: bool): string =
 
 proc workbookProtectionXml(p: readerTypes.XlStreamWorkbookProtection): string =
   result = "<workbookProtection"
-  template addOptBool(name: string, v: Option[bool]) =
-    if v.isSome:
-      result.add(' ')
-      result.add(name)
-      result.add(if v.get: "=\"1\"" else: "=\"0\"")
-  addOptBool("lockStructure", p.lockStructure)
-  addOptBool("lockWindows", p.lockWindows)
-  if p.workbookPassword.isSome and p.workbookPassword.get.len > 0:
+  if p.lockStructure: result.add " lockStructure=\"1\""
+  if p.lockWindows: result.add " lockWindows=\"1\""
+  if p.password.len > 0:
     result.add(" workbookPassword=\"")
-    addEscapedAttr(result, p.workbookPassword.get)
+    addEscapedAttr(result, p.password)
     result.add('"')
-  if p.workbookAlgorithmName.isSome and p.workbookAlgorithmName.get.len > 0:
+  if p.algorithmName.len > 0:
     result.add(" workbookAlgorithmName=\"")
-    addEscapedAttr(result, p.workbookAlgorithmName.get)
+    addEscapedAttr(result, p.algorithmName)
     result.add('"')
-  if p.workbookHashValue.isSome and p.workbookHashValue.get.len > 0:
+  if p.hashValue.len > 0:
     result.add(" workbookHashValue=\"")
-    addEscapedAttr(result, p.workbookHashValue.get)
+    addEscapedAttr(result, p.hashValue)
     result.add('"')
-  if p.workbookSaltValue.isSome and p.workbookSaltValue.get.len > 0:
+  if p.saltValue.len > 0:
     result.add(" workbookSaltValue=\"")
-    addEscapedAttr(result, p.workbookSaltValue.get)
+    addEscapedAttr(result, p.saltValue)
     result.add('"')
-  if p.workbookSpinCount.isSome:
+  if p.spinCount > 0:
     result.add(" workbookSpinCount=\"")
-    result.add($p.workbookSpinCount.get)
+    result.add($p.spinCount)
     result.add('"')
   result.add("/>")
 

@@ -64,7 +64,7 @@ type
       ## Number of media parts assigned so far in this document.
     properties*: XlDocProperties
       ## Core/extended/custom document properties; written when `touched`.
-    workbookProtection*: XlWorkbookProtectionSpec
+    workbookProtection*: WorkbookProtection
       ## Workbook protection; written into `xl/workbook.xml` when set.
     protectWorkbook*: bool
       ## Whether `workbookProtection` should be written.

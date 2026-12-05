@@ -647,81 +647,9 @@ proc customPropertiesXml*(p: XlDocProperties): string =
 # Protection
 # ----------------------------------------------------------------------------
 
-type
-  XlSheetProtectionSpec* = object
-    ## `<sheetProtection>` attributes. `use* = true` writes the `=1` flag; the
-    ## operation flags are only written when `lockedExceptions` is non-empty,
-    ## matching Excel (absent flags default to "protected").
-    sheet*: bool
-      ## Protect the sheet (`sheet="1"`).
-    objects*, scenarios*: bool
-    formatCells*, formatColumns*, formatRows*: bool
-    insertColumns*, insertRows*, insertHyperlinks*: bool
-    deleteColumns*, deleteRows*: bool
-    sort*, autoFilter*, pivotTables*: bool
-    selectLockedCells*, selectUnlockedCells*: bool
-      ## When true, selecting is allowed (`=0` is *not* written; Excel writes the
-      ## attribute only to grant the permission, so these are inverted below).
-    password*: string
-      ## Legacy XOR hash (hex) or "" for none.
-    algorithmName*, hashValue*, saltValue*: string
-      ## Modern SHA protection fields, or "".
-    spinCount*: int
-      ## Modern spin count; 0 omits it.
-
-proc sheetProtectionXml*(p: XlSheetProtectionSpec): string =
-  ## `<sheetProtection .../>`, or "" when the sheet is not protected.
-  if not p.sheet and p.password.len == 0 and p.hashValue.len == 0:
-    return ""
-  result = "<sheetProtection sheet=\"1\""
-  template flag(name: string, v: bool) =
-    if v: result.add " " & name & "=\"1\""
-  flag("objects", p.objects)
-  flag("scenarios", p.scenarios)
-  if p.formatCells: result.add " formatCells=\"0\""
-  if p.formatColumns: result.add " formatColumns=\"0\""
-  if p.formatRows: result.add " formatRows=\"0\""
-  if p.insertColumns: result.add " insertColumns=\"0\""
-  if p.insertRows: result.add " insertRows=\"0\""
-  if p.insertHyperlinks: result.add " insertHyperlinks=\"0\""
-  if p.deleteColumns: result.add " deleteColumns=\"0\""
-  if p.deleteRows: result.add " deleteRows=\"0\""
-  if p.sort: result.add " sort=\"0\""
-  if p.autoFilter: result.add " autoFilter=\"0\""
-  if p.pivotTables: result.add " pivotTables=\"0\""
-  if p.selectLockedCells: result.add " selectLockedCells=\"0\""
-  if p.selectUnlockedCells: result.add " selectUnlockedCells=\"0\""
-  if p.password.len > 0:
-    result.add " password=\"" & p.password & "\""
-  if p.hashValue.len > 0:
-    result.add " algorithmName=\"" & p.algorithmName & "\" hashValue=\"" &
-      p.hashValue & "\" saltValue=\"" & p.saltValue & "\" spinCount=\"" &
-      $p.spinCount & "\""
-  result.add "/>"
-
-type
-  XlWorkbookProtectionSpec* = object
-    ## `<workbookProtection>` attributes.
-    lockStructure*, lockWindows*: bool
-    password*: string
-    algorithmName*, hashValue*, saltValue*: string
-    spinCount*: int
-
-proc workbookProtectionXml*(p: XlWorkbookProtectionSpec): string =
-  ## `<workbookProtection .../>`, or "" when nothing is protected.
-  if not p.lockStructure and not p.lockWindows and p.password.len == 0 and
-     p.hashValue.len == 0:
-    return ""
-  result = "<workbookProtection"
-  if p.lockStructure: result.add " lockStructure=\"1\""
-  if p.lockWindows: result.add " lockWindows=\"1\""
-  if p.password.len > 0: result.add " workbookPassword=\"" & p.password & "\""
-  if p.hashValue.len > 0:
-    result.add " workbookAlgorithmName=\"" & p.algorithmName &
-      "\" workbookHashValue=\"" & p.hashValue &
-      "\" workbookSaltValue=\"" & p.saltValue &
-      "\" workbookSpinCount=\"" & $p.spinCount & "\""
-  result.add "/>"
+import ../core/sheetprotection
+import ../core/workbookprotection
+export sheetprotection, workbookprotection
 
 proc setCoreField(xml, element, value: string, insertBefore: string): string =
   ## Replace `<element>...</element>` (or a self-closing/empty form) in `xml`

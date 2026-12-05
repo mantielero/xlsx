@@ -84,7 +84,7 @@ type
       ## Relationship id assigned to the VML drawing for `<legacyDrawing>`.
     images*: seq[XlImageSpec]
       ## Pictures (written as a drawing part + `<drawing>`).
-    protection*: XlSheetProtectionSpec
+    protection*: SheetProtection
       ## Sheet protection (written as `<sheetProtection>`).
     drawingRId*: string
       ## Relationship id assigned to the drawing part for `<drawing>`.
