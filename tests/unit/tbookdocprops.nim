@@ -51,9 +51,9 @@ block: # sheet protection stores a verifiable legacy hash
   let sheet = partXml(path, "xl/worksheets/sheet1.xml")
   doAssert "<sheetProtection sheet=\"1\"" in sheet
   doAssert "sort=\"0\"" in sheet
-  let hash = legacySheetPasswordHash("secret")
+  let hash = legacyPasswordHash("secret")
   doAssert ("password=\"" & hash & "\"") in sheet
-  doAssert verifyLegacySheetPassword("secret", hash)
+  doAssert verifyLegacyPassword("secret", hash)
   removeFile(path)
 
 block: # workbook protection locks the structure
@@ -65,7 +65,7 @@ block: # workbook protection locks the structure
   wb.close()
   let wx = partXml(path, "xl/workbook.xml")
   doAssert "<workbookProtection lockStructure=\"1\"" in wx
-  doAssert ("workbookPassword=\"" & legacySheetPasswordHash("boss") & "\"") in wx
+  doAssert ("workbookPassword=\"" & legacyPasswordHash("boss") & "\"") in wx
   removeFile(path)
 
 block: # unprotect removes sheet protection

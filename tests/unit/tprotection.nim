@@ -149,11 +149,11 @@ block: # stream reader reads v2-written protection
   removeDir(dir)
 
 block: # legacy XOR hash helpers
-  doAssert legacySheetPasswordHash("password") == "83AF"
-  doAssert legacySheetPasswordHash("test") == "CBEB"
-  doAssert verifyLegacySheetPassword("password", "83AF")
-  doAssert verifyLegacySheetPassword("password", "83af")
-  doAssert not verifyLegacySheetPassword("wrong", "83AF")
+  doAssert legacyPasswordHash("password") == "83AF"
+  doAssert legacyPasswordHash("test") == "CBEB"
+  doAssert verifyLegacyPassword("password", "83AF")
+  doAssert verifyLegacyPassword("password", "83af")
+  doAssert not verifyLegacyPassword("wrong", "83AF")
 
 block: # modern SHA-512 hash helpers
   let salt = @[byte 1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16]

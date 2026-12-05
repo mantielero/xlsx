@@ -868,7 +868,7 @@ proc protectSheet*(sheet: Sheet, password = "",
   ## accepts it; the `allow*` flags unprotect the matching operations.
   var spec = XlSheetProtectionSpec(sheet: true)
   if password.len > 0:
-    spec.password = legacySheetPasswordHash(password)
+    spec.password = legacyPasswordHash(password)
   spec.formatCells = allowFormatting
   spec.formatColumns = allowFormatting
   spec.formatRows = allowFormatting
@@ -890,7 +890,7 @@ proc protectWorkbook*(wb: Workbook, password = "",
   var spec = XlWorkbookProtectionSpec(lockStructure: lockStructure,
                                       lockWindows: lockWindows)
   if password.len > 0:
-    spec.password = legacySheetPasswordHash(password)
+    spec.password = legacyPasswordHash(password)
   wb.doc.workbookProtection = spec
   wb.doc.protectWorkbook = true
 
