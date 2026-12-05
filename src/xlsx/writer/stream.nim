@@ -558,8 +558,6 @@ proc setProperties*(writer: XlStreamingWriter,
   for item in properties.custom:
     if item.name.len == 0:
       failWrite("custom property name must not be empty")
-    if item.kind == readerTypes.xcptUnknown:
-      failWrite("unsupported custom property kind: " & item.name)
   writer.properties = properties
   writer.hasProperties = true
 
@@ -3067,12 +3065,13 @@ proc addCoreField(result: var string, tag, value: string) =
   result.add(tag)
   result.add(">")
 
-proc addCoreDateField(result: var string, tag, value: string) =
-  if value.len == 0: return
+proc addCoreDateField(result: var string, tag: string, value: DateTime,
+                     present: bool) =
+  if not present: return
   result.add("<dcterms:")
   result.add(tag)
   result.add(" xsi:type=\"dcterms:W3CDTF\">")
-  addEscapedText(result, value)
+  addEscapedText(result, value.utc.format("yyyy-MM-dd'T'HH:mm:ss'Z'"))
   result.add("</dcterms:")
   result.add(tag)
   result.add(">")
@@ -3095,8 +3094,8 @@ proc corePropertiesXml(properties: readerTypes.XlDocumentProperties): string =
   result.addCoreField("cp:keywords", properties.keywords)
   result.addCoreField("dc:description", properties.description)
   result.addCoreField("cp:lastModifiedBy", properties.lastModifiedBy)
-  result.addCoreDateField("created", properties.created)
-  result.addCoreDateField("modified", properties.modified)
+  result.addCoreDateField("created", properties.created, properties.hasCreated)
+  result.addCoreDateField("modified", properties.modified, properties.hasModified)
   result.addCoreField("cp:category", properties.category)
   result.addCoreField("cp:contentStatus", properties.contentStatus)
   result.add("</cp:coreProperties>")
@@ -3105,7 +3104,7 @@ proc defaultCorePropertiesXml(): string =
   XmlHeader & "<cp:coreProperties xmlns:cp=\"" & CoreNamespace &
     "\" xmlns:dc=\"" & DublinCoreNamespace & "\" xmlns:dcterms=\"" &
     DublinTermsNamespace & "\" xmlns:xsi=\"" & SchemaInstanceNamespace &
-    "\"><dc:creator>xl</dc:creator><cp:lastModifiedBy>xl</cp:lastModifiedBy>" &
+    "\"><dc:creator>xlsx</dc:creator><cp:lastModifiedBy>xlsx</cp:lastModifiedBy>" &
     "</cp:coreProperties>"
 
 proc appPropertiesXml(properties: readerTypes.XlDocumentProperties): string =
@@ -3130,7 +3129,7 @@ proc appPropertiesXml(properties: readerTypes.XlDocumentProperties): string =
 
 proc defaultAppPropertiesXml(): string =
   XmlHeader & "<Properties xmlns=\"" & ExtendedPropertiesNamespace &
-    "\"><Application>xl</Application></Properties>"
+    "\"><Application>xlsx</Application></Properties>"
 
 proc customPropertiesXml(properties: readerTypes.XlDocumentProperties): string =
   result = newStringOfCap(512)
@@ -3142,11 +3141,10 @@ proc customPropertiesXml(properties: readerTypes.XlDocumentProperties): string =
   result.add("\">")
   for i, item in properties.custom:
     let tag = case item.kind
-      of readerTypes.xcptText: "lpwstr"
-      of readerTypes.xcptNumber: "r8"
-      of readerTypes.xcptBoolean: "bool"
-      of readerTypes.xcptDate: "date"
-      else: failWrite("unsupported custom property kind: " & item.name)
+      of readerTypes.dpText: "lpwstr"
+      of readerTypes.dpNumber: "r8"
+      of readerTypes.dpBoolean: "bool"
+      of readerTypes.dpDate: "date"
     result.add("<property fmtid=\"")
     result.add(CustomPropertyFormatId)
     result.add("\" pid=\"")
@@ -3156,7 +3154,7 @@ proc customPropertiesXml(properties: readerTypes.XlDocumentProperties): string =
     result.add("\"><vt:")
     result.add(tag)
     result.add(">")
-    addEscapedText(result, item.value)
+    addEscapedText(result, item.text)
     result.add("</vt:")
     result.add(tag)
     result.add("></property>")

@@ -11,7 +11,7 @@
 ## depending on the reader or writer. Formula text is `_xlfn.`-qualified the
 ## same way the streaming writer does it.
 
-import std/strutils
+import std/[strutils, times]
 import ../formula/future
 
 type
@@ -554,34 +554,8 @@ proc imageDrawingRelsXml*(items: openArray[(string, string)]): string =
 # Document properties
 # ----------------------------------------------------------------------------
 
-type
-  XlDocPropertyKind* = enum
-    ## The value type of a custom property.
-    xdpText, xdpNumber, xdpBoolean, xdpDate
-
-  XlDocProperty* = object
-    ## One `<property>` in `docProps/custom.xml`.
-    name*: string
-    kind*: XlDocPropertyKind
-    value*: string
-      ## The value rendered as text (dates as ISO-8601).
-
-  XlDocProperties* = object
-    ## Core, extended and custom document properties.
-    title*: string
-    subject*: string
-    creator*: string
-    keywords*: string
-    description*: string
-    lastModifiedBy*: string
-    created*: string
-      ## ISO-8601 timestamp (e.g. `"2024-03-15T00:00:00Z"`).
-    modified*: string
-    application*: string
-    company*: string
-    custom*: seq[XlDocProperty]
-    touched*: bool
-      ## Whether any field was set (so core/app are only rewritten then).
+import ../core/docprops
+export docprops
 
 proc xmlEscape*(s: string): string =
   ## Escape `&`, `<` and `>` for element text.
@@ -593,7 +567,7 @@ proc xmlEscape*(s: string): string =
     of '>': result.add "&gt;"
     else: result.add c
 
-proc corePropertiesXml*(p: XlDocProperties): string =
+proc corePropertiesXml*(p: DocProperties): string =
   ## `docProps/core.xml` content.
   result = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" &
     "<cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\"" &
@@ -607,17 +581,17 @@ proc corePropertiesXml*(p: XlDocProperties): string =
   if p.description.len > 0: result.add "<dc:description>" & xmlEscape(p.description) & "</dc:description>"
   if p.lastModifiedBy.len > 0:
     result.add "<cp:lastModifiedBy>" & xmlEscape(p.lastModifiedBy) & "</cp:lastModifiedBy>"
-  if p.created.len > 0:
+  if p.hasCreated:
     result.add "<dcterms:created xsi:type=\"dcterms:W3CDTF\">" &
-      xmlEscape(p.created) & "</dcterms:created>"
-  if p.modified.len > 0:
+      p.created.format("yyyy-MM-dd'T'HH:mm:ss'Z'") & "</dcterms:created>"
+  if p.hasModified:
     result.add "<dcterms:modified xsi:type=\"dcterms:W3CDTF\">" &
-      xmlEscape(p.modified) & "</dcterms:modified>"
+      p.modified.format("yyyy-MM-dd'T'HH:mm:ss'Z'") & "</dcterms:modified>"
   result.add "</cp:coreProperties>"
 
-proc appPropertiesXml*(p: XlDocProperties): string =
+proc appPropertiesXml*(p: DocProperties): string =
   ## `docProps/app.xml` content.
-  let app = if p.application.len > 0: p.application else: "xl"
+  let app = if p.application.len > 0: p.application else: "xlsx"
   result = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" &
     "<Properties xmlns=\"http://schemas.openxmlformats.org/officeDocument/2006/extended-properties\">" &
     "<Application>" & xmlEscape(app) & "</Application>"
@@ -625,7 +599,7 @@ proc appPropertiesXml*(p: XlDocProperties): string =
     result.add "<Company>" & xmlEscape(p.company) & "</Company>"
   result.add "</Properties>"
 
-proc customPropertiesXml*(p: XlDocProperties): string =
+proc customPropertiesXml*(p: DocProperties): string =
   ## `docProps/custom.xml` content, or "" when there are no custom properties.
   if p.custom.len == 0: return ""
   const fmtid = "{D5CDD505-2E9C-101B-9397-08002B2CF9AE}"
@@ -634,13 +608,13 @@ proc customPropertiesXml*(p: XlDocProperties): string =
     " xmlns:vt=\"http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes\">"
   for i, item in p.custom:
     let tag = case item.kind
-      of xdpText: "lpwstr"
-      of xdpNumber: "r8"
-      of xdpBoolean: "bool"
-      of xdpDate: "date"
+      of dpText: "lpwstr"
+      of dpNumber: "r8"
+      of dpBoolean: "bool"
+      of dpDate: "date"
     result.add "<property fmtid=\"" & fmtid & "\" pid=\"" & $(i + 2) &
       "\" name=\"" & xmlEscape(item.name) & "\"><vt:" & tag & ">" &
-      xmlEscape(item.value) & "</vt:" & tag & "></property>"
+      xmlEscape(item.text) & "</vt:" & tag & "></property>"
   result.add "</Properties>"
 
 # ----------------------------------------------------------------------------
@@ -674,7 +648,7 @@ proc setCoreField(xml, element, value: string, insertBefore: string): string =
   xml[0 ..< anchor] & "<" & element & ">" & xmlEscape(value) &
     "</" & element & ">" & xml[anchor .. ^1]
 
-proc mergeCoreProperties*(original: string, p: XlDocProperties): string =
+proc mergeCoreProperties*(original: string, p: DocProperties): string =
   ## Apply the non-empty fields of `p` to an existing `core.xml`, leaving all
   ## other elements (language, revision, contentStatus, ...) untouched.
   result = original
@@ -692,9 +666,9 @@ proc mergeCoreProperties*(original: string, p: XlDocProperties): string =
   if p.lastModifiedBy.len > 0:
     result = setCoreField(result, "cp:lastModifiedBy", p.lastModifiedBy,
                           "</cp:coreProperties>")
-  if p.created.len > 0:
-    result = setCoreField(result, "dcterms:created", p.created,
-                          "</cp:coreProperties>")
-  if p.modified.len > 0:
-    result = setCoreField(result, "dcterms:modified", p.modified,
-                          "</cp:coreProperties>")
+  if p.hasCreated:
+    result = setCoreField(result, "dcterms:created",
+      p.created.format("yyyy-MM-dd'T'HH:mm:ss'Z'"), "</cp:coreProperties>")
+  if p.hasModified:
+    result = setCoreField(result, "dcterms:modified",
+      p.modified.format("yyyy-MM-dd'T'HH:mm:ss'Z'"), "</cp:coreProperties>")

@@ -25,7 +25,8 @@ import ../xmlio/spandom
 import ../xmlio/tokenizer
 import ../core/sheetprotection
 import ../core/workbookprotection
-export sheetprotection, workbookprotection
+import ../core/docprops
+export sheetprotection, workbookprotection, docprops
 
 const
   MaxRows = 1_048_576
@@ -572,42 +573,9 @@ type
     partName*: string
       ## OPC part that supplied this note.
 
-  XlCustomPropertyType* = enum
-    ## Value type of a custom document property.
-    xcptText
-      ## A `vt:lpstr` or `vt:lpwstr` value.
-    xcptNumber
-      ## An integer or floating-point `vt` value.
-    xcptBoolean
-      ## A `vt:bool` value.
-    xcptDate
-      ## A `vt:date`/`vt:filetime` value; the raw text is kept.
-    xcptUnknown
-      ## An unrecognised `vt` element; the raw text is still available.
-
-  XlCustomProperty* = object
-    ## One `<property>` from `docProps/custom.xml`.
-    name*: string
-    value*: string
-      ## Text of the typed value child, decoded by the XML tokenizer.
-    kind*: XlCustomPropertyType
-
-  XlDocumentProperties* = object
-    ## Core, extended and custom document properties of a workbook.
-    title*: string
-    subject*: string
-    creator*: string
-    keywords*: string
-    description*: string
-    lastModifiedBy*: string
-    created*: string
-    modified*: string
-    category*: string
-    contentStatus*: string
-    application*: string
-    manager*: string
-    company*: string
-    custom*: seq[XlCustomProperty]
+  XlCustomPropertyType* = DocPropertyKind
+  XlCustomProperty* = CustomProperty
+  XlDocumentProperties* = DocProperties
 
   XlImageAnchorKind* = enum
     ## Anchor model used by a worksheet picture.
@@ -3074,11 +3042,11 @@ proc propertyNodeText(node: XlSpandomNode): string =
 
 proc customPropertyKind(localName: string): XlCustomPropertyType =
   case localName
-  of "lpstr", "lpwstr": xcptText
-  of "i1", "i2", "i4", "i8", "int", "r4", "r8", "decimal": xcptNumber
-  of "bool": xcptBoolean
-  of "date", "filetime": xcptDate
-  else: xcptUnknown
+  of "lpstr", "lpwstr": dpText
+  of "i1", "i2", "i4", "i8", "int", "r4", "r8", "decimal": dpNumber
+  of "bool": dpBoolean
+  of "date", "filetime": dpDate
+  else: dpText
 
 proc parseCustomProperties(partName, xml: string): seq[XlCustomProperty] =
   var doc: XlXmlSpanDom
@@ -3094,7 +3062,14 @@ proc parseCustomProperties(partName, xml: string): seq[XlCustomProperty] =
       if valueNode.name.len == 0:
         continue
       item.kind = customPropertyKind(valueNode.localName)
-      item.value = propertyNodeText(valueNode)
+      item.text = propertyNodeText(valueNode)
+      case item.kind
+      of dpNumber:
+        try: item.number = parseFloat(item.text) except ValueError: discard
+      of dpBoolean:
+        item.boolean = item.text.toLowerAscii in ["1", "true"]
+      else:
+        discard
       break
     result.add item
 
@@ -3112,8 +3087,14 @@ proc readCoreProperties(partName, xml: string,
   props.keywords = propertyNodeText(root.findChild("keywords"))
   props.description = propertyNodeText(root.findChild("description"))
   props.lastModifiedBy = propertyNodeText(root.findChild("lastModifiedBy"))
-  props.created = propertyNodeText(root.findChild("created"))
-  props.modified = propertyNodeText(root.findChild("modified"))
+  let createdText = propertyNodeText(root.findChild("created"))
+  if createdText.len > 0:
+    try: props.created = parseIsoDateTime(createdText); props.hasCreated = true
+    except CatchableError: discard
+  let modifiedText = propertyNodeText(root.findChild("modified"))
+  if modifiedText.len > 0:
+    try: props.modified = parseIsoDateTime(modifiedText); props.hasModified = true
+    except CatchableError: discard
   props.category = propertyNodeText(root.findChild("category"))
   props.contentStatus = propertyNodeText(root.findChild("contentStatus"))
 

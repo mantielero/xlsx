@@ -51,3 +51,5 @@ type
     manager*: string
     company*: string
     custom*: seq[CustomProperty]
+    touched*: bool
+      ## Editor hint: whether a field changed and core/app must be rewritten.

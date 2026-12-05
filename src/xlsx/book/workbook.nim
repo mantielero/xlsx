@@ -62,7 +62,7 @@ type
       ## Number of drawing parts assigned so far in this document.
     mediaCount*: int
       ## Number of media parts assigned so far in this document.
-    properties*: XlDocProperties
+    properties*: DocProperties
       ## Core/extended/custom document properties; written when `touched`.
     workbookProtection*: WorkbookProtection
       ## Workbook protection; written into `xl/workbook.xml` when set.

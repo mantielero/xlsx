@@ -834,7 +834,7 @@ proc addImage*(sheet: Sheet, at: string, data: string,
 # Document properties
 # ----------------------------------------------------------------------------
 
-proc setProperties*(wb: Workbook, properties: XlDocProperties) =
+proc setProperties*(wb: Workbook, properties: DocProperties) =
   ## Replace the document's core/extended/custom properties; written on save.
   var props = properties
   props.touched = true
@@ -851,10 +851,10 @@ proc setCreator*(wb: Workbook, creator: string) =
   wb.doc.properties.touched = true
 
 proc addCustomProperty*(wb: Workbook, name: string, value: string,
-                        kind = xdpText) =
+                        kind = dpText) =
   ## Add a custom property; written to `docProps/custom.xml` on save.
-  wb.doc.properties.custom.add XlDocProperty(name: name, kind: kind,
-                                                value: value)
+  wb.doc.properties.custom.add CustomProperty(name: name, kind: kind,
+                                                  text: value)
   wb.doc.properties.touched = true
 
 # ----------------------------------------------------------------------------

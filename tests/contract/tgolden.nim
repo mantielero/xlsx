@@ -41,7 +41,7 @@ proc assertEditorContract() =
 
   # Protection and properties.
   sheet.protectSheet()
-  workbook.setProperties(XlDocProperties(
+  workbook.setProperties(DocProperties(
     title: "Golden contract", subject: "v2 API", creator: "xl",
     keywords: "golden,contract", application: "Microsoft Excel"))
 
