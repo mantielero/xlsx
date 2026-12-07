@@ -103,7 +103,7 @@ block: # style id is emitted before cm, like Excel/XlsxWriter
   let path = getTempDir() / "xl-dynamic-array-style.xlsx"
   var writer = openStreamingWriter(path)
   let style = writer.registry.registerFormat(
-    XlStyle(font: XlFont(bold: some(true))))
+    fontStyle(boldFont()))
   writer.writeRow(1, @[
     dynamicArrayCell(0, "AVERAGE(TIMEVALUE(B1:B2))", "A1", style = style)])
   writer.close()

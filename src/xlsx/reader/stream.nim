@@ -818,7 +818,7 @@ type
       ## `si` of a shared formula, or -1 when the cell has none.
     style*: int
       ## Style index, or -1 when not set.
-    riches*: XlRiches
+    riches*: RichTexts
       ## Font runs of a string cell; empty for plain strings.
     date1904*: bool
       ## Date system of the workbook; used by `dateTimeValue` for serial dates.
@@ -920,7 +920,7 @@ type
       ## Workbook protection from `<workbookProtection>`, when present.
     styleIsDate: seq[bool]
     sharedValues: seq[string]
-    sharedRiches: seq[XlRiches]
+    sharedRiches: seq[RichTexts]
     sharedData: string
     sharedSpans: seq[SharedStringSpan]
     sharedMemFile: MemFile
@@ -1929,7 +1929,7 @@ proc indexSharedStringsFromMemory(data: ptr UncheckedArray[byte], length: int,
     tokenizer.collectSpans(state, spans)
 
 proc decodeSharedString(xml: string, span: SharedStringSpan,
-                        riches: var XlRiches): string =
+                        riches: var RichTexts): string =
   riches = @[]
   if span.length <= 0:
     return ""
@@ -1942,11 +1942,11 @@ proc decodeSharedString(xml: string, span: SharedStringSpan,
   riches = state.runs
 
 proc decodeSharedString(xml: string, span: SharedStringSpan): string =
-  var ignored: XlRiches
+  var ignored: RichTexts
   decodeSharedString(xml, span, ignored)
 
 proc decodeSharedString(data: ptr UncheckedArray[byte],
-                         span: SharedStringSpan, riches: var XlRiches): string =
+                         span: SharedStringSpan, riches: var RichTexts): string =
   riches = @[]
   if span.length <= 0:
     return ""
@@ -1966,7 +1966,7 @@ proc decodeSharedString(data: ptr UncheckedArray[byte],
 
 proc decodeSharedString(data: ptr UncheckedArray[byte],
                          span: SharedStringSpan): string =
-  var ignored: XlRiches
+  var ignored: RichTexts
   decodeSharedString(data, span, ignored)
 
 proc cleanupSharedStrings(reader: XlReader) =
@@ -2073,7 +2073,7 @@ proc loadSharedStrings(reader: XlReader, workbookPart: string) =
     var spans: seq[SharedStringSpan] = @[]
     indexSharedStringsFromString(xml, spans)
     for span in spans:
-      var riches: XlRiches
+      var riches: RichTexts
       reader.sharedValues.add decodeSharedString(xml, span, riches)
       reader.sharedRiches.add riches
   of ssmLazy:
@@ -2114,7 +2114,7 @@ proc hasSharedStringRuns*(reader: XlReader, index: int): bool =
   of ssmMemory: reader.sharedRiches[index].len > 0
   of ssmLazy, ssmMmap: reader.sharedSpans[index].hasRuns
 
-proc sharedStringRiches*(reader: XlReader, index: int): XlRiches =
+proc sharedStringRiches*(reader: XlReader, index: int): RichTexts =
   ## Run-level text and fonts of shared string `index`.
   ##
   ## Plain strings return an empty sequence. In memory mode the runs are
@@ -3245,7 +3245,7 @@ proc storeCell(sheet: XlStreamSheet, cells: var Table[int, XlStreamCell],
                col: int, refText: string, kind: XlStreamCellType,
                value, formula: string, formulaType: XlStreamFormulaType,
                formulaRef: string, sharedIndex, style: int,
-               inlineRiches: XlRiches) =
+               inlineRiches: RichTexts) =
   var finalKind = kind
   var finalValue = value
   var finalRiches = inlineRiches

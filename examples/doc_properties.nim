@@ -12,15 +12,17 @@ import xlsx/book/bookapi
 
 var workbook = newWorkbook("Properties")
 
-workbook.setProperties(XlDocProperties(
+workbook.setProperties(DocProperties(
   title: "This is an example spreadsheet",
   subject: "With document properties",
-  creator: "Xl",
+  creator: "xlsx",
   keywords: "Sample, Example, Properties",
-  description: "Created with Nim Xl",
-  lastModifiedBy: "Xl",
-  created: $now(),
-  modified: $now(),
+  description: "Created with Nim xlsx",
+  lastModifiedBy: "xlsx",
+  created: now(),
+  hasCreated: true,
+  modified: now(),
+  hasModified: true,
   company: "https://nim-lang.org/"
 ))
 

@@ -11,7 +11,7 @@
 # API, so the bold/money formats are applied directly to the cells they cover.
 
 import xlsx/book/bookapi
-import xlsx/core/style
+import xlsx/core/styles
 
 # Some data we want to write to the worksheet.
 const expenses = {

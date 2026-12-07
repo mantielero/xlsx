@@ -18,7 +18,7 @@
 
 import std/strutils
 import ../writer/styles as writerStyles
-import ../core/style
+import ../core/styles
 
 type
   XlStyleTable* = ref object
@@ -52,12 +52,12 @@ proc count*(table: XlStyleTable): int {.inline.} =
   ## Total number of `cellXfs` records after the editor's additions.
   table.nextId
 
-proc register*(table: XlStyleTable, style: XlStyle): int =
+proc register*(table: XlStyleTable, style: Style): int =
   ## Return the id of `style`, registering it once (deduplicated).
   ##
   ## The default (empty) style is always id 0. A repeated style returns the same
   ## id it got the first time.
-  if style == default(XlStyle):
+  if style == default(Style):
     return 0
   # The registry numbers `cellXfs` records from 1 (the default record is 0) and
   # `serialize` emits them in that same order, so its id is the cell style index.

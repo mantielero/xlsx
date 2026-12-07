@@ -25,7 +25,7 @@ proc repoRoot(): string =
 proc tempPath(name: string): string =
   getTempDir() / "xl-richtext-" & name & ".xlsx"
 
-proc collect(xml: string, chunkSize: int): tuple[text: string, runs: XlRiches] =
+proc collect(xml: string, chunkSize: int): tuple[text: string, runs: RichTexts] =
   var
     tokenizer = newXmlTokenizer()
     state = newRichTextState()
@@ -43,16 +43,16 @@ proc testParser() =
   doAssert parsed.text == "one &  two", parsed.text
   doAssert parsed.runs.len == 2
   doAssert parsed.runs[0].text == "one & "
-  doAssert parsed.runs[0].font.bold == some(true)
-  doAssert parsed.runs[0].font.italic == some(false)
-  doAssert parsed.runs[0].font.size == some(11.0)
-  doAssert parsed.runs[0].font.family == some(2)
-  doAssert parsed.runs[0].font.name == some("Arial")
-  doAssert parsed.runs[0].font.underline == some("double")
-  doAssert parsed.runs[0].font.scheme == some("minor")
-  doAssert parsed.runs[0].font.color.get.rgb == some("FFFF0000")
+  doAssert parsed.runs[0].font.hasBold and parsed.runs[0].font.bold
+  doAssert parsed.runs[0].font.hasItalic and not parsed.runs[0].font.italic
+  doAssert parsed.runs[0].font.size == 11.0
+  doAssert parsed.runs[0].font.family == 2
+  doAssert parsed.runs[0].font.name == "Arial"
+  doAssert parsed.runs[0].font.underline == ulDouble
+  doAssert parsed.runs[0].font.scheme == fsMinor
+  doAssert parsed.runs[0].font.color.rgb == "FFFF0000"
   doAssert parsed.runs[1].text == " two"
-  doAssert parsed.runs[1].font == default(XlFont)
+  doAssert parsed.runs[1].font == default(Font)
   doAssert richTextValue(parsed.runs) == parsed.text
 
   for chunkSize in [7, 64, 4096]:
@@ -62,8 +62,8 @@ proc testParser() =
 
   let prefixed = collect("""<x:si xmlns:x="http://purl.oclc.org/ooxml/spreadsheetml/main"><x:r><x:rPr><x:b val="1"/><x:rFont val="Calibri"/></x:rPr><x:t>strict</x:t></x:r></x:si>""", 3)
   doAssert prefixed.text == "strict"
-  doAssert prefixed.runs[0].font.bold == some(true)
-  doAssert prefixed.runs[0].font.name == some("Calibri")
+  doAssert prefixed.runs[0].font.hasBold and prefixed.runs[0].font.bold
+  doAssert prefixed.runs[0].font.name == "Calibri"
 
   let bom = collect("\xEF\xBB\xBF<si><t>bom</t></si>", 2)
   doAssert bom.text == "bom"
@@ -76,7 +76,7 @@ proc firstCellOf(reader: XlReader, reference: string): XlStreamCell =
         return cell
   raise newException(ValueError, "missing cell " & reference)
 
-proc sharedRuns(path: string, mode: XlSharedStringMode): XlRiches =
+proc sharedRuns(path: string, mode: XlSharedStringMode): RichTexts =
   let reader = openReader(path, XlReaderOptions(sharedStrings: mode))
   defer: reader.close()
   result = reader.sharedStringRiches(1)
@@ -85,7 +85,7 @@ proc sharedRuns(path: string, mode: XlSharedStringMode): XlRiches =
   doAssert firstCellOf(reader, "A2").riches == result
 
 proc testSharedReader(root: string) =
-  var expected: XlRiches
+  var expected: RichTexts
   for mode in [ssmMemory, ssmLazy, ssmMmap]:
     let runs = sharedRuns(root / SharedFixture, mode)
     if expected.len == 0:
@@ -96,19 +96,19 @@ proc testSharedReader(root: string) =
   doAssert expected[0].text == "test2"
   doAssert expected[1].text == " o"
   doAssert expected[2].text == "ther"
-  doAssert expected[0].font.bold == some(true)
-  doAssert expected[0].font.name == some("Calibri")
-  doAssert expected[0].font.size == some(11.0)
-  doAssert expected[0].font.color.get.theme == some(1)
-  doAssert expected[1].font.bold.isNone
+  doAssert expected[0].font.hasBold and expected[0].font.bold
+  doAssert expected[0].font.name == "Calibri"
+  doAssert expected[0].font.size == 11.0
+  doAssert expected[0].font.color.theme == 1
+  doAssert not expected[1].font.hasBold
   doAssert richTextValue(expected) == "test2 other"
 
   let reader = openReader(root / SharedFixture)
   defer: reader.close()
   let third = reader.sharedStringRiches(2)
   doAssert third.len == 3
-  doAssert third[0].font.color.get.rgb == some("FF00B050")
-  doAssert third[2].font.color.get.rgb == some("FF0070C0")
+  doAssert third[0].font.color.rgb == "FF00B050"
+  doAssert third[2].font.color.rgb == "FF0070C0"
   doAssert firstCellOf(reader, "A1").riches.len == 0
   doAssert firstCellOf(reader, "A4").riches.len == 0
 
@@ -120,10 +120,10 @@ proc testInlineReader(root: string) =
   doAssert cell.riches.len == 4
   doAssert richTextValue(cell.riches) == cell.value
   doAssert cell.riches[0].text == "Year"
-  doAssert cell.riches[0].font.bold == some(true)
-  doAssert cell.riches[1].font.bold == some(false)
-  doAssert cell.riches[2].font.color.get.rgb == some("FFFF0000")
-  doAssert cell.riches[3].font.underline == some("none")
+  doAssert cell.riches[0].font.hasBold and cell.riches[0].font.bold
+  doAssert cell.riches[1].font.hasBold and not cell.riches[1].font.bold
+  doAssert cell.riches[2].font.color.rgb == "FFFF0000"
+  doAssert cell.riches[3].font.underline == ulNone
   doAssert firstCellOf(reader, "B1").riches.len == 0
 
   let prefixed = openReader(root / PrefixedFixture)
@@ -132,7 +132,7 @@ proc testInlineReader(root: string) =
   doAssert firstCellOf(prefixed, "H1").value.contains("shared string")
 
 proc writeRich(path: string, mode: XlWriteStringMode,
-               runs: XlRiches, formula = "") =
+               runs: RichTexts, formula = "") =
   var w = openStreamingWriter(path, "Sheet1",
     XlWriteOptions(stringMode: mode, compression: false))
   try:
@@ -148,9 +148,9 @@ proc partText(path, part: string): string =
   result = zip.readEntry(part)
 
 proc testWriter(root: string) =
-  let runs: XlRiches = @[
-    (text: "bold ", font: XlFont(bold: some(true), name: some("Arial"))),
-    (text: "&<plain", font: XlFont(color: some(XlColor(rgb: some("FFFF0000")))))]
+  let runs: RichTexts = @[
+    (text: "bold ", font: Font(hasBold: true, bold: true, name: "Arial")),
+    (text: "&<plain", font: Font(color: initColor("FFFF0000")))]
   let inline = tempPath("inline")
   writeRich(inline, wsmInline, runs)
   let sheet = partText(inline, "xl/worksheets/sheet1.xml")
@@ -193,7 +193,7 @@ proc testWriter(root: string) =
   doAssert formulaCell.riches.len == 0
 
   let invalid = tempPath("invalid")
-  let huge: XlRiches = @[(text: repeat("x", 32_768), font: XlFont())]
+  let huge: RichTexts = @[(text: repeat("x", 32_768), font: Font())]
   var failed = false
   try:
     writeRich(invalid, wsmInline, huge)

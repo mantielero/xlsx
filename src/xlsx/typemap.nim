@@ -18,7 +18,7 @@
 ## `DateTime`/`Time` values use a date-formatted Excel serial number.
 
 import std/[macros, math, options, strutils, times]
-import ./core/style
+import ./core/styles
 import ./reader/stream as readstream
 import ./util/autofit
 import ./writer/styles
@@ -65,7 +65,7 @@ type
     ## A write cell plus the style it needs before being handed to the writer.
     value*: XlWriteCell
       ## Typed value produced by `toSheet`.
-    format*: Option[XlStyle] = none(XlStyle)
+    format*: Option[Style] = none(Style)
       ## Style to register with `XlFormatRegistry` when the sheet is written.
 
   XlSheetData* = object
@@ -82,8 +82,8 @@ proc xlColumnName*(T: typedesc, field: string): string =
 proc failMap(message: string) {.noreturn.} =
   raise newException(XlTypeMapError, message)
 
-proc dateStyle(): XlStyle =
-  XlStyle(numFmt: XlNumFmt(code: some(DateTimeFormat)))
+proc dateStyle(): Style =
+  Style(numFmt: NumFmt(code: DateTimeFormat))
 
 proc excelSerial(value: DateTime): float =
   let

@@ -54,8 +54,7 @@ proc testSample(root: string) =
   doAssert theme.contains("123456")
 
   let path = tempPath("sample")
-  let added = XlStyle(font: XlFont(name: some("Writer Imported"),
-                                   bold: some(true)))
+  let added = fontStyle(Font(name: "Writer Imported", hasBold: true, bold: true))
   var writer = openStreamingWriter(path, "Imported",
     XlWriteOptions(stylesDocument: document, compression: false))
   let addedId = writer.registerStyle(added)
@@ -151,7 +150,7 @@ proc testFreshWriter() =
   let path = tempPath("fresh")
   var writer = openStreamingWriter(path, "Fresh",
     XlWriteOptions(compression: false))
-  let id = writer.registerStyle(XlStyle(font: XlFont(bold: some(true))))
+  let id = writer.registerStyle(fontStyle(boldFont()))
   writer.writeRow(1, @[textCell("x", style = id)])
   writer.close()
   let zip = openZip(path)

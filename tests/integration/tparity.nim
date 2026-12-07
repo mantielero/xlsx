@@ -367,9 +367,11 @@ proc testStyledStringCell() =
   let path = tempPath("styles")
   var writer = openStreamingWriter(path, "Sheet1",
     XlWriteOptions(stringMode: wsmSharedTemp))
-  let red = writer.registry.registerFormat(XlStyle(
-    font: XlFont(name: some("Calibri"), size: some(11.0),
-                 color: some(XlColor(rgb: some("FFFF0000"))))))
+  var redFont = Font()
+  redFont.name = "Calibri"
+  redFont.size = 11.0
+  redFont.color = initColor("FFFF0000")
+  let red = writer.registry.registerFormat(Style(font: redFont))
   writer.setDimension("A1:B4")
   writer.writeRow(1, @[textCell("Test spreadsheet")])
   writer.writeRow(2, @[textCell("2nd row"), textCell("2nd row 2nd column")])

@@ -6,7 +6,7 @@
 
 import std/[options, os, times]
 import ../../src/xlsx/book/bookapi
-import ../../src/xlsx/core/style
+import ../../src/xlsx/core/styles
 
 proc assertEditorContract() =
   let path = getTempDir() / "xl-golden-contract.xlsx"

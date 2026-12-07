@@ -8,7 +8,7 @@
 # Example source: https://www.gemboxsoftware.com/spreadsheet/examples/c-sharp-create-write-excel-file/402
 
 import xlsx/book/bookapi
-import xlsx/core/style
+import xlsx/core/styles
 
 var workbook = newWorkbook("Skyscrapers")
 let sheet = workbook.active
@@ -50,18 +50,25 @@ for i, w in widths:
 for i, title in titles:
   sheet[3, i + 1] = title
 
-let headerStyle = Style(raw: XlStyle(
-  font: XlFont(name: some("Calibri"), size: some(11.0), bold: some(true),
-               color: some(XlColor(rgb: some("FFFFFF")))),
-  fill: XlFill(patternFill: some(XlPattern(
-    patternType: some("solid"), fgColor: some(XlColor(rgb: some("ED7D31")))))),
-  alignment: XlAlignment(horizontal: some("center"), vertical: some("center"),
-                         wrapText: some(true)),
-  border: XlBorder(
-    left: some(XlSide(style: some("medium"))),
-    right: some(XlSide(style: some("medium"))),
-    top: some(XlSide(style: some("medium"))),
-    bottom: some(XlSide(style: some("medium"))))))
+var headerFont = Font()
+headerFont.name = "Calibri"
+headerFont.size = 11.0
+headerFont.hasBold = true
+headerFont.bold = true
+headerFont.color = initColor("FFFFFF")
+var headerAlign = Alignment()
+headerAlign.hasHorizontal = true
+headerAlign.horizontal = haCenter
+headerAlign.hasVertical = true
+headerAlign.vertical = vcCenter
+headerAlign.hasWrapText = true
+headerAlign.wrapText = true
+let medium = Side(style: bsMedium)
+let headerStyle = cellStyle(Style(
+  font: headerFont,
+  fill: solidFill("ED7D31"),
+  alignment: headerAlign,
+  border: Border(left: medium, right: medium, top: medium, bottom: medium)))
 for col in 1 .. 8:
   sheet[3, col].style = headerStyle
 
@@ -78,9 +85,7 @@ for i, row in skyscrapers:
   sheet[r, 8] = row[7]
   if i mod 2 == 0:
     for col in 1 .. 8:
-      sheet[r, col].style = Style(raw: XlStyle(fill: XlFill(patternFill: some(
-        XlPattern(patternType: some("solid"),
-                  fgColor: some(XlColor(rgb: some("DDEBF7"))))))))
+      sheet[r, col].style = cellStyle(Style(fill: solidFill("DDEBF7")))
 
 workbook.save("skyscrapers.xlsx")
 workbook.close()

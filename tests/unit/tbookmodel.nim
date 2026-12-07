@@ -2,7 +2,7 @@
 ## strings and the style table.
 
 import std/[options, strutils, tables]
-import ../../src/xlsx/core/style
+import ../../src/xlsx/core/styles
 import ../../src/xlsx/book/model
 import ../../src/xlsx/book/sst
 import ../../src/xlsx/book/styletable
@@ -102,10 +102,10 @@ block: # style table dedupes and starts after existing records
   doAssert table.existingCount == 4
   doAssert table.count == 4
 
-  doAssert table.register(default(XlStyle)) == 0
-  let bold = table.register(XlStyle(font: XlFont(bold: some(true))))
+  doAssert table.register(default(Style)) == 0
+  let bold = table.register(fontStyle(boldFont()))
   doAssert bold >= 4
-  doAssert table.register(XlStyle(font: XlFont(bold: some(true)))) == bold
+  doAssert table.register(fontStyle(boldFont())) == bold
   doAssert table.count == bold + 1
 
 echo "tbookmodel: ok"

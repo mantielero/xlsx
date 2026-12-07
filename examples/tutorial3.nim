@@ -12,7 +12,7 @@
 # cover.
 
 import xlsx/book/bookapi
-import xlsx/core/style
+import xlsx/core/styles
 import std/times
 
 # Some data we want to write to the worksheet.

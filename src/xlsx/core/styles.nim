@@ -79,6 +79,7 @@ func parseUnderline*(s: string, default = ulNone): Underline =
   ## `<u/>` with no value means `single`; absent is handled by the caller.
   if s.len == 0: return default
   case s
+  of "none": ulNone
   of "double": ulDouble
   of "singleAccounting": ulSingleAccounting
   of "doubleAccounting": ulDoubleAccounting
@@ -233,10 +234,12 @@ type
     auto*: bool
     rgb*: string
       ## 6 or 8 hex digits (ARGB).
+    hasTheme*: bool
     theme*: int
-      ## Theme index, or -1 when unset.
+      ## Theme index (valid only when `hasTheme`).
+    hasIndexed*: bool
     indexed*: int
-      ## Indexed palette entry, or -1 when unset.
+      ## Indexed palette entry (valid only when `hasIndexed`).
     tint*: float
       ## Tint in -1..1.
 
@@ -249,10 +252,11 @@ type
     tint*: Option[float]
 
 func initColor*(rgb = ""): Color =
-  Color(rgb: rgb, theme: -1, indexed: -1)
+  Color(rgb: rgb)
 
 func isEmpty*(c: Color): bool =
-  not c.auto and c.rgb.len == 0 and c.theme < 0 and c.indexed < 0 and c.tint == 0.0
+  not c.auto and c.rgb.len == 0 and not c.hasTheme and not c.hasIndexed and
+    c.tint == 0.0
 
 func isEmpty*(c: ColorPatch): bool =
   c.auto.isNone and c.rgb.isNone and c.theme.isNone and c.indexed.isNone and
@@ -262,8 +266,8 @@ func toPatch*(c: Color): ColorPatch =
   if c.isEmpty: return ColorPatch()
   if c.auto: result.auto = some(true)
   if c.rgb.len > 0: result.rgb = some(c.rgb)
-  if c.theme >= 0: result.theme = some(c.theme)
-  if c.indexed >= 0: result.indexed = some(c.indexed)
+  if c.hasTheme: result.theme = some(c.theme)
+  if c.hasIndexed: result.indexed = some(c.indexed)
   if c.tint != 0.0: result.tint = some(c.tint)
 
 # ----------------------------------------------------------------------------
@@ -333,8 +337,8 @@ func applyPatch*(f: var Font, p: FontPatch) =
     let c = p.color.get
     if c.auto.isSome: f.color.auto = c.auto.get
     if c.rgb.isSome: f.color.rgb = c.rgb.get
-    if c.theme.isSome: f.color.theme = c.theme.get
-    if c.indexed.isSome: f.color.indexed = c.indexed.get
+    if c.theme.isSome: f.color.hasTheme = true; f.color.theme = c.theme.get
+    if c.indexed.isSome: f.color.hasIndexed = true; f.color.indexed = c.indexed.get
     if c.tint.isSome: f.color.tint = c.tint.get
   if p.scheme.isSome: f.scheme = p.scheme.get
 
@@ -502,3 +506,34 @@ func `+`*(a, b: StylePatch): StylePatch =
   over(result.border, b.border)
   over(result.alignment, b.alignment)
   over(result.protection, b.protection)
+
+# ----------------------------------------------------------------------------
+# Rich text runs
+# ----------------------------------------------------------------------------
+
+type
+  RichText* = tuple
+    ## One rich-text run: its text and the font of the run.
+    text: string
+    font: Font
+
+  RichTexts* = seq[RichText]
+    ## A sequence of rich-text runs.
+
+# ----------------------------------------------------------------------------
+# Small builders (keep call sites concise)
+# ----------------------------------------------------------------------------
+
+func boldFont*(): Font =
+  ## A font that is explicitly bold.
+  Font(hasBold: true, bold: true)
+
+func italicFont*(): Font =
+  Font(hasItalic: true, italic: true)
+
+func numFmtStyle*(code: string): Style =
+  ## A style with only a number-format code.
+  Style(numFmt: NumFmt(code: code))
+
+func fontStyle*(font: Font): Style =
+  Style(font: font)

@@ -11,7 +11,7 @@
 # those parts of the original demo are reduced to the formats v2 can express.
 
 import xlsx/book/bookapi
-import xlsx/core/style
+import xlsx/core/styles
 import std/[times, strformat]
 
 const DateFmt = style(numFmt = "yyyy/m/d")

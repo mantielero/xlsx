@@ -22,7 +22,7 @@ import std/[os, strutils, tables, times]
 import ../core/value
 import ../core/refs
 import ../core/errors
-import ../core/style
+import ../core/styles
 import ../formula/future
 import ./model
 import ./convert
@@ -304,7 +304,7 @@ proc `[]=`*(cell: Cell, value: Value) =
     let wb = sheet.book
     if wb.doc != nil and wb.doc.styleTable != nil:
       modelValue.style = wb.doc.styleTable.register(
-        XlStyle(numFmt: XlNumFmt(code: some("m/d/yyyy"))))
+        Style(numFmt: NumFmt(code: "m/d/yyyy")))
   sheet.modelOf().setCell(cell.row - 1, cell.col - 1, modelValue)
   sheet.ensureSheet().dirty = true
 
@@ -442,52 +442,38 @@ proc freeze*(wb: Workbook, rows = 0, cols = 0) =
 # ----------------------------------------------------------------------------
 
 type
-  Style* = object
-    ## An immutable cell style, combinable with `+`.
-    raw*: XlStyle
+  CellStyle* = object
+    ## An immutable cell style, combinable with `+`. Wraps the resolved core
+    ## `Style` plus a `StylePatch` recording the fields the builder set.
+    raw*: Style
+    patch*: StylePatch
 
 proc style*(bold = false, italic = false, size = 0.0,
-            fill = "", color = "", numFmt = ""): Style =
-  ## Build a style from keyword-ish options.
+            fill = "", color = "", numFmt = ""): CellStyle =
+  ## Build a cell style from keyword-ish options.
   ##
   ## `fill`/`color` accept `#RRGGBB`/`AARRGGBB` hex; `numFmt` is a number-format
   ## code (for example `"0.00"` or `"yyyy-mm-dd"`).
-  var font = XlFont()
-  if bold: font.bold = some(true)
-  if italic: font.italic = some(true)
-  if size > 0: font.size = some(size)
-  if color.len > 0: font.color = some(XlColor(rgb: some(color)))
-  result.raw = XlStyle(font: font)
-  if fill.len > 0:
-    result.raw.fill = XlFill(patternFill: some(XlPattern(
-      patternType: some("solid"), fgColor: some(XlColor(rgb: some(fill))))))
-  if numFmt.len > 0:
-    result.raw.numFmt = XlNumFmt(code: some(numFmt))
+  var patch = StylePatch()
+  if bold: patch.font.bold = some(true)
+  if italic: patch.font.italic = some(true)
+  if size > 0: patch.font.size = some(size)
+  if color.len > 0:
+    var cp = ColorPatch()
+    cp.rgb = some(color)
+    patch.font.color = some(cp)
+  if fill.len > 0: patch.fill = some(solidFill(fill))
+  if numFmt.len > 0: patch.numFmt = some(numFmt)
+  result.patch = patch
+  applyPatch(result.raw, patch)
 
-proc `+`*(a, b: Style): Style =
+proc `+`*(a, b: CellStyle): CellStyle =
   ## Combine two styles, `b` overriding `a` field by field.
-  result = a
-  template over(dst: untyped, src: untyped) =
-    if src.isSome: dst = src
-  over(result.raw.font.name, b.raw.font.name)
-  over(result.raw.font.size, b.raw.font.size)
-  over(result.raw.font.bold, b.raw.font.bold)
-  over(result.raw.font.italic, b.raw.font.italic)
-  over(result.raw.font.strike, b.raw.font.strike)
-  over(result.raw.font.underline, b.raw.font.underline)
-  over(result.raw.font.color, b.raw.font.color)
-  over(result.raw.fill.patternFill, b.raw.fill.patternFill)
-  over(result.raw.fill.gradientFill, b.raw.fill.gradientFill)
-  over(result.raw.border.left, b.raw.border.left)
-  over(result.raw.border.right, b.raw.border.right)
-  over(result.raw.border.top, b.raw.border.top)
-  over(result.raw.border.bottom, b.raw.border.bottom)
-  over(result.raw.alignment.horizontal, b.raw.alignment.horizontal)
-  over(result.raw.alignment.vertical, b.raw.alignment.vertical)
-  over(result.raw.alignment.wrapText, b.raw.alignment.wrapText)
-  over(result.raw.numFmt.code, b.raw.numFmt.code)
+  result.patch = a.patch + b.patch
+  result.raw = a.raw
+  applyPatch(result.raw, b.patch)
 
-proc `style=`*(cell: Cell, s: Style) =
+proc `style=`*(cell: Cell, s: CellStyle) =
   ## Apply a style to a cell.
   ##
   ## Works on created and opened workbooks: new records are appended to the
@@ -503,30 +489,26 @@ proc `style=`*(cell: Cell, s: Style) =
   sheet.document.model.setCell(cell.row - 1, cell.col - 1, v)
   sheet.dirty = true
 
-proc `style=`*(r: Range, s: Style) =
+proc `style=`*(r: Range, s: CellStyle) =
   ## Apply a style to every cell of a range.
   for cell in r:
     cell.style = s
 
-proc rawFontBold*(s: Style): bool =
+proc rawFontBold*(s: CellStyle): bool =
   ## Whether the style's font is bold.
-  s.raw.font.bold.get(false)
+  s.raw.font.hasBold and s.raw.font.bold
 
-proc rawFontSize*(s: Style): float =
+proc rawFontSize*(s: CellStyle): float =
   ## The style's font size, or 0 when unset.
-  s.raw.font.size.get(0.0)
+  s.raw.font.size
 
-proc rawNumFmt*(s: Style): string =
+proc rawNumFmt*(s: CellStyle): string =
   ## The style's number-format code, or "" when unset.
-  s.raw.numFmt.code.get("")
+  s.raw.numFmt.code
 
-proc rawFill*(s: Style): string =
+proc rawFill*(s: CellStyle): string =
   ## The style's solid fill RGB (without `#`), or "" when unset.
-  if s.raw.fill.patternFill.isSome:
-    let p = s.raw.fill.patternFill.get
-    if p.fgColor.isSome: p.fgColor.get.rgb.get("")
-    else: ""
-  else: ""
+  s.raw.fill.pattern.fgColor.rgb
 
 # ----------------------------------------------------------------------------
 # Formulas
@@ -1003,3 +985,7 @@ proc copy*(sheet: Sheet, name: string): Sheet =
   let bs = sheet.ensureSheet()
   discard sheet.book.doc.copySheetDocument(bs, name)
   Sheet(book: sheet.book, index: sheet.book.doc.sheets.len - 1)
+
+proc cellStyle*(raw: Style): CellStyle =
+  ## Wrap a fully resolved core `Style` as a cell style.
+  CellStyle(raw: raw, patch: raw.toPatch)

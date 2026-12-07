@@ -242,7 +242,7 @@ type
       ## Exact decimal value for unsigned integers above `high(int64)`.
     boolean*: bool = false
       ## Value for boolean cells.
-    riches*: XlRiches = @[]
+    riches*: RichTexts = @[]
       ## Runs of a `wckRichText` cell; empty for other cell kinds.
     style*: int = 0
       ## Id returned by `XlFormatRegistry.registerFormat`; 0 is the default.
@@ -416,7 +416,7 @@ proc textDynamicArrayCell*(value, formula, arrayRef: string,
                        formula: formula, arrayFormula: true, arrayRef: arrayRef,
                        dynamicArray: true)
 
-proc richTextCell*(runs: XlRiches, style = 0, formula = ""): XlWriteCell =
+proc richTextCell*(runs: RichTexts, style = 0, formula = ""): XlWriteCell =
   ## Construct a string cell with one `<r>` per run, including its `<rPr>` fonts.
   ##
   ## `text` holds the concatenated run text and is used as the cached value of
@@ -2510,7 +2510,7 @@ proc openStreamingWriter*(path: string, sheetName = "Sheet1",
     except IOError as ex:
       failWrite("cannot create shared strings file: " & ex.msg)
 
-proc registerStyle*(writer: XlStreamingWriter, style: XlStyle): int =
+proc registerStyle*(writer: XlStreamingWriter, style: Style): int =
   ## Register `style` and return the `cellXfs` id to put in `XlWriteCell.style`.
   ##
   ## With `XlWriteOptions.stylesDocument` this reuses an equal existing record
@@ -2588,7 +2588,7 @@ proc appendSharedString(writer: XlStreamingWriter, value: string): int =
   result = writer.stringCount
   inc writer.stringCount
 
-proc appendSharedString(writer: XlStreamingWriter, runs: XlRiches): int =
+proc appendSharedString(writer: XlStreamingWriter, runs: RichTexts): int =
   var fragment = serializeRichText(runs, "si")
   try:
     writer.stringFile.write(fragment)

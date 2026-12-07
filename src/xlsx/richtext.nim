@@ -13,15 +13,15 @@
 ## of an `<is>` cell. Namespaces are compared by local name.
 
 import std/[options, strutils]
-import ./core/style
+import ./core/styles
 import ./xmlio/tokenizer
 import ./writer/styles as styleWriter
-export style
+export styles
 
 runnableExamples:
   import std/[options, strutils]
-  import xlsx/core/style
-  var runs: XlRiches = @[(text: "bold", font: XlFont(bold: some(true)))]
+  import xlsx/core/styles
+  var runs: RichTexts = @[(text: "bold", font: Font(bold: some(true)))]
   doAssert richTextValue(runs) == "bold"
   doAssert "<rPr><b/></rPr>" in serializeRichText(runs, "is")
 
@@ -33,8 +33,8 @@ type
     inText*: bool
     phoneticDepth*: int
     runText*: string
-    runFont*: XlFont
-    runs*: XlRiches
+    runFont*: Font
+    runs*: RichTexts
     hasRuns*: bool
 
 proc newRichTextState*(): XlRichTextState =
@@ -89,46 +89,41 @@ proc attrFloat(token: XlXmlToken, name: string): Option[float] =
   except ValueError:
     none(float)
 
-proc applyFontColor(token: XlXmlToken, font: var XlFont) =
-  let autoText = token.attrString("auto")
-  let rgbText = token.attrString("rgb")
-  var color = XlColor(
-    `auto`: if autoText.len > 0: some(token.attrBool("auto", false))
-            else: none(bool),
-    rgb: if rgbText.len > 0: some(rgbText) else: none(string),
-    theme: token.attrInt("theme"),
-    indexed: token.attrInt("indexed"),
-    tint: token.attrFloat("tint"))
-  if color == default(XlColor):
-    font.color = none(XlColor)
-  else:
-    font.color = some(color)
+proc applyFontColor(token: XlXmlToken, font: var Font) =
+  if token.attrString("auto").len > 0: font.color.auto = token.attrBool("auto", false)
+  let rgb = token.attrString("rgb")
+  if rgb.len > 0: font.color.rgb = rgb
+  let theme = token.attrInt("theme")
+  if theme.isSome: font.color.hasTheme = true; font.color.theme = theme.get
+  let indexed = token.attrInt("indexed")
+  if indexed.isSome: font.color.hasIndexed = true; font.color.indexed = indexed.get
+  let tint = token.attrFloat("tint")
+  if tint.isSome: font.color.tint = tint.get
 
-proc applyFontChild(token: XlXmlToken, font: var XlFont) =
+proc applyFontChild(token: XlXmlToken, font: var Font) =
   ## Read one child of `<rPr>` into `font`.
   if token.localIs("rFont") or token.localIs("name"):
-    font.name = some(token.attrString("val"))
+    font.name = token.attrString("val")
   elif token.localIs("charset"):
-    font.charset = token.attrInt("val")
+    let v = token.attrInt("val"); if v.isSome: font.charset = v.get
   elif token.localIs("family"):
-    font.family = token.attrInt("val")
+    let v = token.attrInt("val"); if v.isSome: font.family = v.get
   elif token.localIs("sz"):
-    font.size = token.attrFloat("val")
+    let v = token.attrFloat("val"); if v.isSome: font.size = v.get
   elif token.localIs("b"):
-    font.bold = some(token.attrBool("val", true))
+    font.hasBold = true; font.bold = token.attrBool("val", true)
   elif token.localIs("i"):
-    font.italic = some(token.attrBool("val", true))
+    font.hasItalic = true; font.italic = token.attrBool("val", true)
   elif token.localIs("strike"):
-    font.strike = some(token.attrBool("val", true))
+    font.hasStrike = true; font.strike = token.attrBool("val", true)
   elif token.localIs("u"):
-    let value = token.attrString("val")
-    font.underline = some(if value.len > 0: value else: "single")
+    font.underline = parseUnderline(token.attrString("val"), ulSingle)
   elif token.localIs("vertAlign"):
-    font.vertAlign = some(token.attrString("val"))
+    font.vertAlign = parseVerticalAlign(token.attrString("val"))
   elif token.localIs("color"):
     token.applyFontColor(font)
   elif token.localIs("scheme"):
-    font.scheme = some(token.attrString("val"))
+    font.scheme = parseFontScheme(token.attrString("val"))
 
 proc observeRichToken*(token: XlXmlToken, state: var XlRichTextState,
                        output: var string) =
@@ -148,7 +143,7 @@ proc observeRichToken*(token: XlXmlToken, state: var XlRichTextState,
         state.inRun = true
         state.hasRuns = true
         state.runText = ""
-        state.runFont = default(XlFont)
+        state.runFont = default(Font)
       return
     if state.inRun and token.localIs("rPr"):
       state.inProperties = true
@@ -175,7 +170,7 @@ proc observeRichToken*(token: XlXmlToken, state: var XlRichTextState,
       state.runs.add (text: state.runText, font: state.runFont)
       state.inRun = false
       state.runText = ""
-      state.runFont = default(XlFont)
+      state.runFont = default(Font)
   of xtText, xtCData:
     if state.inText and state.phoneticDepth == 0:
       output.add token.text.sliceString
@@ -193,7 +188,7 @@ proc collectRichText*(tokenizer: XlXmlTokenizer, state: var XlRichTextState,
     of xtEof, xtNeedMore: break
     else: token.observeRichToken(state, output)
 
-proc richTextValue*(runs: XlRiches): string =
+proc richTextValue*(runs: RichTexts): string =
   ## Concatenate the text of all runs.
   for run in runs:
     result.add run.text
@@ -213,12 +208,12 @@ proc needsPreserve(value: string): bool {.inline.} =
   value.len > 0 and (value[0] == ' ' or value[^1] == ' ' or
     value.contains('\t') or value.contains('\n') or value.contains('\r'))
 
-proc serializeRichText*(runs: XlRiches, tag: string): string =
+proc serializeRichText*(runs: RichTexts, tag: string): string =
   ## Serialize runs as `<tag>...</tag>`, where `tag` is `is` or `si`.
   result = "<" & tag & ">"
   for run in runs:
     result.add "<r>"
-    if run.font != default(XlFont):
+    if run.font != default(Font):
       result.add "<rPr>"
       result.add styleWriter.serializeFontProperties(run.font, forRun = true)
       result.add "</rPr>"

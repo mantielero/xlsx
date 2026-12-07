@@ -1,7 +1,7 @@
 ## Unit tests for the format registry and styles.xml serialization.
 
 import std/[os, options, strutils]
-import ../../src/xlsx/core/style
+import ../../src/xlsx/core/styles
 import ../../src/xlsx/writer/styles
 import ../../src/xlsx/zipwriter
 import ../../tools/xmlcmp
@@ -32,7 +32,7 @@ proc testDefaults() =
 
 proc testDedup() =
   var registry = newFormatRegistry()
-  let style = XlStyle(font: XlFont(bold: some(true)))
+  let style = fontStyle(boldFont())
   let id = registry.registerFormat(style)
   doAssert id == 1
   doAssert registry.registerFormat(style) == id
@@ -48,18 +48,18 @@ proc testDedup() =
 proc testNumberFormats() =
   var registry = newFormatRegistry()
   doAssert registry.registerFormat(
-    XlStyle(numFmt: XlNumFmt(code: some("0.00")))) == 1
+    Style(numFmt: NumFmt(code: "0.00"))) == 1
   doAssert registry.numFmtCount() == 0
   doAssert registry.registerFormat(
-    XlStyle(numFmt: XlNumFmt(code: some("yyyy-mm-dd")))) == 2
+    Style(numFmt: NumFmt(code: "yyyy-mm-dd"))) == 2
   doAssert registry.numFmtCount() == 1
   doAssert registry.registerFormat(
-    XlStyle(numFmt: XlNumFmt(code: some("yyyy-mm-dd")))) == 2
+    Style(numFmt: NumFmt(code: "yyyy-mm-dd"))) == 2
   doAssert registry.registerFormat(
-    XlStyle(numFmt: XlNumFmt(code: some("[h]:mm:ss")))) == 3
+    Style(numFmt: NumFmt(code: "[h]:mm:ss"))) == 3
   doAssert registry.numFmtCount() == 1 # built-in id 46
   doAssert registry.registerFormat(
-    XlStyle(numFmt: XlNumFmt(code: some("0.00;[Red]-0.00")))) == 4
+    Style(numFmt: NumFmt(code: "0.00;[Red]-0.00"))) == 4
   doAssert registry.numFmtCount() == 2
   let xml = registry.serialize()
   requireContains(xml, "<numFmts count=\"2\"><numFmt numFmtId=\"164\" " &
@@ -72,16 +72,29 @@ proc testNumberFormats() =
 
 proc testAllComponents() =
   var registry = newFormatRegistry()
-  let style = XlStyle(
-    font: XlFont(name: some("Calibri"), size: some(11.0), bold: some(true)),
-    fill: XlFill(patternFill: some(XlPattern(
-      patternType: some("solid"),
-      fgColor: some(XlColor(rgb: some("FFFF0000")))))),
-    border: XlBorder(bottom: some(XlSide(
-      style: some("thin"), color: some(XlColor(theme: some(4)))))),
-    alignment: XlAlignment(horizontal: some("center"),
-                           wrapText: some(true), textRotation: some(-30)),
-    protection: XlProtection(locked: some(false)))
+  var font = Font()
+  font.name = "Calibri"
+  font.size = 11.0
+  font.hasBold = true
+  font.bold = true
+  var side4 = Side()
+  side4.style = bsThin
+  side4.color.hasTheme = true
+  side4.color.theme = 4
+  var align = Alignment()
+  align.hasHorizontal = true
+  align.horizontal = haCenter
+  align.hasWrapText = true
+  align.wrapText = true
+  align.hasTextRotation = true
+  align.textRotation = -30
+  let style = Style(
+    font: font,
+    fill: Fill(kind: fkPattern, pattern: Pattern(kind: pkSolid,
+      fgColor: initColor("FFFF0000"))),
+    border: Border(bottom: side4),
+    alignment: align,
+    protection: Protection(hasLocked: true, locked: false))
   doAssert registry.registerFormat(style) == 1
   let xml = registry.serialize()
   requireContains(xml, "<font><name val=\"Calibri\"/><sz val=\"11.0\"/><b/></font>")
@@ -97,14 +110,14 @@ proc testAllComponents() =
 
 proc testEscaping() =
   var registry = newFormatRegistry()
-  discard registry.registerFormat(XlStyle(
-    numFmt: XlNumFmt(code: some("a&b<c>d\"e"))))
+  discard registry.registerFormat(Style(
+    numFmt: NumFmt(code: "a&b<c>d\"e")))
   requireContains(registry.serialize(),
     "formatCode=\"a&amp;b&lt;c&gt;d&quot;e\"")
 
 proc testFlush() =
   var registry = newFormatRegistry()
-  discard registry.registerFormat(XlStyle(font: XlFont(bold: some(true))))
+  discard registry.registerFormat(fontStyle(boldFont()))
   let path = getTempDir() / "xl-format-registry-flush.zip"
   let writer = openZipWriter(path)
   registry.flush(writer)

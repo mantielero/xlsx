@@ -20,7 +20,7 @@ proc writeSample(path: string, mode: XlWriteStringMode, style: int): int =
   var writer = openStreamingWriter(path, "Data & Co",
                                    XlWriteOptions(stringMode: mode))
   let id = writer.registry.registerFormat(
-    XlStyle(font: XlFont(bold: some(true))))
+    fontStyle(boldFont()))
   writer.writeRow(1, @[
     textCell("hello & <world>"),
     numberCell(42),

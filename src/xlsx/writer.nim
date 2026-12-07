@@ -17,10 +17,10 @@ export stream
 
 runnableExamples:
   import std/[options, os]
-  import xlsx/core/style
+  import xlsx/core/styles
   var registry = newFormatRegistry()
   doAssert registry.registerFormat(
-    XlStyle(font: XlFont(bold: some(true)))) == 1
+    Style(font: Font(bold: some(true)))) == 1
   let path = getTempDir() / "xl-writer-example.xlsx"
   var book = openStreamingWriter(path)
   book.writeRow(1, @[textCell("hello"), numberCell(42)])

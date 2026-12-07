@@ -28,8 +28,8 @@
 
 import xlsx/core/errors
 export errors
-import xlsx/core/style
-export style
+import xlsx/core/styles
+export styles
 import xlsx/core/refs
 export refs
 import xlsx/book/bookapi
