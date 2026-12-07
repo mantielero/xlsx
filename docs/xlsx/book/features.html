@@ -89,25 +89,6 @@
   reference*: string         ## The A1 cell the note is attached to.
   author*: string
   text*: string">XlCommentSpec</a></li>
-<li><a class="reference" href="#XlDocProperties" title="XlDocProperties = object
-  title*: string
-  subject*: string
-  creator*: string
-  keywords*: string
-  description*: string
-  lastModifiedBy*: string
-  created*: string           ## ISO-8601 timestamp (e.g. `&quot;2024-03-15T00:00:00Z&quot;`).
-  modified*: string
-  application*: string
-  company*: string
-  custom*: seq[XlDocProperty]
-  touched*: bool             ## Whether any field was set (so core/app are only rewritten then).">XlDocProperties</a></li>
-<li><a class="reference" href="#XlDocProperty" title="XlDocProperty = object
-  name*: string
-  kind*: XlDocPropertyKind
-  value*: string             ## The value rendered as text (dates as ISO-8601).">XlDocProperty</a></li>
-<li><a class="reference" href="#XlDocPropertyKind" title="XlDocPropertyKind = enum
-  xdpText, xdpNumber, xdpBoolean, xdpDate">XlDocPropertyKind</a></li>
 <li><a class="reference" href="#XlImageSpec" title="XlImageSpec = object
   data*: string              ## Raw image bytes.
   mediaPart*: string         ## Assigned `xl/media/imageN.ext` on save.
@@ -117,18 +98,6 @@
   fromCol*, fromRow*: int    ## Zero-based top-left cell.
   fromColOffset*, fromRowOffset*: int64 ## EMU offsets within the top-left cell.
   name*, description*: string">XlImageSpec</a></li>
-<li><a class="reference" href="#XlSheetProtectionSpec" title="XlSheetProtectionSpec = object
-  sheet*: bool               ## Protect the sheet (`sheet=&quot;1&quot;`).
-  objects*, scenarios*: bool
-  formatCells*, formatColumns*, formatRows*: bool
-  insertColumns*, insertRows*, insertHyperlinks*: bool
-  deleteColumns*, deleteRows*: bool
-  sort*, autoFilter*, pivotTables*: bool
-  selectLockedCells*, selectUnlockedCells*: bool ## When true, selecting is allowed (`=0` is *not* written; Excel writes the
-                                                 ## attribute only to grant the permission, so these are inverted below).
-  password*: string          ## Legacy XOR hash (hex) or &quot;&quot; for none.
-  algorithmName*, hashValue*, saltValue*: string ## Modern SHA protection fields, or &quot;&quot;.
-  spinCount*: int            ## Modern spin count; 0 omits it.">XlSheetProtectionSpec</a></li>
 <li><a class="reference" href="#XlTableColumnSpec" title="XlTableColumnSpec = object
   name*: string
   totalsRowFunction*: string
@@ -163,11 +132,6 @@
 <li><a class="reference" href="#XlValidationType" title="XlValidationType = enum
   xvtNone, xvtWhole, xvtDecimal, xvtDate, xvtTime, xvtTextLength, xvtList,
   xvtCustom">XlValidationType</a></li>
-<li><a class="reference" href="#XlWorkbookProtectionSpec" title="XlWorkbookProtectionSpec = object
-  lockStructure*, lockWindows*: bool
-  password*: string
-  algorithmName*, hashValue*, saltValue*: string
-  spinCount*: int">XlWorkbookProtectionSpec</a></li>
 
     </ul>
   </details>
@@ -177,7 +141,7 @@
     <summary><a class="reference reference-toplevel" href="#12" id="62">Procs</a></summary>
     <ul class="simple simple-toc-section">
       <ul class="simple nested-toc-section">appPropertiesXml
-  <li><a class="reference" href="#appPropertiesXml%2CXlDocProperties" title="appPropertiesXml(p: XlDocProperties): string">appPropertiesXml(p: XlDocProperties): string</a></li>
+  <li><a class="reference" href="#appPropertiesXml%2CDocProperties" title="appPropertiesXml(p: DocProperties): string">appPropertiesXml(p: DocProperties): string</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">commentsXml
@@ -189,11 +153,11 @@
 
 </ul>
 <ul class="simple nested-toc-section">corePropertiesXml
-  <li><a class="reference" href="#corePropertiesXml%2CXlDocProperties" title="corePropertiesXml(p: XlDocProperties): string">corePropertiesXml(p: XlDocProperties): string</a></li>
+  <li><a class="reference" href="#corePropertiesXml%2CDocProperties" title="corePropertiesXml(p: DocProperties): string">corePropertiesXml(p: DocProperties): string</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">customPropertiesXml
-  <li><a class="reference" href="#customPropertiesXml%2CXlDocProperties" title="customPropertiesXml(p: XlDocProperties): string">customPropertiesXml(p: XlDocProperties): string</a></li>
+  <li><a class="reference" href="#customPropertiesXml%2CDocProperties" title="customPropertiesXml(p: DocProperties): string">customPropertiesXml(p: DocProperties): string</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">dataValidationsXml
@@ -221,11 +185,7 @@
 
 </ul>
 <ul class="simple nested-toc-section">mergeCoreProperties
-  <li><a class="reference" href="#mergeCoreProperties%2Cstring%2CXlDocProperties" title="mergeCoreProperties(original: string; p: XlDocProperties): string">mergeCoreProperties(original: string; p: XlDocProperties): string</a></li>
-
-</ul>
-<ul class="simple nested-toc-section">sheetProtectionXml
-  <li><a class="reference" href="#sheetProtectionXml%2CXlSheetProtectionSpec" title="sheetProtectionXml(p: XlSheetProtectionSpec): string">sheetProtectionXml(p: XlSheetProtectionSpec): string</a></li>
+  <li><a class="reference" href="#mergeCoreProperties%2Cstring%2CDocProperties" title="mergeCoreProperties(original: string; p: DocProperties): string">mergeCoreProperties(original: string; p: DocProperties): string</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">tablePartsXml
@@ -240,10 +200,6 @@
   <li><a class="reference" href="#vmlDrawingXml%2CopenArray%5BXlCommentSpec%5D" title="vmlDrawingXml(items: openArray[XlCommentSpec]): string">vmlDrawingXml(items: openArray[XlCommentSpec]): string</a></li>
 
 </ul>
-<ul class="simple nested-toc-section">workbookProtectionXml
-  <li><a class="reference" href="#workbookProtectionXml%2CXlWorkbookProtectionSpec" title="workbookProtectionXml(p: XlWorkbookProtectionSpec): string">workbookProtectionXml(p: XlWorkbookProtectionSpec): string</a></li>
-
-</ul>
 <ul class="simple nested-toc-section">xmlEscape
   <li><a class="reference" href="#xmlEscape%2Cstring" title="xmlEscape(s: string): string">xmlEscape(s: string): string</a></li>
 
@@ -251,6 +207,9 @@
 
     </ul>
   </details>
+</li>
+<li>
+  <a class="reference reference-toplevel" href="#19" id="69">Exports</a>
 </li>
 
 </ul>
@@ -266,7 +225,7 @@
     <div class="section" id="6">
   <h1><a class="toc-backref" href="#6">Imports</a></h1>
   <dl class="item">
-    <a class="reference external" href="../formula/future.html">../formula/future</a>
+    <a class="reference external" href="../formula/future.html">../formula/future</a>, <a class="reference external" href="../core/docprops.html">../core/docprops</a>, <a class="reference external" href="../core/sheetprotection.html">../core/sheetprotection</a>, <a class="reference external" href="../core/workbookprotection.html">../core/workbookprotection</a>
   </dl>
 </div>
 <div class="section" id="7">
@@ -342,46 +301,6 @@
     
   </dd>
 </div>
-<div id="XlDocProperties">
-  <dt><pre><a href="#XlDocProperties"><span class="Identifier">XlDocProperties</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
-  <span class="Identifier">title</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
-  <span class="Identifier">subject</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
-  <span class="Identifier">creator</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
-  <span class="Identifier">keywords</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
-  <span class="Identifier">description</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
-  <span class="Identifier">lastModifiedBy</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
-  <span class="Identifier">created</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>           <span class="Comment">## ISO-8601 timestamp (e.g. `&quot;2024-03-15T00:00:00Z&quot;`).</span>
-  <span class="Identifier">modified</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
-  <span class="Identifier">application</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
-  <span class="Identifier">company</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
-  <span class="Identifier">custom</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#XlDocProperty"><span class="Identifier">XlDocProperty</span></a><span class="Other">]</span>
-  <span class="Identifier">touched</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">bool</span>             <span class="Comment">## Whether any field was set (so core/app are only rewritten then).</span></pre></dt>
-  <dd>
-    
-    Core, extended and custom document properties.
-    
-  </dd>
-</div>
-<div id="XlDocProperty">
-  <dt><pre><a href="#XlDocProperty"><span class="Identifier">XlDocProperty</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
-  <span class="Identifier">name</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
-  <span class="Identifier">kind</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlDocPropertyKind"><span class="Identifier">XlDocPropertyKind</span></a>
-  <span class="Identifier">value</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>             <span class="Comment">## The value rendered as text (dates as ISO-8601).</span></pre></dt>
-  <dd>
-    
-    One <tt class="docutils literal"><span class="pre"><span class="Operator">&lt;</span><span class="Identifier">property</span><span class="Operator">&gt;</span></span></tt> in <tt class="docutils literal"><span class="pre"><span class="Identifier">docProps</span><span class="Operator">/</span><span class="Identifier">custom</span><span class="Operator">.</span><span class="Identifier">xml</span></span></tt>.
-    
-  </dd>
-</div>
-<div id="XlDocPropertyKind">
-  <dt><pre><a href="#XlDocPropertyKind"><span class="Identifier">XlDocPropertyKind</span></a> <span class="Other">=</span> <span class="Keyword">enum</span>
-  <span class="Identifier">xdpText</span><span class="Other">,</span> <span class="Identifier">xdpNumber</span><span class="Other">,</span> <span class="Identifier">xdpBoolean</span><span class="Other">,</span> <span class="Identifier">xdpDate</span></pre></dt>
-  <dd>
-    
-    The value type of a custom property.
-    
-  </dd>
-</div>
 <div id="XlImageSpec">
   <dt><pre><a href="#XlImageSpec"><span class="Identifier">XlImageSpec</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
   <span class="Identifier">data</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>              <span class="Comment">## Raw image bytes.</span>
@@ -395,25 +314,6 @@
   <dd>
     
     A picture anchored to one cell (one-cell anchor).
-    
-  </dd>
-</div>
-<div id="XlSheetProtectionSpec">
-  <dt><pre><a href="#XlSheetProtectionSpec"><span class="Identifier">XlSheetProtectionSpec</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
-  <span class="Identifier">sheet</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">bool</span>               <span class="Comment">## Protect the sheet (`sheet=&quot;1&quot;`).</span>
-  <span class="Identifier">objects</span><span class="Operator">*</span><span class="Other">,</span> <span class="Identifier">scenarios</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">bool</span>
-  <span class="Identifier">formatCells</span><span class="Operator">*</span><span class="Other">,</span> <span class="Identifier">formatColumns</span><span class="Operator">*</span><span class="Other">,</span> <span class="Identifier">formatRows</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">bool</span>
-  <span class="Identifier">insertColumns</span><span class="Operator">*</span><span class="Other">,</span> <span class="Identifier">insertRows</span><span class="Operator">*</span><span class="Other">,</span> <span class="Identifier">insertHyperlinks</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">bool</span>
-  <span class="Identifier">deleteColumns</span><span class="Operator">*</span><span class="Other">,</span> <span class="Identifier">deleteRows</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">bool</span>
-  <span class="Identifier">sort</span><span class="Operator">*</span><span class="Other">,</span> <span class="Identifier">autoFilter</span><span class="Operator">*</span><span class="Other">,</span> <span class="Identifier">pivotTables</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">bool</span>
-  <span class="Identifier">selectLockedCells</span><span class="Operator">*</span><span class="Other">,</span> <span class="Identifier">selectUnlockedCells</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">bool</span> <span class="Comment">## When true, selecting is allowed (`=0` is *not* written; Excel writes the</span>
-                                                 <span class="Comment">## attribute only to grant the permission, so these are inverted below).</span>
-  <span class="Identifier">password</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>          <span class="Comment">## Legacy XOR hash (hex) or &quot;&quot; for none.</span>
-  <span class="Identifier">algorithmName</span><span class="Operator">*</span><span class="Other">,</span> <span class="Identifier">hashValue</span><span class="Operator">*</span><span class="Other">,</span> <span class="Identifier">saltValue</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span> <span class="Comment">## Modern SHA protection fields, or &quot;&quot;.</span>
-  <span class="Identifier">spinCount</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span>            <span class="Comment">## Modern spin count; 0 omits it.</span></pre></dt>
-  <dd>
-    
-    <tt class="docutils literal"><span class="pre"><span class="Operator">&lt;</span><span class="Identifier">sheetProtection</span><span class="Operator">&gt;</span></span></tt> attributes. <tt class="docutils literal"><span class="pre"><span class="Identifier">use</span><span class="Operator">*</span> <span class="Operator">=</span> <span class="Identifier">true</span></span></tt> writes the <tt class="docutils literal"><span class="pre"><span class="Operator">=</span><span class="DecNumber">1</span></span></tt> flag; the operation flags are only written when <tt class="docutils literal"><span class="pre"><span class="Identifier">lockedExceptions</span></span></tt> is non-empty, matching Excel (absent flags default to &quot;protected&quot;).
     
   </dd>
 </div>
@@ -500,18 +400,6 @@
     
   </dd>
 </div>
-<div id="XlWorkbookProtectionSpec">
-  <dt><pre><a href="#XlWorkbookProtectionSpec"><span class="Identifier">XlWorkbookProtectionSpec</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
-  <span class="Identifier">lockStructure</span><span class="Operator">*</span><span class="Other">,</span> <span class="Identifier">lockWindows</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">bool</span>
-  <span class="Identifier">password</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
-  <span class="Identifier">algorithmName</span><span class="Operator">*</span><span class="Other">,</span> <span class="Identifier">hashValue</span><span class="Operator">*</span><span class="Other">,</span> <span class="Identifier">saltValue</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
-  <span class="Identifier">spinCount</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span></pre></dt>
-  <dd>
-    
-    <tt class="docutils literal"><span class="pre"><span class="Operator">&lt;</span><span class="Identifier">workbookProtection</span><span class="Operator">&gt;</span></span></tt> attributes.
-    
-  </dd>
-</div>
 
   </dl>
 </div>
@@ -519,8 +407,8 @@
   <h1><a class="toc-backref" href="#12">Procs</a></h1>
   <dl class="item">
     <div id="appPropertiesXml-procs-all">
-  <div id="appPropertiesXml,XlDocProperties">
-  <dt><pre><span class="Keyword">proc</span> <a href="#appPropertiesXml%2CXlDocProperties"><span class="Identifier">appPropertiesXml</span></a><span class="Other">(</span><span class="Identifier">p</span><span class="Other">:</span> <a href="#XlDocProperties"><span class="Identifier">XlDocProperties</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="appPropertiesXml,DocProperties">
+  <dt><pre><span class="Keyword">proc</span> <a href="#appPropertiesXml%2CDocProperties"><span class="Identifier">appPropertiesXml</span></a><span class="Other">(</span><span class="Identifier">p</span><span class="Other">:</span> <a href="../core/docprops.html#DocProperties"><span class="Identifier">DocProperties</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -555,8 +443,8 @@
 
 </div>
 <div id="corePropertiesXml-procs-all">
-  <div id="corePropertiesXml,XlDocProperties">
-  <dt><pre><span class="Keyword">proc</span> <a href="#corePropertiesXml%2CXlDocProperties"><span class="Identifier">corePropertiesXml</span></a><span class="Other">(</span><span class="Identifier">p</span><span class="Other">:</span> <a href="#XlDocProperties"><span class="Identifier">XlDocProperties</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="corePropertiesXml,DocProperties">
+  <dt><pre><span class="Keyword">proc</span> <a href="#corePropertiesXml%2CDocProperties"><span class="Identifier">corePropertiesXml</span></a><span class="Other">(</span><span class="Identifier">p</span><span class="Other">:</span> <a href="../core/docprops.html#DocProperties"><span class="Identifier">DocProperties</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -567,8 +455,8 @@
 
 </div>
 <div id="customPropertiesXml-procs-all">
-  <div id="customPropertiesXml,XlDocProperties">
-  <dt><pre><span class="Keyword">proc</span> <a href="#customPropertiesXml%2CXlDocProperties"><span class="Identifier">customPropertiesXml</span></a><span class="Other">(</span><span class="Identifier">p</span><span class="Other">:</span> <a href="#XlDocProperties"><span class="Identifier">XlDocProperties</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="customPropertiesXml,DocProperties">
+  <dt><pre><span class="Keyword">proc</span> <a href="#customPropertiesXml%2CDocProperties"><span class="Identifier">customPropertiesXml</span></a><span class="Other">(</span><span class="Identifier">p</span><span class="Other">:</span> <a href="../core/docprops.html#DocProperties"><span class="Identifier">DocProperties</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -649,24 +537,12 @@
 
 </div>
 <div id="mergeCoreProperties-procs-all">
-  <div id="mergeCoreProperties,string,XlDocProperties">
-  <dt><pre><span class="Keyword">proc</span> <a href="#mergeCoreProperties%2Cstring%2CXlDocProperties"><span class="Identifier">mergeCoreProperties</span></a><span class="Other">(</span><span class="Identifier">original</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span> <span class="Identifier">p</span><span class="Other">:</span> <a href="#XlDocProperties"><span class="Identifier">XlDocProperties</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.
+  <div id="mergeCoreProperties,string,DocProperties">
+  <dt><pre><span class="Keyword">proc</span> <a href="#mergeCoreProperties%2Cstring%2CDocProperties"><span class="Identifier">mergeCoreProperties</span></a><span class="Other">(</span><span class="Identifier">original</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span> <span class="Identifier">p</span><span class="Other">:</span> <a href="../core/docprops.html#DocProperties"><span class="Identifier">DocProperties</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.
     <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Apply the non-empty fields of <tt class="docutils literal"><span class="pre"><span class="Identifier">p</span></span></tt> to an existing <tt class="docutils literal"><span class="pre"><span class="Identifier">core</span><span class="Operator">.</span><span class="Identifier">xml</span></span></tt>, leaving all other elements (language, revision, contentStatus, ...) untouched.
-    
-  </dd>
-</div>
-
-</div>
-<div id="sheetProtectionXml-procs-all">
-  <div id="sheetProtectionXml,XlSheetProtectionSpec">
-  <dt><pre><span class="Keyword">proc</span> <a href="#sheetProtectionXml%2CXlSheetProtectionSpec"><span class="Identifier">sheetProtectionXml</span></a><span class="Other">(</span><span class="Identifier">p</span><span class="Other">:</span> <a href="#XlSheetProtectionSpec"><span class="Identifier">XlSheetProtectionSpec</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
-    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
-  <dd>
-    
-    <tt class="docutils literal"><span class="pre"><span class="Operator">&lt;</span><span class="Identifier">sheetProtection</span> <span class="Operator">.../&gt;</span></span></tt>, or &quot;&quot; when the sheet is not protected.
     
   </dd>
 </div>
@@ -708,18 +584,6 @@
 </div>
 
 </div>
-<div id="workbookProtectionXml-procs-all">
-  <div id="workbookProtectionXml,XlWorkbookProtectionSpec">
-  <dt><pre><span class="Keyword">proc</span> <a href="#workbookProtectionXml%2CXlWorkbookProtectionSpec"><span class="Identifier">workbookProtectionXml</span></a><span class="Other">(</span><span class="Identifier">p</span><span class="Other">:</span> <a href="#XlWorkbookProtectionSpec"><span class="Identifier">XlWorkbookProtectionSpec</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
-    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
-  <dd>
-    
-    <tt class="docutils literal"><span class="pre"><span class="Operator">&lt;</span><span class="Identifier">workbookProtection</span> <span class="Operator">.../&gt;</span></span></tt>, or &quot;&quot; when nothing is protected.
-    
-  </dd>
-</div>
-
-</div>
 <div id="xmlEscape-procs-all">
   <div id="xmlEscape,string">
   <dt><pre><span class="Keyword">proc</span> <a href="#xmlEscape%2Cstring"><span class="Identifier">xmlEscape</span></a><span class="Other">(</span><span class="Identifier">s</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
@@ -734,6 +598,12 @@
 
   </dl>
 </div>
+<div class="section" id="19">
+  <h1><a class="toc-backref" href="#19">Exports</a></h1>
+  <dl class="item">
+    <a href="../core/docprops.html#CustomProperty"><span class="Identifier">CustomProperty</span></a>, <a href="../core/docprops.html#DocProperties"><span class="Identifier">DocProperties</span></a>, <a href="../core/docprops.html#DocPropertyKind"><span class="Identifier">DocPropertyKind</span></a>, <a href="../core/sheetprotection.html#allowedFromAttributes,set[ProtectedAction]"><span class="Identifier">allowedFromAttributes</span></a>, <a href="../core/sheetprotection.html#allows,SheetProtection,ProtectedAction"><span class="Identifier">allows</span></a>, <a href="../core/sheetprotection.html#fromOoxmlAttribute,string"><span class="Identifier">fromOoxmlAttribute</span></a>, <a href="../core/sheetprotection.html#SheetProtection"><span class="Identifier">SheetProtection</span></a>, <a href="../core/sheetprotection.html#ProtectedAction"><span class="Identifier">ProtectedAction</span></a>, <a href="../core/sheetprotection.html#sheetProtectionXml,SheetProtection"><span class="Identifier">sheetProtectionXml</span></a>, <a href="../core/sheetprotection.html#ooxmlAttribute,ProtectedAction"><span class="Identifier">ooxmlAttribute</span></a>, <a href="../core/sheetprotection.html#XmlTrueAttribute"><span class="Identifier">XmlTrueAttribute</span></a>, <a href="../core/sheetprotection.html#applyAttribute,set[ProtectedAction],ProtectedAction,bool"><span class="Identifier">applyAttribute</span></a>, <a href="../core/sheetprotection.html#isAllowed,SheetProtection,ProtectedAction"><span class="Identifier">isAllowed</span></a>, <a href="../core/sheetprotection.html#defaultAllowed"><span class="Identifier">defaultAllowed</span></a>, <a href="../core/sheetprotection.html#protectsByDefault,ProtectedAction"><span class="Identifier">protectsByDefault</span></a>, <a href="../core/workbookprotection.html#WorkbookProtection"><span class="Identifier">WorkbookProtection</span></a>, <a href="../core/workbookprotection.html#workbookProtectionXml,WorkbookProtection"><span class="Identifier">workbookProtectionXml</span></a>, <a href="../core/workbookprotection.html#isProtected,WorkbookProtection"><span class="Identifier">isProtected</span></a>
+  </dl>
+</div>
 
   </div>
 </div>
@@ -741,7 +611,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-05 18:03:02 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-07 21:29:46 UTC</small>
       </div>
     </div>
   </div>
