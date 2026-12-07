@@ -20,7 +20,7 @@
 ##   copyFile("tests/fixtures/openpyxl/sample.xlsx", path)
 ##   var document = openStylesDocument(path)
 ##   doAssert document.cellXfCount > 0
-##   doAssert document.cellStyle(0).font.name == some("Calibri")
+##   doAssert document.cellStyle(0).font.name == "Calibri"
 ##   doAssert document.internNumFmt("0.00") == 2
 ##   doAssert document.themeColors.len > 0
 ##   closeStyles(document)

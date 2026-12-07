@@ -22,10 +22,10 @@ import ../core/styles
 import ../zipwriter
 
 runnableExamples:
-  import std/[options, strutils]
+  import std/strutils
   import xlsx/core/styles
   var registry = newFormatRegistry()
-  var bold = Style(font: Font(bold: some(true)))
+  let bold = fontStyle(boldFont())
   let id = registry.registerFormat(bold)
   doAssert id == 1
   doAssert id == registry.registerFormat(bold)

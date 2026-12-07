@@ -19,9 +19,9 @@ import ./writer/styles as styleWriter
 export styles
 
 runnableExamples:
-  import std/[options, strutils]
+  import std/strutils
   import xlsx/core/styles
-  var runs: RichTexts = @[(text: "bold", font: Font(bold: some(true)))]
+  var runs: RichTexts = @[(text: "bold", font: Font(hasBold: true, bold: true))]
   doAssert richTextValue(runs) == "bold"
   doAssert "<rPr><b/></rPr>" in serializeRichText(runs, "is")
 
