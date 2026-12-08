@@ -30,26 +30,26 @@ type
       ## Boolean value when `kind == dpBoolean`.
 
   DocProperties* = object
-    ## Core and extended properties of a workbook.
-    title*: string
-    subject*: string
-    creator*: string
-    keywords*: string
-    description*: string
-    lastModifiedBy*: string
-    category*: string
-    contentStatus*: string
-    revision*: string
-      ## `cp:revision` (kept as text; some producers write non-numeric values).
+    ## Core and extended properties of a workbook. Field names follow the
+    ## `docProps/core.xml` and `docProps/app.xml` element names.
+    title*: string              ## `dc:title`.
+    subject*: string            ## `dc:subject`.
+    creator*: string            ## `dc:creator`.
+    keywords*: string           ## `cp:keywords`.
+    description*: string        ## `dc:description`.
+    lastModifiedBy*: string     ## `cp:lastModifiedBy`.
+    category*: string           ## `cp:category`.
+    contentStatus*: string      ## `cp:contentStatus`.
+    revision*: string           ## `cp:revision` (text; not always numeric).
     created*: DateTime
       ## `dcterms:created`; only meaningful when `hasCreated` is set.
     modified*: DateTime
       ## `dcterms:modified`; only meaningful when `hasModified` is set.
     hasCreated*: bool
     hasModified*: bool
-    application*: string
-    manager*: string
-    company*: string
+    application*: string        ## `Application` in `app.xml`.
+    manager*: string            ## `Manager` in `app.xml`.
+    company*: string            ## `Company` in `app.xml`.
     custom*: seq[CustomProperty]
     touched*: bool
       ## Editor hint: whether a field changed and core/app must be rewritten.
