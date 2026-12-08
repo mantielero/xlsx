@@ -43,7 +43,7 @@ proc writeDemo() =
   # Write a formula to a cell. The cached value is written first and the
   # formula second, so the cell keeps both (Excel recalculates on open).
   sheet["C2"] = 0
-  sheet["C2"].formula = "POWER(B2, 2)"
+  sheet["C2"].formula = "POWER(B2, 2)"  # square of B2
 
   # Write formulas to the cells of a range, one formula per cell.
   for i in 3..10:
@@ -116,5 +116,6 @@ proc readDemo() =
   workbook.close()
 
 when isMainModule:
+  # Write the demo workbook, then read it back.
   writeDemo()
   readDemo()

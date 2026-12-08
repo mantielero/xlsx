@@ -28,5 +28,5 @@ let sheet = workbook.active
 sheet.col(1).width = 70
 sheet["A1"] = "Open 'Workbook Properties' in Excel to inspect these values."
 
-workbook.save("doc_properties.xlsx")
+workbook.save("doc_properties.xlsx")  # write the workbook to disk
 workbook.close()

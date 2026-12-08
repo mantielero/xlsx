@@ -42,5 +42,5 @@ sheet[r, 2].formula = "SUM(B2:B5)"
 sheet[r, 1].style = boldStyle
 sheet[r, 2].style = moneyStyle
 
-workbook.save("tutorial2.xlsx")
+workbook.save("tutorial2.xlsx")  # persisted example
 workbook.close()

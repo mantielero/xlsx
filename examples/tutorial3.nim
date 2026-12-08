@@ -9,16 +9,14 @@
 # The v2 API has no `collection()` helper, so the bold, currency and date
 # formats are applied directly to the cells they cover.
 
+import std/times
 import xlsx/book/bookapi
 import xlsx/core/styles
-import std/times
 
 # Each row: a label, the ISO date it was spent, and the amount.
 let expenses = [
-  ("Rent", "2013-01-13", 1000),
-  ("Gas", "2013-01-14", 100),
-  ("Food", "2013-01-16", 300),
-  ("Gym", "2013-01-20", 50),
+  ("Rent", "2013-01-13", 1000), ("Gas", "2013-01-14", 100),
+  ("Food", "2013-01-16", 300), ("Gym", "2013-01-20", 50),
 ]
 
 var workbook = newWorkbook("Tutorial3")
@@ -50,5 +48,5 @@ sheet[r, 3].formula = "SUM(C2:C5)"
 sheet[r, 1].style = boldStyle
 sheet[r, 3].style = moneyStyle
 
-workbook.save("tutorial3.xlsx")
+workbook.save("tutorial3.xlsx")  # persisted example
 workbook.close()

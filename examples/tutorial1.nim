@@ -30,5 +30,5 @@ for (label, cost) in monthlyCosts:
 sheet[r, 1] = "Total"
 sheet[r, 2].formula = "SUM(B1:B4)"
 
-workbook.save("tutorial1.xlsx")
+workbook.save("tutorial1.xlsx")  # persisted example
 workbook.close()

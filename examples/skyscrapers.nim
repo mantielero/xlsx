@@ -7,6 +7,7 @@
 
 # Example source: https://www.gemboxsoftware.com/spreadsheet/examples/c-sharp-create-write-excel-file/402
 
+import std/sequtils
 import xlsx/book/bookapi
 import xlsx/core/styles
 
@@ -45,8 +46,8 @@ const
     Tower(rank: 17, name: "Petronas Tower 1", city: "Kuala Lumpur", country: "Malaysia", metric: 451.9, imperial: 1483, floors: 88, built: 1998),
     Tower(rank: 18, name: "Petronas Tower 2", city: "Kuala Lumpur", country: "Malaysia", metric: 451.9, imperial: 1483, floors: 88, built: 1998),
     Tower(rank: 19, name: "Zifeng Tower", city: "Nanjing", country: "China", metric: 450.0, imperial: 1476, floors: 89, built: 2010),
-    Tower(rank: 20, name: "Suzhou IFS", city: "Suzhou", country: "China", metric: 450.0, imperial: 1476, floors: 98, built: 2019)
-  ]
+    Tower(rank: 20, name: "Suzhou IFS", city: "Suzhou", country: "China", metric: 450.0, imperial: 1476, floors: 98, built: 2019),
+  ].toSeq
 
 # Column widths.
 let widths = [8.0, 30.0, 16.0, 20.0, 9.0, 11.0, 9.0, 9.0]
