@@ -297,18 +297,19 @@ type
     scheme*: FontScheme
 
   FontPatch* = object
-    ## Partial font, used by `StylePatch` and rich-text runs.
-    name*: Option[string]
-    charset*: Option[int]
-    family*: Option[int]
-    size*: Option[float]
-    bold*: Option[bool]
-    italic*: Option[bool]
-    strike*: Option[bool]
-    underline*: Option[Underline]
-    vertAlign*: Option[VerticalAlign]
-    color*: Option[ColorPatch]
-    scheme*: Option[FontScheme]
+    ## Partial font, used by `StylePatch` and rich-text runs. Each field is
+    ## `some` only when the caller wants to override the corresponding attribute.
+    name*: Option[string]            ## `rFont` / `name` value.
+    charset*: Option[int]            ## `charset` value.
+    family*: Option[int]             ## `family` value.
+    size*: Option[float]             ## `sz` value in points.
+    bold*: Option[bool]              ## `<b/>` on/off.
+    italic*: Option[bool]            ## `<i/>` on/off.
+    strike*: Option[bool]            ## `<strike/>` on/off.
+    underline*: Option[Underline]    ## `<u/>` underline kind.
+    vertAlign*: Option[VerticalAlign] ## `<vertAlign/>` baseline/super/sub.
+    color*: Option[ColorPatch]       ## `<color/>` for the run.
+    scheme*: Option[FontScheme]      ## `<scheme/>` major/minor.
 
 func toPatch*(f: Font): FontPatch =
   if f.name.len > 0: result.name = some(f.name)

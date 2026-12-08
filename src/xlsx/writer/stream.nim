@@ -328,18 +328,14 @@ type
     closed: bool
 
 const
-  SheetElementNames: array[XlsxSheetElementKind, string] = [
-    "sheetPr", "dimension", "sheetViews", "sheetFormatPr", "cols",
-    "sheetData", "sheetCalcPr", "sheetProtection", "protectedRanges",
-    "scenarios", "autoFilter", "sortState", "dataConsolidate",
-    "customSheetViews", "mergeCells", "phoneticPr", "conditionalFormatting",
-    "dataValidations", "hyperlinks", "printOptions", "pageMargins",
-    "pageSetup", "headerFooter", "rowBreaks", "colBreaks",
-    "customProperties", "cellWatches", "ignoredErrors", "smartTags",
-    "drawing", "legacyDrawing", "legacyDrawingHF", "drawingHF", "picture",
-    "oleObjects", "controls", "webPublishItems", "tableParts", "extLst"]
+  # Worksheet element local names in ECMA-376 schema order (§18.3.1),
+  # stored as one newline-separated spec and split at load.
+  SheetElementSpec = "sheetPr\ndimension\nsheetViews\nsheetFormatPr\ncols\nsheetData\nsheetCalcPr\nsheetProtection\nprotectedRanges\nscenarios\nautoFilter\nsortState\ndataConsolidate\ncustomSheetViews\nmergeCells\nphoneticPr\nconditionalFormatting\ndataValidations\nhyperlinks\nprintOptions\npageMargins\npageSetup\nheaderFooter\nrowBreaks\ncolBreaks\ncustomProperties\ncellWatches\nignoredErrors\nsmartTags\ndrawing\nlegacyDrawing\nlegacyDrawingHF\ndrawingHF\npicture\noleObjects\ncontrols\nwebPublishItems\ntableParts\nextLst"
   MaxSheetElementBytes = 16 * 1024 * 1024
     ## Upper bound of the elements buffered around `sheetData`.
+
+let SheetElementNames = SheetElementSpec.split('\n')
+  ## Worksheet element local names indexed by `XlsxSheetElementKind`.
 
 proc defaultWriteOptions*(): XlsxWriteOptions {.inline.} =
   ## Inline strings, a 64 KiB chunk buffer and numeric large integers.
@@ -527,7 +523,7 @@ proc writeSheetElement*(writer: XlsxStreamingWriter, kind: XlsxSheetElementKind,
     failWrite("writer is closed")
   if kind == sekSheetData:
     failWrite("sheetData is managed by the writer")
-  let expected = SheetElementNames[kind]
+  let expected = SheetElementNames[ord(kind)]
   if elementLocalName(xml) != expected:
     failWrite("expected a <" & expected & "> fragment, got: " & xml[0 ..< min(xml.len, 64)])
   if xml.find("</worksheet") >= 0 or xml.find("<worksheet") >= 0 or

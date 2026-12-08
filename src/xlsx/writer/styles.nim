@@ -38,20 +38,11 @@ const
     ## OPC part name of the workbook styles.
   MainNamespace = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
   FirstCustomNumFmt = 164
-  BuiltinNumFmtCodes = [
-    "General", "0", "0.00", "#,##0", "#,##0.00", "($#,##0_);($#,##0)",
-    "($#,##0_);[Red]($#,##0)", "($#,##0.00_);($#,##0.00)", "($#,##0.00_);[Red]($#,##0.00)",
-    "0%", "0.00%", "0.00E+00", "# ?/?", "# ??/??", "m/d/yy", "d-mmm-yy", "d-mmm", "mmm-yy",
-    "h:mm AM/PM", "h:mm:ss AM/PM", "h:mm", "h:mm:ss", "m/d/yy h:mm", "General", "General",
-    "General", "General", "General", "General", "General", "General", "General", "General",
-    "General", "General", "General", "General", "(#,##0_);(#,##0)", "(#,##0_);[Red](#,##0)",
-    "(#,##0.00_);(#,##0.00)", "(#,##0.00_);[Red](#,##0.00)",
-    "_(* #,##0_);_(* (#,##0);_(* \"-\"_);_(@_)",
-    "_($* #,##0_);_($* (#,##0);_($* \"-\"_);_(@_)",
-    "_(* #,##0.00_);_(* (#,##0.00);_(* \"-\"??_);_(@_)",
-    "_($* #,##0.00_);_($* (#,##0.00);_($* \"-\"??_);_(@_)",
-    "mm:ss", "[h]:mm:ss", "mm:ss.0", "##0.0E+0", "@"
-  ]
+  # Built-in number-format codes indexed by numFmtId (ECMA-376 §18.8.30).
+  # Entries 23-36 are reserved and map to "General". Stored as one
+  # newline-separated spec and split at load to keep the source compact.
+  BuiltinNumFmtSpec = "General\n0\n0.00\n#,##0\n#,##0.00\n($#,##0_);($#,##0)\n($#,##0_);[Red]($#,##0)\n($#,##0.00_);($#,##0.00)\n($#,##0.00_);[Red]($#,##0.00)\n0%\n0.00%\n0.00E+00\n# ?/?\n# ??/??\nm/d/yy\nd-mmm-yy\nd-mmm\nmmm-yy\nh:mm AM/PM\nh:mm:ss AM/PM\nh:mm\nh:mm:ss\nm/d/yy h:mm\nGeneral\nGeneral\nGeneral\nGeneral\nGeneral\nGeneral\nGeneral\nGeneral\nGeneral\nGeneral\nGeneral\nGeneral\nGeneral\nGeneral\n(#,##0_);(#,##0)\n(#,##0_);[Red](#,##0)\n(#,##0.00_);(#,##0.00)\n(#,##0.00_);[Red](#,##0.00)\n_(* #,##0_);_(* (#,##0);_(* \"-\"_);_(@_)\n_($* #,##0_);_($* (#,##0);_($* \"-\"_);_(@_)\n_(* #,##0.00_);_(* (#,##0.00);_(* \"-\"??_);_(@_)\n_($* #,##0.00_);_($* (#,##0.00);_($* \"-\"??_);_(@_)\nmm:ss\n[h]:mm:ss\nmm:ss.0\n##0.0E+0\n@"
+
 
 type
   XlsxFormatRegistry* = ref object
@@ -95,6 +86,9 @@ proc fillCount*(registry: XlsxFormatRegistry): int {.inline.} =
 proc borderCount*(registry: XlsxFormatRegistry): int {.inline.} =
   ## Number of border records, including the default record.
   registry.borderCount
+
+let BuiltinNumFmtCodes = BuiltinNumFmtSpec.split('\n')
+  ## Built-in number-format codes indexed by numFmtId.
 
 proc builtinNumFmtCode*(id: int): string =
   ## Return the built-in number format for `id`, or an empty string.
