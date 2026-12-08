@@ -116,6 +116,6 @@ proc readDemo() =
   workbook.close()
 
 when isMainModule:
-  # Write the demo workbook, then read it back.
+  # Write the demo workbook, then read it back to prove the round trip.
   writeDemo()
   readDemo()

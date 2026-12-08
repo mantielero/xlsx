@@ -16,8 +16,8 @@ import xlsx/core/styles
 # Each row: a label, the ISO date it was spent, and the amount.
 let expenses = [
   ("Rent", "2013-01-13", 1000), ("Gas", "2013-01-14", 100),
-  ("Food", "2013-01-16", 300), ("Gym", "2013-01-20", 50),
-]
+  ("Food", "2013-01-16", 300), ("Gym", "2013-01-20", 50)
+  ]
 
 var workbook = newWorkbook("Tutorial3")
 let sheet = workbook.active
