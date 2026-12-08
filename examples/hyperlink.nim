@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -11,13 +11,15 @@
 # URL is written as text and styled like a link.
 
 import xlsx/book/bookapi
-import xlsx/core/style
+import xlsx/core/styles
 
-let redLink = Style(raw: XlStyle(font: XlFont(
-  color: some(XlColor(rgb: some("ff0000"))),
-  bold: some(true),
-  underline: some("single"),
-  size: some(12.0))))
+var linkFont = Font()
+linkFont.color = initColor("ff0000")
+linkFont.hasBold = true
+linkFont.bold = true
+linkFont.underline = ulSingle
+linkFont.size = 12.0
+let redLink = cellStyle(Style(font: linkFont))
 
 var workbook = newWorkbook("Hyperlink")
 let sheet = workbook.active
@@ -30,5 +32,5 @@ sheet["A1"].style = redLink
 sheet["A3"] = "https://www.google.com/"
 sheet["A3"].style = redLink
 
-workbook.save("hyperlink.xlsx")
+workbook.save("hyperlink.xlsx")  # write the workbook to disk
 workbook.close()

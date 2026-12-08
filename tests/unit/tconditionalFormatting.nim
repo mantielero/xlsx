@@ -27,7 +27,7 @@ proc partText(path, part: string): string =
   defer: zip.close()
   zip.readEntry(part)
 
-proc sheetDoc(path: string): XlXmlSpanDom =
+proc sheetDoc(path: string): XlsxXmlSpanDom =
   parseSpandom(partText(path, "xl/worksheets/sheet1.xml"))
 
 proc formattingFragments(path: string): seq[string] =
@@ -59,7 +59,7 @@ proc ruleExtensionFragment(path, sqref: string): string =
       return doc.serializeNode(ext)
   doAssert false, "missing rule extension for " & sqref
 
-proc findFormat(sheet: XlStreamSheet, sqref: string): XlConditionalFormatting =
+proc findFormat(sheet: XlsxStreamSheet, sqref: string): XlsxConditionalFormatting =
   for format in sheet.conditionalFormatting:
     if format.sqref == sqref:
       return format
@@ -68,8 +68,8 @@ proc findFormat(sheet: XlStreamSheet, sqref: string): XlConditionalFormatting =
 proc expectWriteError(body: proc()) =
   try:
     body()
-    doAssert false, "expected XlWriteError"
-  except XlWriteError:
+    doAssert false, "expected XlsxWriteError"
+  except XlsxWriteError:
     discard
 
 proc testFixtureRead(root: string) =
@@ -183,7 +183,7 @@ proc testFixtureRead(root: string) =
 
 proc testFixtureParity(root: string) =
   let source = root / FormattingFixture
-  var formats: seq[XlConditionalFormatting] = @[]
+  var formats: seq[XlsxConditionalFormatting] = @[]
   var extensions = ""
   block:
     let reader = openReader(source)
@@ -199,7 +199,7 @@ proc testFixtureParity(root: string) =
 
   let path = tempPath("parity")
   var writer = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   writer.setConditionalFormatting(formats)
   writer.setWorksheetExtensions(extensions)
   writer.writeRow(1, @[numberCell(1)])
@@ -229,10 +229,10 @@ proc testFixtureParity(root: string) =
 proc testEscapedRoundTrip() =
   let path = tempPath("escaped")
   var writer = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(compression: false))
-  writer.setConditionalFormatting(@[XlConditionalFormatting(
+    XlsxWriteOptions(compression: false))
+  writer.setConditionalFormatting(@[XlsxConditionalFormatting(
     sqref: "A1:A10",
-    rules: @[XlCfRule(
+    rules: @[XlsxCfRule(
       kind: xcfExpression,
       priority: 1,
       formulas: @["IF(A1>3,\"x & y\",\"z < w\")"]
@@ -253,20 +253,20 @@ proc testEscapedRoundTrip() =
 proc testCustomCfvoType() =
   let path = tempPath("cfvo")
   var writer = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(compression: false))
-  writer.setConditionalFormatting(@[XlConditionalFormatting(
+    XlsxWriteOptions(compression: false))
+  writer.setConditionalFormatting(@[XlsxConditionalFormatting(
     sqref: "B1:B10",
-    rules: @[XlCfRule(
+    rules: @[XlsxCfRule(
       kind: xcfColorScale,
       priority: 2,
-      colorScale: XlCfColorScale(
+      colorScale: XlsxCfColorScale(
         cfvos: @[
-          XlCfvo(kind: xcfvoNone, typeText: "custom", value: "1<2"),
-          XlCfvo(kind: xcfvoMax)
+          XlsxCfvo(kind: xcfvoNone, typeText: "custom", value: "1<2"),
+          XlsxCfvo(kind: xcfvoMax)
         ],
         colors: @[
-          XlCfColor(theme: "6"),
-          XlCfColor(indexed: "12", tint: "-0.25")
+          XlsxCfColor(theme: "6"),
+          XlsxCfColor(indexed: "12", tint: "-0.25")
         ]
       )
     )]
@@ -291,29 +291,29 @@ proc testCustomCfvoType() =
 proc testValidation() =
   let path = tempPath("invalid")
   var writer = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   try:
     expectWriteError(proc() = writer.setConditionalFormatting(@[]))
     expectWriteError(proc() = writer.setConditionalFormatting(@[
-      XlConditionalFormatting(sqref: "")]))
+      XlsxConditionalFormatting(sqref: "")]))
     expectWriteError(proc() = writer.setConditionalFormatting(@[
-      XlConditionalFormatting(sqref: "A1,,B2", rules: @[
-        XlCfRule(kind: xcfCellIs)])]))
+      XlsxConditionalFormatting(sqref: "A1,,B2", rules: @[
+        XlsxCfRule(kind: xcfCellIs)])]))
     expectWriteError(proc() = writer.setConditionalFormatting(@[
-      XlConditionalFormatting(sqref: "A1")]))
+      XlsxConditionalFormatting(sqref: "A1")]))
     expectWriteError(proc() = writer.setConditionalFormatting(@[
-      XlConditionalFormatting(sqref: "A1", rules: @[
-        XlCfRule(kind: xcfUnknown, typeText: "futureRule", priority: 1)])]))
+      XlsxConditionalFormatting(sqref: "A1", rules: @[
+        XlsxCfRule(kind: xcfUnknown, typeText: "futureRule", priority: 1)])]))
     expectWriteError(proc() = writer.setConditionalFormatting(@[
-      XlConditionalFormatting(sqref: "A1", rules: @[
-        XlCfRule(kind: xcfColorScale, priority: 1)])]))
+      XlsxConditionalFormatting(sqref: "A1", rules: @[
+        XlsxCfRule(kind: xcfColorScale, priority: 1)])]))
     expectWriteError(proc() = writer.setConditionalFormatting(@[
-      XlConditionalFormatting(sqref: "A1", rules: @[
-        XlCfRule(kind: xcfExpression, priority: 1,
+      XlsxConditionalFormatting(sqref: "A1", rules: @[
+        XlsxCfRule(kind: xcfExpression, priority: 1,
                  extensionXml: "<?xml version=\"1.0\"?>")])]))
     expectWriteError(proc() = writer.setWorksheetExtensions("<mergeCells/>"))
-    writer.setConditionalFormatting(@[XlConditionalFormatting(
-      sqref: "A1", rules: @[XlCfRule(kind: xcfExpression, priority: 1,
+    writer.setConditionalFormatting(@[XlsxConditionalFormatting(
+      sqref: "A1", rules: @[XlsxCfRule(kind: xcfExpression, priority: 1,
         formulas: @["TRUE"])])])
     writer.writeRow(1, @[numberCell(1)])
   finally:

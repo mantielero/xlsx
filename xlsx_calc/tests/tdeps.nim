@@ -3,8 +3,8 @@
 import std/sequtils
 import xlsx_calc
 
-proc key(row, col: int, sheet = ""): XlCellKey =
-  XlCellKey(sheet: sheet, row: row, col: col)
+proc key(row, col: int, sheet = ""): XlsxCellKey =
+  XlsxCellKey(sheet: sheet, row: row, col: col)
 
 block: # single-cell references are collected
   let refs = formulaReferences("A1+B2", "Sheet1", rangeCells = false)
@@ -43,7 +43,7 @@ block: # a cycle is reported
   var raised = false
   try:
     discard graph.topologicalOrder()
-  except XlDependencyError:
+  except XlsxDependencyError:
     raised = true
   doAssert raised
 

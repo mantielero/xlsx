@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -28,8 +28,8 @@
 
 import xlsx/core/errors
 export errors
-import xlsx/core/style
-export style
+import xlsx/core/styles
+export styles
 import xlsx/core/refs
 export refs
 import xlsx/book/bookapi

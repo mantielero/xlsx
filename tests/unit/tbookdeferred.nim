@@ -59,7 +59,7 @@ block: # duplicate sheet names are rejected
   var raised = false
   try:
     discard wb.addSheet("data")
-  except XlError:
+  except XlsxError:
     raised = true
   doAssert raised
   wb.close()

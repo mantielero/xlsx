@@ -86,8 +86,8 @@ the code.
 ## 2026-11-29 — Phase 5.10b typed sparkline reading
 
 - **Decision:** parse `x14:sparklineGroups` inside the existing bounded
-  `loadSheetMetadata` token pass and expose `XlSparklineGroup` values on
-  `XlStreamSheet.sparklines`. Enum fields carry the semantic value, while
+  `loadSheetMetadata` token pass and expose `XlsxSparklineGroup` values on
+  `XlsxStreamSheet.sparklines`. Enum fields carry the semantic value, while
   `kindText`, `minAxisText` and `maxAxisText` keep raw attribute strings.
 - **Discarded alternative:** parse the worksheet with the span-based DOM used
   for small parts, or add a second full pass dedicated to extensions. Both
@@ -114,7 +114,7 @@ the code.
 
 - **Decision:** close Phase 5.9 with lossless preservation, typed reading and
   typed writing of core, extended and custom document properties. The shared
-  `XlDocumentProperties` type and the tests in `tests/unit/tdocprops.nim` are
+  `XlsxDocumentProperties` type and the tests in `tests/unit/tdocprops.nim` are
   the executable contract; `docs/COMPAT.md` and
   `tests/PARITY.md` describe the fidelity.
 - **Discarded alternative:** keep properties as an opaque legacy-only feature
@@ -125,12 +125,12 @@ the code.
 
 ## 2026-11-29 — Phase 5.9c typed property writing
 
-- **Decision:** `XlStreamingWriter.setProperties` accepts the same
-  `XlDocumentProperties` object returned by the reader. Fields are emitted in
+- **Decision:** `XlsxStreamingWriter.setProperties` accepts the same
+  `XlsxDocumentProperties` object returned by the reader. Fields are emitted in
   the ECMA-376 order used by the licensed Excel fixtures; `created`/`modified`
   carry `xsi:type="dcterms:W3CDTF"`. Custom properties use the Excel format id,
   sequential `pid` values starting at 2, and `vt` tags matching the typed kind.
-- **Discarded alternative:** reuse the legacy `XlProperties` serializer or
+- **Discarded alternative:** reuse the legacy `XlsxProperties` serializer or
   always emit a fixed property set as the writer did before.
 - **Reason:** the reader/writer share one type, so a property round-trip needs
   no conversion. The fixed minimal parts remain the default for callers that
@@ -138,13 +138,13 @@ the code.
 
 ## 2026-11-29 — Phase 5.9b typed property reading
 
-- **Decision:** `XlReader.properties` is an `XlDocumentProperties` object with
+- **Decision:** `XlsxReader.properties` is an `XlsxDocumentProperties` object with
   the 13 legacy fields plus typed custom properties. Property parts are located
   by relationship kind with a conventional-name fallback, and parsed with the
   span DOM by local name so Strict namespaces need no separate code path.
   Reading is enabled by default and can be disabled with
-  `XlReaderOptions.readDocumentProperties`.
-- **Discarded alternative:** reuse the legacy `XlProperties` type and its
+  `XlsxReaderOptions.readDocumentProperties`.
+- **Discarded alternative:** reuse the legacy `XlsxProperties` type and its
   XML-tree parser, or read every package part eagerly into memory.
 - **Reason:** the legacy type has no custom properties and depends on the old
   DOM; the span DOM keeps this pass bounded. Local-name matching already proved
@@ -240,7 +240,7 @@ the code.
 
 ## 2026-11-29 — Phase 5.7d remaining chart types
 
-- **Decision:** reuse one `XlChart` record for bar/column, line, pie and scatter
+- **Decision:** reuse one `XlsxChart` record for bar/column, line, pie and scatter
   charts, emitting schema-ordered plot elements and axes per kind. Pie charts
   omit category/value axes. `setCharts` and `setImages` now share the worksheet
   `<drawing>` element regardless of call order.
@@ -273,7 +273,7 @@ the code.
 
 - **Decision:** always parse small `chartN.xml` parts for metadata when sheet
   metadata is enabled, and expose raw chart XML only through
-  `XlReaderOptions.readChartData`. Drawing parts are parsed once into both
+  `XlsxReaderOptions.readChartData`. Drawing parts are parsed once into both
   `sheet.images` and `sheet.charts`; unsupported plot types are reported as
   `xctUnknown` while their raw XML remains available. Anchor extents are read
   from the picture's `spPr/xfrm/ext` or the graphic frame's `xfrm/ext`, never
@@ -305,7 +305,7 @@ the code.
 
 - **Decision:** mark Phase 5.6 complete with image preservation, typed reading,
   strict header dimensions, streaming image writing and a pinned
-  `XlSheet.copy` contract. No new dependencies or binary fixtures were added.
+  `XlsxSheet.copy` contract. No new dependencies or binary fixtures were added.
 - **Discarded alternative:** claim general drawing or chart creation from the
   image writer. `setImages` only emits pictures with the three tested anchor
   kinds; chart XML stays opaque and chart creation belongs to Phase 5.7.
@@ -313,9 +313,9 @@ the code.
   `nimble test`, `nimble example`, Nim 2.0.16 and ASan/UBSan runs are green, and
   the remaining limits are documented instead of hidden.
 
-## 2026-11-29 — Phase 5.6f `XlSheet.copy` drawing contract
+## 2026-11-29 — Phase 5.6f `XlsxSheet.copy` drawing contract
 
-- **Decision:** keep the documented behaviour: `XlSheet.copy` removes
+- **Decision:** keep the documented behaviour: `XlsxSheet.copy` removes
   `<drawing>` and `<legacyDrawing>` from the copied worksheet and gives it no
   worksheet relationships. The source sheet keeps its drawing, comment and
   media parts byte for byte. `tests/unit/timages.nim` pins this contract for
@@ -334,7 +334,7 @@ the code.
 
 ## 2026-11-29 — Phase 5.6e streaming image writer
 
-- **Decision:** `setImages` reuses the reader's `XlImage` records and writes one
+- **Decision:** `setImages` reuses the reader's `XlsxImage` records and writes one
   `xl/drawings/drawing1.xml`, one drawing relationship part, sequential
   `xl/media/imageN.ext` parts, unique content-type defaults, a drawing override
   and a schema-ordered worksheet `<drawing>`. Relationship ids come from the
@@ -357,7 +357,7 @@ the code.
 
 - **Decision:** add a byte-only `imageSize` helper that reads PNG IHDR, JPEG SOF,
   GIF logical screen and BMP DIB headers. It returns `xifUnknown` with zero
-  dimensions for unrecognised signatures and raises `XlImageFormatError` for
+  dimensions for unrecognised signatures and raises `XlsxImageFormatError` for
   recognised but truncated or inconsistent headers. BMP uses byte 14 as the DIB
   start and validates that the DIB fits before the pixel-data offset from byte 10.
 - **Discarded alternative:** decode pixels with a generic image library or infer
@@ -373,13 +373,13 @@ the code.
 ## 2026-11-29 — Phase 5.6c typed image reader
 
 - **Decision:** parse small `drawingN.xml` parts with the span DOM into
-  `XlImage` and `XlImageAnchor` records. `a:blip r:embed` is resolved through
+  `XlsxImage` and `XlsxImageAnchor` records. `a:blip r:embed` is resolved through
   the drawing's relationships to the OPC media part and content type. Geometry
   is reported in EMU, two-cell pictures also expose the `<a:ext>` from their
   shape, and the full anchor subtree stays available as `rawXml` for unknown
   extensions. `readSheetMetadata: false` skips the pass.
 - **Discarded alternative:** always copy media bytes into each image. Large
-  embedded photos would defeat bounded-memory reads, so `XlReaderOptions.readImageData`
+  embedded photos would defeat bounded-memory reads, so `XlsxReaderOptions.readImageData`
   defaults to false and callers opt in only when bytes are needed. Another
   alternative was to thread drawing coordinates through the row tokenizer, but
   drawings are small separate parts and are already handled by the span DOM.
@@ -387,7 +387,7 @@ the code.
   the synthetic fixture covers `oneCellAnchor`, `absoluteAnchor` and PNG/JPEG/GIF
   targets. Tests also verify that empty drawings and chart-only `graphicFrame`
   anchors do not create false images and that malformed drawings raise
-  `XlXmlFormatError`.
+  `XlsxXmlFormatError`.
 
 ## 2026-11-29 — Phase 5.6b synthetic anchor and header cases
 
@@ -442,7 +442,7 @@ the code.
 
 - **Decision:** `setComments` writes one `xl/comments1.xml`, one
   `xl/drawings/vmlDrawing1.vml`, a schema-ordered `<legacyDrawing>` element,
-  worksheet relationships and content types. Callers use `XlComment` records;
+  worksheet relationships and content types. Callers use `XlsxComment` records;
   raw `textXml` and `shapeXml` subtrees are copied verbatim when they came from
   a reader, so XML parity with the licensed fixture is exact for rich text and
   VML anchors. New comments use once-escaped text and a default note shape.
@@ -461,7 +461,7 @@ the code.
 ## 2026-11-29 — Phase 5.5b typed legacy note reader
 
 - **Decision:** resolve `.../comments` worksheet relationships beside tables and
-  parse each small `commentsN.xml` with the span-based DOM into `XlComment`
+  parse each small `commentsN.xml` with the span-based DOM into `XlsxComment`
   records. The reader concatenates decoded text from `<text>` descendants,
   resolves `authorId` through `<authors>`, validates A1 references and records
   the source part. `readSheetMetadata: false` skips this pass.
@@ -469,7 +469,7 @@ the code.
   These parts are small, need nested run text and author lookup, and are already
   handled by the span-based DOM used for workbook metadata; a second parser
   would duplicate code. Rich formatting is intentionally not exposed yet: the
-  text is decoded once and `XlRiches` is reserved for cells.
+  text is decoded once and `XlsxRiches` is reserved for cells.
 - **Reason:** `openpyxl/comments.xlsx` supplies two comment parts with two
   authors and both single-run and multi-run notes under the documented MIT
   licence, so typed reading and malformed-input tests need no new fixture or
@@ -489,7 +489,7 @@ the code.
   already contains two comment parts, two VML drawings and two authors under
   the documented MIT licence.
 - **Reason:** this establishes the preservation contract before any new writer
-  touches these parts. `XlSheet.copy` remains a known limitation because it
+  touches these parts. `XlsxSheet.copy` remains a known limitation because it
   deliberately drops drawing links; changing it needs its own relationship
   bookkeeping and is not part of a cell-edit round-trip.
 
@@ -499,7 +499,7 @@ the code.
   writes two typed tables, a structured-reference formula, AutoFilter, data
   validation, conditional formatting and a custom defined name, then checks
   element order, relationships, content types, reader round-trip and legacy
-  preservation. `XlTable` and `setTables` already validate names, ids and
+  preservation. `XlsxTable` and `setTables` already validate names, ids and
   columns, and `setDefinedNames` already deduplicates `_xlnm._FilterDatabase`;
   no production change was needed.
 - **Discarded alternative:** add a structured-reference parser or rewrite table
@@ -518,7 +518,7 @@ the code.
 - **Decision:** add `setTables` to the streaming writer. It emits one
   `<tableParts count="N">` element in the ECMA-376 slot, writes `tableN.xml`
   parts, a worksheet `_rels` part with `../tables/tableN.xml` targets and one
-  content type override per table. The writer reuses the reader's `XlTable`
+  content type override per table. The writer reuses the reader's `XlsxTable`
   records, ignores their source `partName` and assigns sequential part names.
   Table ids, names, references and columns are validated; all caller text is
   escaped once. `totalsRowShown` and all four `tableStyleInfo` booleans are
@@ -537,7 +537,7 @@ the code.
 
 - **Decision:** resolve worksheet table relationships during metadata loading
   and parse each related `tableN.xml` with the existing span-based DOM into
-  `XlTable`, `XlTableColumn` and `XlTableStyleInfo` records. The reader keeps
+  `XlsxTable`, `XlsxTableColumn` and `XlsxTableStyleInfo` records. The reader keeps
   raw A1 references for the table and its nested autoFilter, validates them and
   records the part name, so a caller can find the source part. Table metadata
   is skipped when `readSheetMetadata` is false. No table parts are rewritten by
@@ -571,7 +571,7 @@ the code.
 
 ## 2026-11-29 — Phase 5.3c conditional formatting compatibility
 
-- **Decision:** extend `XlCfRule` with `bottom`, `aboveAverage`, `equalAverage`
+- **Decision:** extend `XlsxCfRule` with `bottom`, `aboveAverage`, `equalAverage`
   and `stdDev` and let `setConditionalFormatting` write the five compatibility
   kinds present in the licensed openpyxl fixture: `containsText`, `top10`,
   `aboveAverage`, `duplicateValues` and `uniqueValues`. `top10` attributes are
@@ -616,13 +616,13 @@ the code.
 
 ## 2026-11-29 — Phase 5.3a data validation
 
-- **Decision:** add typed `XlDataValidation` records to the streaming reader and
+- **Decision:** add typed `XlsxDataValidation` records to the streaming reader and
   `setDataValidations` to the writer. The writer emits one `<dataValidations
   count="N">` element in the existing ECMA-376 slot, omits schema defaults,
   and escapes formula and prompt/error text once. As with autoFilter, a reader
   only reports `hasExtensions`; callers who need to rewrite a typed workbook
   can supply a verbatim `<extLst>` through `extensionXml`. The XML tokenizer
-  now owns decoded attribute values in each `XlXmlAttr` instead of pointing
+  now owns decoded attribute values in each `XlsxXmlAttr` instead of pointing
   all of them at one reusable decode buffer.
 - **Discarded alternative:** keep data validation as a raw `writeSheetElement`
   fragment only and let callers build XML strings. That would leave no typed
@@ -638,14 +638,14 @@ the code.
 
 ## 2026-11-29 — Phase 5.2e print areas and titles
 
-- **Decision:** expose `XlPrintArea` and `XlPrintTitles` on `XlStreamSheet`,
+- **Decision:** expose `XlsxPrintArea` and `XlsxPrintTitles` on `XlsxStreamSheet`,
   parsed from sheet-scoped built-in defined names while leaving
   `reader.definedNames` unchanged. The writer replaces the single
   `_xlnm._FilterDatabase` string with a deduplicated list of
-  `XlDefinedName` records and adds `setDefinedNames`, `setPrintArea` and
+  `XlsxDefinedName` records and adds `setDefinedNames`, `setPrintArea` and
   `setPrintTitles`. Sheet qualifiers double apostrophes before XML escaping,
   and print ranges are normalised to absolute A1 refs.
-- **Discarded alternative:** add print-area/title fields to `XlSheet` in the
+- **Discarded alternative:** add print-area/title fields to `XlsxSheet` in the
   legacy API. That would require duplicating the typed views under different
   public names and rewriting preserved workbook DOM on every save, which is
   outside this task. A second alternative was separate `<definedName>` blocks
@@ -659,12 +659,12 @@ the code.
 
 ## 2026-11-29 — Phase 5.2d page setup, margins and headers/footers
 
-- **Decision:** add `XlPrintOptions`, `XlPageMargins`, `XlPageSetup` and
-  `XlHeaderFooter` to the streaming reader, plus `setPrintOptions`,
+- **Decision:** add `XlsxPrintOptions`, `XlsxPageMargins`, `XlsxPageSetup` and
+  `XlsxHeaderFooter` to the streaming reader, plus `setPrintOptions`,
   `setPageMargins`, `setPageSetup` and `setHeaderFooter` to the writer. The
   reader decodes `oddHeader`/`oddFooter`/`even*`/`first*` text with the XML
   tokenizer; the writer stores the decoded text and calls `addEscapedText`
-  once. `XlOrientation` and `XlPageOrder` include an unspecified value so an
+  once. `XlsxOrientation` and `XlsxPageOrder` include an unspecified value so an
   absent attribute is not turned into an emitted schema default. A printer
   settings `r:id` is written with a namespace declaration scoped to
   `<pageSetup>` instead of changing every generated worksheet root.
@@ -685,10 +685,10 @@ the code.
 
 ## 2026-11-29 — Phase 5.2c hidden rows/columns and outline
 
-- **Decision:** add `collapsed` to `XlStreamRow` and `XlColumnRange`, plus
-  typed `XlOutlinePr` and `XlSheetFormatPr` read from `<sheetPr>` and
+- **Decision:** add `collapsed` to `XlsxStreamRow` and `XlsxColumnRange`, plus
+  typed `XlsxOutlinePr` and `XlsxSheetFormatPr` read from `<sheetPr>` and
   `<sheetFormatPr>`. The writer gains `setColumns`, `setOutlinePr`,
-  `setSheetFormatPr` and an `XlWriteRowOptions` overload of `beginRow`/`writeRow`.
+  `setSheetFormatPr` and an `XlsxWriteRowOptions` overload of `beginRow`/`writeRow`.
   Legacy gains `outlineLevel`/`collapsed` accessors for rows and columns and
   writes those attributes without merging columns that differ in outline state.
   `<outlinePr>` itself is left as a preserved DOM subtree on the legacy path.
@@ -707,9 +707,9 @@ the code.
 
 ## 2026-11-29 — Phase 5.2b AutoFilter
 
-- **Decision:** add `XlAutoFilter`, `XlFilterColumn`, `XlFilterValues`,
-  `XlCustomFilters`, `XlCustomFilter` and `XlFilterOperator` to the streaming
-  reader, exposed as `XlStreamSheet.autoFilter: Option[XlAutoFilter]`. The
+- **Decision:** add `XlsxAutoFilter`, `XlsxFilterColumn`, `XlsxFilterValues`,
+  `XlsxCustomFilters`, `XlsxCustomFilter` and `XlsxFilterOperator` to the streaming
+  reader, exposed as `XlsxStreamSheet.autoFilter: Option[XlsxAutoFilter]`. The
   reader reports only *presence* for x14 `<extLst>` because tokenizer events do
   not retain raw markup. The writer adds `setAutoFilter`, which emits the
   `<autoFilter>` fragment through the existing `sekAutoFilter` slot (after
@@ -734,8 +734,8 @@ the code.
 
 ## 2026-11-29 — Phase 5.2a sheet views and panes
 
-- **Decision:** define `XlSheetView`, `XlPane`, `XlSelection`, `XlPaneState`
-  and `XlPanePosition` in `xlsx/reader`. `loadSheetMetadata` parses them on
+- **Decision:** define `XlsxSheetView`, `XlsxPane`, `XlsxSelection`, `XlsxPaneState`
+  and `XlsxPanePosition` in `xlsx/reader`. `loadSheetMetadata` parses them on
   tokenizer events alongside dimensions, columns and merges. The writer
   imports those types and exposes `writeSheetViews` plus the `freezePanes`
   convenience helper; both emit one `<sheetViews>` fragment through the
@@ -757,9 +757,9 @@ the code.
 
 ## 2026-11-29 — Phase 5.1d writer style integration
 
-- **Decision:** add `XlWriteOptions.stylesDocument`. When it is set,
-  `XlStreamingWriter.registerStyle` calls `XlStylesDocument.registerStyle`,
-  which compares typed `XlStyle` records and appends a `cellXfs` record only
+- **Decision:** add `XlsxWriteOptions.stylesDocument`. When it is set,
+  `XlsxStreamingWriter.registerStyle` calls `XlsxStylesDocument.registerStyle`,
+  which compares typed `XlsxStyle` records and appends a `cellXfs` record only
   when no equal one exists. On `close`, the writer serializes that document
   through the span-based DOM, copies its theme to `xl/theme/theme1.xml`, and
   emits the matching content-type override and `rId4` workbook relationship.
@@ -780,7 +780,7 @@ the code.
 ## 2026-11-29 — Phase 5.1c rich strings
 
 - **Decision:** add `src/xlsx/richtext.nim`. A tokenizer-driven collector turns
-  `<r><rPr>...<t>` runs into the existing `XlRiches` type, so `XlStreamCell`
+  `<r><rPr>...<t>` runs into the existing `XlsxRiches` type, so `XlsxStreamCell`
   gains a `riches` field and `richTextCell` writes runs as `<is>` or `<si>`
   according to the writer's string mode. Font properties are parsed directly
   from `<rPr>` child attributes and serialized through a shared
@@ -791,7 +791,7 @@ the code.
   value and the runs.
 - **Discarded alternative:** introduce a separate run type and serializer only
   for the streaming API, or reparse rich strings with the legacy DOM. The
-  former would duplicate the public `XlRiches` type; the latter would load whole
+  former would duplicate the public `XlsxRiches` type; the latter would load whole
   parts into a DOM and break bounded-memory reads. Keeping one serializer for
   `<font>` and `<rPr>` also preserves explicit false flags such as
   `<b val="0"/>` on both paths.
@@ -808,13 +808,13 @@ the code.
   round-trip significand and, unlike `$float`, produces the same canonical form
   on Nim 2.0.16 and 2.2.14. Integers are emitted from a fixed 20-byte stack
   buffer; `numberCell` keeps `SomeInteger` inputs exact instead of converting
-  them to `float`. Non-finite floats raise `XlWriteError`.
-  `XlWriteOptions.largeIntegersAsText` stores integers outside the exact
+  them to `float`. Non-finite floats raise `XlsxWriteError`.
+  `XlsxWriteOptions.largeIntegersAsText` stores integers outside the exact
   binary64 range (`|value| > 2^53`) as inline or shared strings, so digits that
   Excel would round are preserved. Unsigned integers above `high(int64)` are
-  kept as exact decimal text in `XlWriteCell.integerText`. The additive
-  `XlWriteCell.hasInteger` flag distinguishes exact integers without changing
-  the public `XlWriteCellKind` enum or the observable kind of `numberCell`.
+  kept as exact decimal text in `XlsxWriteCell.integerText`. The additive
+  `XlsxWriteCell.hasInteger` flag distinguishes exact integers without changing
+  the public `XlsxWriteCellKind` enum or the observable kind of `numberCell`.
 - **Discarded alternative:** keep `$cell.number` and the previous conversion of
   every integer to `float`. That loses digits above 2^53 and emits redundant
   `.0` suffixes. A second discarded alternative was implementing a private Ryu
@@ -833,7 +833,7 @@ the code.
 
 - **Decision:** add `src/xlsx/writer/limits.nim` with the Excel limits (1,048,576
   rows, 16,384 columns, 32,767 characters per cell, 31-character sheet names),
-  public validation helpers and `XlWriteError`. `stream.nim` imports and
+  public validation helpers and `XlsxWriteError`. `stream.nim` imports and
   re-exports it, so the existing public entry points keep the same exception
   type. `openStreamingWriter` validates the sheet name before creating the ZIP,
   `beginRow`/`writeCell` validate coordinates and text before emitting XML, and
@@ -852,7 +852,7 @@ the code.
 
 ## 2026-11-28 — Worksheet element order comes from one enum
 
-- **Decision:** `XlSheetElementKind` in `src/xlsx/writer/stream.nim` declares every
+- **Decision:** `XlsxSheetElementKind` in `src/xlsx/writer/stream.nim` declares every
   `CT_Worksheet` child in ECMA-376 sequence. `writeSheetElement` stores each
   supplied XML fragment in an array indexed by that enum; `beginRow` flushes the
   pre-`sheetData` entries in ordinal order and `close` flushes the post-`sheetData`
@@ -875,7 +875,7 @@ the code.
 
 ## 2026-11-28 — Streaming worksheet entries are stored, not deflated
 
-- **Decision:** write the worksheet through a new `XlZipStreamEntry` API in
+- **Decision:** write the worksheet through a new `XlsxZipStreamEntry` API in
   `src/xlsx/zipwriter.nim`. The local header sets the general-purpose bit 3 and
   `finishEntry` appends a data descriptor with the incremental CRC32, the
   stored size and the uncompressed size. `src/xlsx/reader/stream.nim`-style
@@ -898,10 +898,10 @@ the code.
   (34 MiB versus 2.9 MiB for 100k numeric rows). Streaming deflate belongs in
   a later task, together with the optional parallel compression of 3.7.
 
-## 2026-11-28 — Writer style registry reuses `XlStyle`
+## 2026-11-28 — Writer style registry reuses `XlsxStyle`
 
 - **Decision:** implement the Phase 3 format registry in
-  `src/xlsx/writer/styles.nim` using the existing public `XlStyle` value types
+  `src/xlsx/writer/styles.nim` using the existing public `XlsxStyle` value types
   from `xl/legacy`. Deduplicate fonts, fills, borders, number formats and
   complete cell formats with ordered tables, keep the implicit default records
   (one font, two fills, one border, one `xf`) at ids 0, and emit alignment and
@@ -914,7 +914,7 @@ the code.
   duplicate the public style contract. Also discarded: parsing and rewriting
   an existing `styles.xml` in this task, which would need spandom-level
   preservation of unknown children (`dxfs`, `cellStyles`, `colors`).
-- **Reason:** deduplicating the complete `XlStyle` gives stable `cellXfs` ids in
+- **Reason:** deduplicating the complete `XlsxStyle` gives stable `cellXfs` ids in
   constant memory and avoids duplicating the public API. Fresh-workbook
   creation is the first streaming-writer use case; preserving unknown style
   children on edit stays in the legacy path until the preservation tasks of
@@ -941,7 +941,7 @@ the code.
 
 - **Decision:** implement `readSheetsParallel` on `std/typedthreads` with one
   `createThread`/`joinThreads` pair per worker. Each worker opens its own
-  `XlReader`. The callback is a `nimcall` proc that receives an opaque `context`
+  `XlsxReader`. The callback is a `nimcall` proc that receives an opaque `context`
   pointer; results and errors use `allocShared` memory and are copied back in
   the caller after join. A non-positive `threadCount` means `countProcessors()`.
   Builds without `--threads:on` use a sequential fallback with the same API.
@@ -960,7 +960,7 @@ the code.
 
 ## 2026-11-28 — Skip worksheet metadata in parallel helpers
 
-- **Decision:** add `XlReaderOptions.readSheetMetadata` (default `true`) and set
+- **Decision:** add `XlsxReaderOptions.readSheetMetadata` (default `true`) and set
   it to `false` inside `readSheetsParallel`/`summarizeSheetsParallel`. Their
   callbacks receive rows only, so dimension, column and merge metadata are
   never observed through those APIs.
@@ -1062,7 +1062,7 @@ the code.
 
 ## 2026-11-27 — Fix non-terminating relationship ID allocation
 
-- **Decision:** increment `n` in `XlRels.nextId` (`xl.nim`) after a collision.
+- **Decision:** increment `n` in `XlsxRels.nextId` (`xl.nim`) after a collision.
 - **Discarded alternative:** exclude the affected fixture from the differential
   corpus.
 - **Reason:** `nextId` looped forever whenever `rId<len+1>` was already used,
@@ -1184,7 +1184,7 @@ the code.
 
 - **Decision:** `xl/zipwriter.nim` writes local headers with final CRC and
   sizes, `addRaw` copies a source entry's compressed bytes verbatim and
-  `addEntry` compresses only newly serialized content. `XlOpcPackage.save`
+  `addEntry` compresses only newly serialized content. `XlsxOpcPackage.save`
   iterates the source directory, rewrites dirty parts and copies everything
   else; saving to the same path goes through a temporary file.
 - **Discarded alternative:** delete and recreate the whole ZIP on every save
@@ -1328,15 +1328,15 @@ the code.
 
 ## 2026-11-28 — Add an additive streaming reader API
 
-- **Decision:** `src/xlsx/reader.nim` exports `openReader`, `XlReader`,
-  `XlStreamSheet`, `iterator rows`, and typed `XlStreamCell`/`XlStreamRow`
-  objects. `XlOpcPackage.openPartStream` exposes the Phase 1 streaming ZIP
+- **Decision:** `src/xlsx/reader.nim` exports `openReader`, `XlsxReader`,
+  `XlsxStreamSheet`, `iterator rows`, and typed `XlsxStreamCell`/`XlsxStreamRow`
+  objects. `XlsxOpcPackage.openPartStream` exposes the Phase 1 streaming ZIP
   reader for worksheet parts. Shared strings are resolved from an in-memory
   table in this first iteration; numeric/date values keep their XML text form
   until tasks 2.3 and 2.4 add styles-based date conversion and shared-formula
   expansion.
 - **Discarded alternative:** change `xl.load` and the existing `iterator cells`
-  to become lazy, or expose a single overloaded `rows` on `XlSheet`.
+  to become lazy, or expose a single overloaded `rows` on `XlsxSheet`.
 - **Reason:** the frozen golden contract requires the original workbook model to
   keep working exactly as before. A separate entry point can grow the three
   sharedStrings modes and the remaining Phase 2 features without changing the
@@ -1346,12 +1346,12 @@ the code.
 
 ## 2026-11-28 — SharedStrings storage modes
 
-- **Decision:** `openReader(path, XlReaderOptions(sharedStrings: ...))` selects
+- **Decision:** `openReader(path, XlsxReaderOptions(sharedStrings: ...))` selects
   `ssmMemory` (default), `ssmLazy` or `ssmMmap`. All modes index `<si>` spans
   with absolute offsets from the streaming tokenizer and decode `<t>` text on
   demand, skipping phonetic `rPh` runs. `ssmMmap` inflates the part in 64 KiB
   chunks to a temporary file created with `createTempFile`, maps it with
-  `std/memfiles`, and removes it in `close`. `XlReaderOptions.tempDir` makes the
+  `std/memfiles`, and removes it in `close`. `XlsxReaderOptions.tempDir` makes the
   location testable. No new dependency was needed.
 - **Discarded alternative:** keep only one in-memory table, or memory-map the
   original compressed ZIP entry and inflate spans on each access.
@@ -1367,13 +1367,13 @@ the code.
   `cellXfs` entry uses a built-in date/time `numFmtId` (14–22 or 45–47) or a
   custom format code that contains unquoted date/time tokens. It reads
   `workbookPr/@date1904` once in `openReader`, exposes it as
-  `XlStreamCell.date1904`, and converts values through `dateTimeValue` and
+  `XlsxStreamCell.date1904`, and converts values through `dateTimeValue` and
   `timeValue`. Serials use UTC (`1899-12-31` plus the Excel leap-year
   correction for serials ≥ 60, or `1904-01-01` in the 1904 system); ISO
   `t="d"` values are parsed as UTC and timezone offsets are normalized to UTC.
   Serials outside Excel's representable range and malformed ISO values raise
-  `XlXmlFormatError` with the cell reference.
-- **Discarded alternative:** reuse the legacy `XlCell.date` conversion (fixed
+  `XlsxXmlFormatError` with the cell reference.
+- **Discarded alternative:** reuse the legacy `XlsxCell.date` conversion (fixed
   1900 system, local time zone, no style lookup), or treat every numeric cell
   as a date when its format is unknown.
 - **Reason:** the frozen golden API must remain unchanged, while calamine
@@ -1388,7 +1388,7 @@ the code.
 
 ## 2026-11-28 — Streaming formula metadata and shared-formula expansion
 
-- **Decision:** `XlStreamCell` gained `formulaType` (`sftNone`, `sftNormal`,
+- **Decision:** `XlsxStreamCell` gained `formulaType` (`sftNone`, `sftNormal`,
   `sftShared`, `sftArray`), `formulaRef`, `sharedIndex`, `hasFormula` and
   `cachedValue`. The reader caches shared masters per sheet in a table keyed by
   `si` and expands each dependent by translating relative A1 references from
@@ -1413,12 +1413,12 @@ the code.
 
 - **Decision:** `openReader` parses workbook sheet states and defined names with
   the existing tokenizer, then performs one bounded pass over each worksheet to
-  collect `<dimension>`, `<cols>` and `<mergeCells>`. `XlStreamRow` receives
+  collect `<dimension>`, `<cols>` and `<mergeCells>`. `XlsxStreamRow` receives
   `hidden` and `outlineLevel` from each `<row>` while rows are streamed. Public
   helpers are `isHidden` (sheet, row or column), `isColumnHidden`,
   `definedNamesFor` and `mergedRangeAt`. Ranges are normalized into
-  `XlCellRange` with zero-based inclusive bounds, and column spans into
-  `XlColumnRange`.
+  `XlsxCellRange` with zero-based inclusive bounds, and column spans into
+  `XlsxColumnRange`.
 - **Discarded alternative:** parse metadata only while yielding rows and expose
   it after iteration, or load each worksheet into a DOM to read its header and
   footer.
@@ -1462,9 +1462,9 @@ the code.
   `zippy.compress(..., dfDeflate)`, clears `BFINAL` in non-final blocks and
   appends an empty stored block to realign the bit stream. The marker is chosen
   by inflating the candidate with the small-buffer streaming decoder in
-  `xlsx/zipio.nim`, which also verifies length and CRC32. `XlZipDeflateEntry`
+  `xlsx/zipio.nim`, which also verifies length and CRC32. `XlsxZipDeflateEntry`
   compresses up to eight blocks in parallel and writes them in input order.
-  `XlWriteOptions.compression` enables this by default; `compression: false`
+  `XlsxWriteOptions.compression` enables this by default; `compression: false`
   restores stored entries. The default block size is 1 MiB and the default
   worker count is `min(countProcessors(), 8)`.
 - **Discarded alternative:** keep the stored streamed entry. It is fastest but
@@ -1496,13 +1496,13 @@ the code.
   kept as a pointer so its fields are never copied into worker-owned GC memory.
   Workers call `GC_fullCollect()` before exiting to release the thread-local ORC
   root array.
-- **Discarded alternative:** keep `path: string` and `XlReaderOptions` by value
+- **Discarded alternative:** keep `path: string` and `XlsxReaderOptions` by value
   in `ParallelJob` and rely on ORC atomic reference counts and foreign free
   lists, as the earlier fixes for error reporting did.
 - **Reason:** a Windows/Nim 2.0.16 CI run crashed in `addToSharedFreeList` while
   releasing the worker error slot after a callback failure. The worker had
-  copied the caller's `path` string into its own stack (and `XlReader` stores it
-  again in `XlOpcPackage.path`), so the same allocation was released from a
+  copied the caller's `path` string into its own stack (and `XlsxReader` stores it
+  again in `XlsxOpcPackage.path`), so the same allocation was released from a
   different thread. The failure was intermittent: the identical commit passed
   CI on the task branch and on a rerun. Passing raw shared strings removes the
   cross-thread GC traffic entirely. The updated `tests/integration/tparallel.nim`
@@ -1533,9 +1533,9 @@ the code.
 ## 2026-11-28 — Phase 4.1 type mapping API
 
 - **Decision:** `toSheet[T](items: seq[T], includeHeader = true)` builds an
-  `XlSheetData` value: a header row plus typed `XlSheetCell` values.
+  `XlsxSheetData` value: a header row plus typed `XlsxSheetCell` values.
   `writeSheet(writer, data)` registers any pending style and streams it through
-  the existing constant-memory writer. `fromSheet[T](sheet: XlStreamSheet,
+  the existing constant-memory writer. `fromSheet[T](sheet: XlsxStreamSheet,
   hasHeader = true)` consumes the first row as a header and returns `seq[T]`.
   Headers default to field names, match case-insensitively and can be renamed
   with `{.xlColumn: "Name".}`; with `hasHeader = false` declaration order is
@@ -1543,20 +1543,20 @@ the code.
   explicit empty cell and back to `none`/`some`. `DateTime` and `Time` are
   converted to UTC Excel serial numbers with a `yyyy-mm-dd hh:mm:ss` format;
   reading also accepts ISO `t="d"` text and plain serial text. Dates before
-  1900-01-01 and serials outside the Excel range fail with `XlTypeMapError`.
-- **Discarded alternative:** have `toSheet` return `seq[seq[XlWriteCell]]`
+  1900-01-01 and serials outside the Excel range fail with `XlsxTypeMapError`.
+- **Discarded alternative:** have `toSheet` return `seq[seq[XlsxWriteCell]]`
   directly and rely on style id `14`. The registry assigns ids dynamically, so
   a fixed built-in id would either be absent from `styles.xml` or collide with
   a registered custom format. Another rejected option was storing dates as ISO
   strings: Excel would not sort or filter them as dates, and the writer has no
   `t="d"` cell kind.
 - **Reason:** the type mapping layer sits above both the reader and the writer,
-  so it cannot know a writer's registry while `toSheet` runs. `XlSheetCell`
-  carries the computed `XlWriteCell` and an optional `XlStyle`; `writeSheet`
+  so it cannot know a writer's registry while `toSheet` runs. `XlsxSheetCell`
+  carries the computed `XlsxWriteCell` and an optional `XlsxStyle`; `writeSheet`
   resolves the style through `registerFormat` just before writing each row.
   This keeps `toSheet` pure, lets the writer deduplicate styles and avoids
   changing the existing `writeRow` API. `none` needs a real empty cell, so
-  `XlWriteCellKind` gains an additive `wckEmpty` value and `emptyCell()` emits
+  `XlsxWriteCellKind` gains an additive `wckEmpty` value and `emptyCell()` emits
   `<c r="..."/>`.
 - **Nim limitation:** Nim 2.0.16 and 2.2.14 reject user pragmas with arguments
   (`invalid pragma: xlColumn: "Full Name"`; `user pragma cannot have
@@ -1576,7 +1576,7 @@ the code.
   text into their own slot with `copyMem`; the caller builds `string` values
   from the slots after `joinThreads` and frees the array it allocated. The job
   carries only scalar reader options (`sharedStrings`) and C strings, and each
-  worker builds its own `XlReaderOptions`.
+  worker builds its own `XlsxReaderOptions`.
 - **Discarded alternative:** keep `allocShared` in `storeFailure` and free the
   message in the caller. Another option was to store the message in a
   `Thread`-local variable, but that would require changing the callback API to
@@ -1597,7 +1597,7 @@ the code.
   256`, clamped to Excel's `8.43 .. 255` character range. Row heights are the
   maximum number of explicit line breaks multiplied by 15 points, capped at
   409.5. `writeSheet` applies both sizes when passed
-  `XlAutoFitOptions(enabled: true)`; direct writer users can call
+  `XlsxAutoFitOptions(enabled: true)`; direct writer users can call
   `setColumnWidths` and pass a `height` to `writeRow`.
 - **Discarded alternative:** read installed font metrics through a system API
   or add a font dependency. That would make generated files platform-dependent
@@ -1665,7 +1665,7 @@ the code.
 ## 2026-11-29 — Phase 5.1b typed formats
 
 - **Decision:** `xlsx/styles` now resolves `cellXfs` and `dxfs` to the existing
-  `XlStyle` / `XlColor` types and exposes `internNumFmt`, `internFont`,
+  `XlsxStyle` / `XlsxColor` types and exposes `internNumFmt`, `internFont`,
   `internFill`, `internBorder`, `addCellXf`, `updateCellXf`, `clearCellXf`,
   `addDxfStyle`, `updateDxfStyle` and `clearDxf`. Removing a record replaces it
   with a default one instead of shrinking the table, so ids used by cells and
@@ -1689,7 +1689,7 @@ the code.
   and MS-OFFCRYPTO Agile decryptor (`src/xlsx/offcrypto.nim`) decrypt the
   `EncryptionInfo`/`EncryptedPackage` streams into a temporary decrypted ZIP.
   `password` is wired through `openPackage`, `openReader` and legacy `load`.
-  Non-Agile MS-OFFCRYPTO versions are diagnosed with `XlCryptoFormatError`.
+  Non-Agile MS-OFFCRYPTO versions are diagnosed with `XlsxCryptoFormatError`.
 - **Discarded alternative:** shelling out to external tools or adding a C
   crypto/CFB dependency. That would complicate Windows/macOS builds and violate
   the core "no C bindings as a shortcut" rule.
@@ -1708,14 +1708,14 @@ the code.
 - **Discarded alternative:** implement only opaque XML preservation. That would
   not satisfy the typed read/write API goal; helpers are still needed for users
   creating or verifying protected files.
-- **Reason:** typed fields keep API parity with existing `XlSheetProtection`
+- **Reason:** typed fields keep API parity with existing `XlsxSheetProtection`
   style while modern hash helpers make protection usable without exposing
   low-level crypto details. Known-vector tests pin the SHA-512 iteration format.
 
 ## 2026-12-01 — Phase 7.1 A1 reference rewriting
 
 - **Decision:** Reference rewriting lives in `src/xlsx/formula/refs.nim` and works
-  on text, building no workbook model. A single `XlRefEdit` descriptor
+  on text, building no workbook model. A single `XlsxRefEdit` descriptor
   (`axis`, `operation`, `at`, `count`) drives `rewriteFormula` (sheet-aware: it
   shifts unqualified references and references qualified with the named sheet,
   leaving other-sheet and external-workbook references alone) and
@@ -1785,7 +1785,7 @@ the code.
 - **Decision:** Legacy CSE array formulas are written as
   `<f t="array" ref="...">` via `arrayFormulaCell`/`textArrayFormulaCell`, with
   `arrayRef` validated as a plain `A1`/`A1:B2` range. The legacy path parses
-  `t="array"` and `ref` into `XlCell.formulaIsArray`/`formulaRef` and emits them
+  `t="array"` and `ref` into `XlsxCell.formulaIsArray`/`formulaRef` and emits them
   on save, and structural edits rewrite `formulaRef` with the reference engine.
 - **Discarded alternative:** keep the writer's plain `<f>` and leave the legacy
   cell model unaware of array metadata. That silently dropped `t="array"`/`ref`
@@ -1814,7 +1814,7 @@ the code.
 
 - **Decision:** The streaming writer emits
   `<calcPr calcId="124519" fullCalcOnLoad="1"/>` after `definedNames` by default;
-  `XlWriteOptions.fullCalcOnLoad` turns it off. The literal matches the default
+  `XlsxWriteOptions.fullCalcOnLoad` turns it off. The literal matches the default
   output of jmcnamara/XlsxWriter and rust_xlsxwriter.
 - **Discarded alternative:** always store cached results and never force a
   recalculation. The streaming writer stores only the caller-supplied cached
@@ -1830,7 +1830,7 @@ the code.
   `parseFormula`. The tokenizer is a hand-written scanner (numbers, strings with
   `""` escapes, booleans, errors, A1/R1C1/3D/external/structured references,
   identifiers, operators, delimiters); the parser is a precedence-climbing
-  expression parser producing an `XlFormulaNode` tree. Whitespace is treated as
+  expression parser producing an `XlsxFormulaNode` tree. Whitespace is treated as
   the range-intersection operator only between two references. Errors carry a
   source position. The parser is read-only analysis; it does not evaluate.
 - **Discarded alternative:** a grammar-generator dependency or an evaluator in
@@ -1845,9 +1845,9 @@ the code.
 
 - **Decision:** The formula evaluator ships as a standalone package under
   `xlsx_calc/` with its own `xlsx_calc.nimble` that `requires "xl"`. It consumes the
-  read-only `xlsx/formula/parser` AST and provides `values` (XlValue, error codes,
+  read-only `xlsx/formula/parser` AST and provides `values` (XlsxValue, error codes,
   coercions and operators), `eval` (`evaluate`/`evaluateFormula` with a core
-  function set and a caller-supplied `XlCalcContext` for cells/ranges/names) and
+  function set and a caller-supplied `XlsxCalcContext` for cells/ranges/names) and
   `deps` (reference collection, dependency graph, `topologicalOrder`, cycle
   detection). It is not imported by the `xl` core.
 - **Discarded alternative:** embedding the evaluator in `xl`. Evaluation is a
@@ -1932,7 +1932,7 @@ the code.
   `private/xn`) is retained through Phase 5 and deleted in Phase 6 (2.0.0); the
   last v1 release is tagged `v1-legacy-final`.
 - **Discarded alternative:** retrofit the v2 ergonomics onto the existing DOM
-  (`XlCell`/`XlSheet`) types, or ship a compatibility shim mapping v1 names onto
+  (`XlsxCell`/`XlsxSheet`) types, or ship a compatibility shim mapping v1 names onto
   v2. Both keep the DOM's whole-part rewrite and the 0-based legacy indices,
   which conflict with the lossless-locality and 1-based goals; a shim also
   freezes accidental v1 details we want to change.

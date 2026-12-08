@@ -61,9 +61,9 @@
   <details open>
     <summary><a class="reference reference-toplevel" href="#7" id="57">Types</a></summary>
     <ul class="simple simple-toc-section">
-      <li><a class="reference" href="#XlZipDeflateEntry" title="XlZipDeflateEntry = object">XlZipDeflateEntry</a></li>
-<li><a class="reference" href="#XlZipStreamEntry" title="XlZipStreamEntry = object">XlZipStreamEntry</a></li>
-<li><a class="reference" href="#XlZipWriter" title="XlZipWriter = ref object">XlZipWriter</a></li>
+      <li><a class="reference" href="#XlsxZipDeflateEntry" title="XlsxZipDeflateEntry = object">XlsxZipDeflateEntry</a></li>
+<li><a class="reference" href="#XlsxZipStreamEntry" title="XlsxZipStreamEntry = object">XlsxZipStreamEntry</a></li>
+<li><a class="reference" href="#XlsxZipWriter" title="XlsxZipWriter = ref object">XlsxZipWriter</a></li>
 
     </ul>
   </details>
@@ -73,50 +73,50 @@
     <summary><a class="reference reference-toplevel" href="#12" id="62">Procs</a></summary>
     <ul class="simple simple-toc-section">
       <ul class="simple nested-toc-section">abort
-  <li><a class="reference" href="#abort%2CXlZipDeflateEntry" title="abort(entry: var XlZipDeflateEntry)">abort(entry: var XlZipDeflateEntry)</a></li>
-<li><a class="reference" href="#abort%2CXlZipWriter" title="abort(writer: XlZipWriter)">abort(writer: XlZipWriter)</a></li>
+  <li><a class="reference" href="#abort%2CXlsxZipDeflateEntry" title="abort(entry: var XlsxZipDeflateEntry)">abort(entry: var XlsxZipDeflateEntry)</a></li>
+<li><a class="reference" href="#abort%2CXlsxZipWriter" title="abort(writer: XlsxZipWriter)">abort(writer: XlsxZipWriter)</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">addEntry
-  <li><a class="reference" href="#addEntry%2CXlZipWriter%2Cstring%2Cstring" title="addEntry(writer: XlZipWriter; name, content: string; level = DefaultCompression;
-         stored = false)">addEntry(writer: XlZipWriter; name, content: string; level = DefaultCompression;
-         stored = false)</a></li>
+  <li><a class="reference" href="#addEntry%2CXlsxZipWriter%2Cstring%2Cstring" title="addEntry(writer: XlsxZipWriter; name, content: string;
+         level = DefaultCompression; stored = false)">addEntry(writer: XlsxZipWriter; name, content: string;
+         level = DefaultCompression; stored = false)</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">addRaw
-  <li><a class="reference" href="#addRaw%2CXlZipWriter%2Cstring%2CXlZipRawData%2Cuint32%2Cint" title="addRaw(writer: XlZipWriter; name: string; raw: XlZipRawData; crc: uint32;
-       uncompressedSize: int)">addRaw(writer: XlZipWriter; name: string; raw: XlZipRawData; crc: uint32;
+  <li><a class="reference" href="#addRaw%2CXlsxZipWriter%2Cstring%2CXlsxZipRawData%2Cuint32%2Cint" title="addRaw(writer: XlsxZipWriter; name: string; raw: XlsxZipRawData; crc: uint32;
+       uncompressedSize: int)">addRaw(writer: XlsxZipWriter; name: string; raw: XlsxZipRawData; crc: uint32;
        uncompressedSize: int)</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">beginDeflatedEntry
-  <li><a class="reference" href="#beginDeflatedEntry%2CXlZipWriter%2Cstring%2Cint" title="beginDeflatedEntry(writer: XlZipWriter; name: string;
+  <li><a class="reference" href="#beginDeflatedEntry%2CXlsxZipWriter%2Cstring%2Cint" title="beginDeflatedEntry(writer: XlsxZipWriter; name: string;
                    level = DefaultDeflateLevel;
-                   blockSize = DefaultDeflateBlockSize; threadCount = 0): XlZipDeflateEntry">beginDeflatedEntry(writer: XlZipWriter; name: string;
+                   blockSize = DefaultDeflateBlockSize; threadCount = 0): XlsxZipDeflateEntry">beginDeflatedEntry(writer: XlsxZipWriter; name: string;
                    level = DefaultDeflateLevel;
-                   blockSize = DefaultDeflateBlockSize; threadCount = 0): XlZipDeflateEntry</a></li>
+                   blockSize = DefaultDeflateBlockSize; threadCount = 0): XlsxZipDeflateEntry</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">beginEntry
-  <li><a class="reference" href="#beginEntry%2CXlZipWriter%2Cstring" title="beginEntry(writer: XlZipWriter; name: string): XlZipStreamEntry">beginEntry(writer: XlZipWriter; name: string): XlZipStreamEntry</a></li>
+  <li><a class="reference" href="#beginEntry%2CXlsxZipWriter%2Cstring" title="beginEntry(writer: XlsxZipWriter; name: string): XlsxZipStreamEntry">beginEntry(writer: XlsxZipWriter; name: string): XlsxZipStreamEntry</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">close
-  <li><a class="reference" href="#close%2CXlZipWriter" title="close(writer: XlZipWriter)">close(writer: XlZipWriter)</a></li>
+  <li><a class="reference" href="#close%2CXlsxZipWriter" title="close(writer: XlsxZipWriter)">close(writer: XlsxZipWriter)</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">finishEntry
-  <li><a class="reference" href="#finishEntry%2CXlZipDeflateEntry" title="finishEntry(entry: var XlZipDeflateEntry)">finishEntry(entry: var XlZipDeflateEntry)</a></li>
-<li><a class="reference" href="#finishEntry%2CXlZipStreamEntry" title="finishEntry(entry: var XlZipStreamEntry)">finishEntry(entry: var XlZipStreamEntry)</a></li>
+  <li><a class="reference" href="#finishEntry%2CXlsxZipDeflateEntry" title="finishEntry(entry: var XlsxZipDeflateEntry)">finishEntry(entry: var XlsxZipDeflateEntry)</a></li>
+<li><a class="reference" href="#finishEntry%2CXlsxZipStreamEntry" title="finishEntry(entry: var XlsxZipStreamEntry)">finishEntry(entry: var XlsxZipStreamEntry)</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">openZipWriter
-  <li><a class="reference" href="#openZipWriter%2Cstring" title="openZipWriter(path: string): XlZipWriter">openZipWriter(path: string): XlZipWriter</a></li>
+  <li><a class="reference" href="#openZipWriter%2Cstring" title="openZipWriter(path: string): XlsxZipWriter">openZipWriter(path: string): XlsxZipWriter</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">writeChunk
-  <li><a class="reference" href="#writeChunk%2CXlZipDeflateEntry%2Cstring" title="writeChunk(entry: var XlZipDeflateEntry; chunk: string)">writeChunk(entry: var XlZipDeflateEntry; chunk: string)</a></li>
-<li><a class="reference" href="#writeChunk%2CXlZipStreamEntry%2Cstring" title="writeChunk(entry: var XlZipStreamEntry; chunk: string)">writeChunk(entry: var XlZipStreamEntry; chunk: string)</a></li>
+  <li><a class="reference" href="#writeChunk%2CXlsxZipDeflateEntry%2Cstring" title="writeChunk(entry: var XlsxZipDeflateEntry; chunk: string)">writeChunk(entry: var XlsxZipDeflateEntry; chunk: string)</a></li>
+<li><a class="reference" href="#writeChunk%2CXlsxZipStreamEntry%2Cstring" title="writeChunk(entry: var XlsxZipStreamEntry; chunk: string)">writeChunk(entry: var XlsxZipStreamEntry; chunk: string)</a></li>
 
 </ul>
 
@@ -162,16 +162,16 @@
 <div class="section" id="7">
   <h1><a class="toc-backref" href="#7">Types</a></h1>
   <dl class="item">
-    <div id="XlZipDeflateEntry">
-  <dt><pre><a href="#XlZipDeflateEntry"><span class="Identifier">XlZipDeflateEntry</span></a> <span class="Other">=</span> <span class="Keyword">object</span></pre></dt>
+    <div id="XlsxZipDeflateEntry">
+  <dt><pre><a href="#XlsxZipDeflateEntry"><span class="Identifier">XlsxZipDeflateEntry</span></a> <span class="Other">=</span> <span class="Keyword">object</span></pre></dt>
   <dd>
     
     An open deflated ZIP entry written in bounded, independently compressed blocks. Blocks are compressed by a small worker pool and emitted in input order, so peak memory is O(workers × block size).
     
   </dd>
 </div>
-<div id="XlZipStreamEntry">
-  <dt><pre><a href="#XlZipStreamEntry"><span class="Identifier">XlZipStreamEntry</span></a> <span class="Other">=</span> <span class="Keyword">object</span></pre></dt>
+<div id="XlsxZipStreamEntry">
+  <dt><pre><a href="#XlsxZipStreamEntry"><span class="Identifier">XlsxZipStreamEntry</span></a> <span class="Other">=</span> <span class="Keyword">object</span></pre></dt>
   <dd>
     
     <p>An open stored ZIP entry whose content is written in bounded chunks.</p>
@@ -180,8 +180,8 @@
     
   </dd>
 </div>
-<div id="XlZipWriter">
-  <dt><pre><a href="#XlZipWriter"><span class="Identifier">XlZipWriter</span></a> <span class="Other">=</span> <span class="Keyword">ref</span> <span class="Keyword">object</span></pre></dt>
+<div id="XlsxZipWriter">
+  <dt><pre><a href="#XlsxZipWriter"><span class="Identifier">XlsxZipWriter</span></a> <span class="Other">=</span> <span class="Keyword">ref</span> <span class="Keyword">object</span></pre></dt>
   <dd>
     
     
@@ -195,16 +195,16 @@
   <h1><a class="toc-backref" href="#12">Procs</a></h1>
   <dl class="item">
     <div id="abort-procs-all">
-  <div id="abort,XlZipDeflateEntry">
-  <dt><pre><span class="Keyword">proc</span> <a href="#abort%2CXlZipDeflateEntry"><span class="Identifier">abort</span></a><span class="Other">(</span><span class="Identifier">entry</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="#XlZipDeflateEntry"><span class="Identifier">XlZipDeflateEntry</span></a><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="abort,XlsxZipDeflateEntry">
+  <dt><pre><span class="Keyword">proc</span> <a href="#abort%2CXlsxZipDeflateEntry"><span class="Identifier">abort</span></a><span class="Other">(</span><span class="Identifier">entry</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="#XlsxZipDeflateEntry"><span class="Identifier">XlsxZipDeflateEntry</span></a><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Release the worker buffers without writing a data descriptor.
     
   </dd>
 </div>
-<div id="abort,XlZipWriter">
-  <dt><pre><span class="Keyword">proc</span> <a href="#abort%2CXlZipWriter"><span class="Identifier">abort</span></a><span class="Other">(</span><span class="Identifier">writer</span><span class="Other">:</span> <a href="#XlZipWriter"><span class="Identifier">XlZipWriter</span></a><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+<div id="abort,XlsxZipWriter">
+  <dt><pre><span class="Keyword">proc</span> <a href="#abort%2CXlsxZipWriter"><span class="Identifier">abort</span></a><span class="Other">(</span><span class="Identifier">writer</span><span class="Other">:</span> <a href="#XlsxZipWriter"><span class="Identifier">XlsxZipWriter</span></a><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Close the output file without writing a central directory.
@@ -214,10 +214,10 @@
 
 </div>
 <div id="addEntry-procs-all">
-  <div id="addEntry,XlZipWriter,string,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#addEntry%2CXlZipWriter%2Cstring%2Cstring"><span class="Identifier">addEntry</span></a><span class="Other">(</span><span class="Identifier">writer</span><span class="Other">:</span> <a href="#XlZipWriter"><span class="Identifier">XlZipWriter</span></a><span class="Other">;</span> <span class="Identifier">name</span><span class="Other">,</span> <span class="Identifier">content</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span>
+  <div id="addEntry,XlsxZipWriter,string,string">
+  <dt><pre><span class="Keyword">proc</span> <a href="#addEntry%2CXlsxZipWriter%2Cstring%2Cstring"><span class="Identifier">addEntry</span></a><span class="Other">(</span><span class="Identifier">writer</span><span class="Other">:</span> <a href="#XlsxZipWriter"><span class="Identifier">XlsxZipWriter</span></a><span class="Other">;</span> <span class="Identifier">name</span><span class="Other">,</span> <span class="Identifier">content</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span>
               <span class="Identifier">level</span> <span class="Other">=</span> <span class="Identifier">DefaultCompression</span><span class="Other">;</span> <span class="Identifier">stored</span> <span class="Other">=</span> <span class="Identifier">false</span><span class="Other">)</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlZipFormatError</span><span class="Other">,</span> <span class="Identifier">ZippyError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">,</span> <span class="Identifier">XlZipLimitError</span><span class="Other">]</span><span class="Other">,</span>
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxZipFormatError</span><span class="Other">,</span> <span class="Identifier">ZippyError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">,</span> <span class="Identifier">XlsxZipLimitError</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">WriteIOEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -228,10 +228,11 @@
 
 </div>
 <div id="addRaw-procs-all">
-  <div id="addRaw,XlZipWriter,string,XlZipRawData,uint32,int">
-  <dt><pre><span class="Keyword">proc</span> <a href="#addRaw%2CXlZipWriter%2Cstring%2CXlZipRawData%2Cuint32%2Cint"><span class="Identifier">addRaw</span></a><span class="Other">(</span><span class="Identifier">writer</span><span class="Other">:</span> <a href="#XlZipWriter"><span class="Identifier">XlZipWriter</span></a><span class="Other">;</span> <span class="Identifier">name</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span> <span class="Identifier">raw</span><span class="Other">:</span> <a href="zipio.html#XlZipRawData"><span class="Identifier">XlZipRawData</span></a><span class="Other">;</span> <span class="Identifier">crc</span><span class="Other">:</span> <span class="Identifier">uint32</span><span class="Other">;</span>
-            <span class="Identifier">uncompressedSize</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlZipFormatError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">,</span>
-    <span class="Identifier">XlZipLimitError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">WriteIOEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="addRaw,XlsxZipWriter,string,XlsxZipRawData,uint32,int">
+  <dt><pre><span class="Keyword">proc</span> <a href="#addRaw%2CXlsxZipWriter%2Cstring%2CXlsxZipRawData%2Cuint32%2Cint"><span class="Identifier">addRaw</span></a><span class="Other">(</span><span class="Identifier">writer</span><span class="Other">:</span> <a href="#XlsxZipWriter"><span class="Identifier">XlsxZipWriter</span></a><span class="Other">;</span> <span class="Identifier">name</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span> <span class="Identifier">raw</span><span class="Other">:</span> <a href="zipio.html#XlsxZipRawData"><span class="Identifier">XlsxZipRawData</span></a><span class="Other">;</span>
+            <span class="Identifier">crc</span><span class="Other">:</span> <span class="Identifier">uint32</span><span class="Other">;</span> <span class="Identifier">uncompressedSize</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">)</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxZipFormatError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">,</span> <span class="Identifier">XlsxZipLimitError</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">WriteIOEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Copy an entry's compressed bytes verbatim from a source archive.
@@ -241,12 +242,12 @@
 
 </div>
 <div id="beginDeflatedEntry-procs-all">
-  <div id="beginDeflatedEntry,XlZipWriter,string,int">
-  <dt><pre><span class="Keyword">proc</span> <a href="#beginDeflatedEntry%2CXlZipWriter%2Cstring%2Cint"><span class="Identifier">beginDeflatedEntry</span></a><span class="Other">(</span><span class="Identifier">writer</span><span class="Other">:</span> <a href="#XlZipWriter"><span class="Identifier">XlZipWriter</span></a><span class="Other">;</span> <span class="Identifier">name</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span>
+  <div id="beginDeflatedEntry,XlsxZipWriter,string,int">
+  <dt><pre><span class="Keyword">proc</span> <a href="#beginDeflatedEntry%2CXlsxZipWriter%2Cstring%2Cint"><span class="Identifier">beginDeflatedEntry</span></a><span class="Other">(</span><span class="Identifier">writer</span><span class="Other">:</span> <a href="#XlsxZipWriter"><span class="Identifier">XlsxZipWriter</span></a><span class="Other">;</span> <span class="Identifier">name</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span>
                         <span class="Identifier">level</span> <span class="Other">=</span> <span class="Identifier">DefaultDeflateLevel</span><span class="Other">;</span>
-                        <span class="Identifier">blockSize</span> <span class="Other">=</span> <span class="Identifier">DefaultDeflateBlockSize</span><span class="Other">;</span> <span class="Identifier">threadCount</span> <span class="Other">=</span> <span class="DecNumber">0</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlZipDeflateEntry"><span class="Identifier">XlZipDeflateEntry</span></a> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlZipFormatError</span><span class="Other">,</span> <span class="Identifier">XlZipLimitError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">WriteIOEffect</span><span class="Other">]</span><span class="Other">,</span>
-    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+                        <span class="Identifier">blockSize</span> <span class="Other">=</span> <span class="Identifier">DefaultDeflateBlockSize</span><span class="Other">;</span> <span class="Identifier">threadCount</span> <span class="Other">=</span> <span class="DecNumber">0</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlsxZipDeflateEntry"><span class="Identifier">XlsxZipDeflateEntry</span></a> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxZipFormatError</span><span class="Other">,</span> <span class="Identifier">XlsxZipLimitError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">WriteIOEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     <p>Start a deflated ZIP entry whose bytes are supplied by <tt class="docutils literal"><span class="pre"><span class="Identifier">writeChunk</span></span></tt>.</p>
@@ -258,9 +259,9 @@
 
 </div>
 <div id="beginEntry-procs-all">
-  <div id="beginEntry,XlZipWriter,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#beginEntry%2CXlZipWriter%2Cstring"><span class="Identifier">beginEntry</span></a><span class="Other">(</span><span class="Identifier">writer</span><span class="Other">:</span> <a href="#XlZipWriter"><span class="Identifier">XlZipWriter</span></a><span class="Other">;</span> <span class="Identifier">name</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlZipStreamEntry"><span class="Identifier">XlZipStreamEntry</span></a> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlZipFormatError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">WriteIOEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="beginEntry,XlsxZipWriter,string">
+  <dt><pre><span class="Keyword">proc</span> <a href="#beginEntry%2CXlsxZipWriter%2Cstring"><span class="Identifier">beginEntry</span></a><span class="Other">(</span><span class="Identifier">writer</span><span class="Other">:</span> <a href="#XlsxZipWriter"><span class="Identifier">XlsxZipWriter</span></a><span class="Other">;</span> <span class="Identifier">name</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlsxZipStreamEntry"><span class="Identifier">XlsxZipStreamEntry</span></a> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxZipFormatError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">WriteIOEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     <p>Start a stored ZIP entry whose bytes will be supplied by <tt class="docutils literal"><span class="pre"><span class="Identifier">writeChunk</span></span></tt>.</p>
@@ -272,9 +273,9 @@
 
 </div>
 <div id="close-procs-all">
-  <div id="close,XlZipWriter">
-  <dt><pre><span class="Keyword">proc</span> <a href="#close%2CXlZipWriter"><span class="Identifier">close</span></a><span class="Other">(</span><span class="Identifier">writer</span><span class="Other">:</span> <a href="#XlZipWriter"><span class="Identifier">XlZipWriter</span></a><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">IOError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">WriteIOEffect</span><span class="Other">]</span><span class="Other">,</span>
-                                  <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="close,XlsxZipWriter">
+  <dt><pre><span class="Keyword">proc</span> <a href="#close%2CXlsxZipWriter"><span class="Identifier">close</span></a><span class="Other">(</span><span class="Identifier">writer</span><span class="Other">:</span> <a href="#XlsxZipWriter"><span class="Identifier">XlsxZipWriter</span></a><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">IOError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">WriteIOEffect</span><span class="Other">]</span><span class="Other">,</span>
+                                    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Flush the central directory and close the output file.
@@ -284,9 +285,9 @@
 
 </div>
 <div id="finishEntry-procs-all">
-  <div id="finishEntry,XlZipDeflateEntry">
-  <dt><pre><span class="Keyword">proc</span> <a href="#finishEntry%2CXlZipDeflateEntry"><span class="Identifier">finishEntry</span></a><span class="Other">(</span><span class="Identifier">entry</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="#XlZipDeflateEntry"><span class="Identifier">XlZipDeflateEntry</span></a><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlZipFormatError</span><span class="Other">,</span>
-    <span class="Identifier">IOError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">,</span> <span class="Identifier">ResourceExhaustedError</span><span class="Other">,</span> <span class="Identifier">XlZipLimitError</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="finishEntry,XlsxZipDeflateEntry">
+  <dt><pre><span class="Keyword">proc</span> <a href="#finishEntry%2CXlsxZipDeflateEntry"><span class="Identifier">finishEntry</span></a><span class="Other">(</span><span class="Identifier">entry</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="#XlsxZipDeflateEntry"><span class="Identifier">XlsxZipDeflateEntry</span></a><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxZipFormatError</span><span class="Other">,</span>
+    <span class="Identifier">IOError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">,</span> <span class="Identifier">ResourceExhaustedError</span><span class="Other">,</span> <span class="Identifier">XlsxZipLimitError</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">WriteIOEffect</span><span class="Other">,</span> <span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -294,10 +295,10 @@
     
   </dd>
 </div>
-<div id="finishEntry,XlZipStreamEntry">
-  <dt><pre><span class="Keyword">proc</span> <a href="#finishEntry%2CXlZipStreamEntry"><span class="Identifier">finishEntry</span></a><span class="Other">(</span><span class="Identifier">entry</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="#XlZipStreamEntry"><span class="Identifier">XlZipStreamEntry</span></a><span class="Other">)</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlZipFormatError</span><span class="Other">,</span> <span class="Identifier">XlZipLimitError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">WriteIOEffect</span><span class="Other">]</span><span class="Other">,</span>
-    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+<div id="finishEntry,XlsxZipStreamEntry">
+  <dt><pre><span class="Keyword">proc</span> <a href="#finishEntry%2CXlsxZipStreamEntry"><span class="Identifier">finishEntry</span></a><span class="Other">(</span><span class="Identifier">entry</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="#XlsxZipStreamEntry"><span class="Identifier">XlsxZipStreamEntry</span></a><span class="Other">)</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxZipFormatError</span><span class="Other">,</span> <span class="Identifier">XlsxZipLimitError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">WriteIOEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Write the data descriptor and register the completed entry.
@@ -308,7 +309,7 @@
 </div>
 <div id="openZipWriter-procs-all">
   <div id="openZipWriter,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#openZipWriter%2Cstring"><span class="Identifier">openZipWriter</span></a><span class="Other">(</span><span class="Identifier">path</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlZipWriter"><span class="Identifier">XlZipWriter</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlZipLimitError</span><span class="Other">]</span><span class="Other">,</span>
+  <dt><pre><span class="Keyword">proc</span> <a href="#openZipWriter%2Cstring"><span class="Identifier">openZipWriter</span></a><span class="Other">(</span><span class="Identifier">path</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlsxZipWriter"><span class="Identifier">XlsxZipWriter</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxZipLimitError</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -319,9 +320,9 @@
 
 </div>
 <div id="writeChunk-procs-all">
-  <div id="writeChunk,XlZipDeflateEntry,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#writeChunk%2CXlZipDeflateEntry%2Cstring"><span class="Identifier">writeChunk</span></a><span class="Other">(</span><span class="Identifier">entry</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="#XlZipDeflateEntry"><span class="Identifier">XlZipDeflateEntry</span></a><span class="Other">;</span> <span class="Identifier">chunk</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlZipFormatError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">,</span> <span class="Identifier">ResourceExhaustedError</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="writeChunk,XlsxZipDeflateEntry,string">
+  <dt><pre><span class="Keyword">proc</span> <a href="#writeChunk%2CXlsxZipDeflateEntry%2Cstring"><span class="Identifier">writeChunk</span></a><span class="Other">(</span><span class="Identifier">entry</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="#XlsxZipDeflateEntry"><span class="Identifier">XlsxZipDeflateEntry</span></a><span class="Other">;</span> <span class="Identifier">chunk</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxZipFormatError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">,</span> <span class="Identifier">ResourceExhaustedError</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">WriteIOEffect</span><span class="Other">,</span> <span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -329,9 +330,9 @@
     
   </dd>
 </div>
-<div id="writeChunk,XlZipStreamEntry,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#writeChunk%2CXlZipStreamEntry%2Cstring"><span class="Identifier">writeChunk</span></a><span class="Other">(</span><span class="Identifier">entry</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="#XlZipStreamEntry"><span class="Identifier">XlZipStreamEntry</span></a><span class="Other">;</span> <span class="Identifier">chunk</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlZipFormatError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">WriteIOEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+<div id="writeChunk,XlsxZipStreamEntry,string">
+  <dt><pre><span class="Keyword">proc</span> <a href="#writeChunk%2CXlsxZipStreamEntry%2Cstring"><span class="Identifier">writeChunk</span></a><span class="Other">(</span><span class="Identifier">entry</span><span class="Other">:</span> <span class="Keyword">var</span> <a href="#XlsxZipStreamEntry"><span class="Identifier">XlsxZipStreamEntry</span></a><span class="Other">;</span> <span class="Identifier">chunk</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxZipFormatError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">WriteIOEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Append one bounded chunk to an open streamed entry.
@@ -346,7 +347,7 @@
 <div class="section" id="19">
   <h1><a class="toc-backref" href="#19">Exports</a></h1>
   <dl class="item">
-    <a href="zipdeflate.html#EmptyFinalBlock"><span class="Identifier">EmptyFinalBlock</span></a>, <a href="zipdeflate.html#DefaultDeflateLevel"><span class="Identifier">DefaultDeflateLevel</span></a>, <a href="zipdeflate.html#nonFinalBlock,pointer,int,int"><span class="Identifier">nonFinalBlock</span></a>, <a href="zipdeflate.html#joinBlocks,openArray[string]"><span class="Identifier">joinBlocks</span></a>, <a href="zipdeflate.html#EmptyNonFinalBlock"><span class="Identifier">EmptyNonFinalBlock</span></a>, <a href="zipdeflate.html#finalBlock,pointer,int,int"><span class="Identifier">finalBlock</span></a>, <a href="zipdeflate.html#DefaultDeflateBlockSize"><span class="Identifier">DefaultDeflateBlockSize</span></a>, <a href="zipio.html#XlZipEntry"><span class="Identifier">XlZipEntry</span></a>, <a href="zipio.html#hasEntry,XlZipArchive,string"><span class="Identifier">hasEntry</span></a>, <a href="zipio.html#XlZipError"><span class="Identifier">XlZipError</span></a>, <a href="zipio.html#defaultZipLimits"><span class="Identifier">defaultZipLimits</span></a>, <a href="zipio.html#XlZipRawData"><span class="Identifier">XlZipRawData</span></a>, <a href="zipio.html#XlZipReader"><span class="Identifier">XlZipReader</span></a>, <a href="zipio.html#openZip,string"><span class="Identifier">openZip</span></a>, <a href="zipio.html#entry,XlZipArchive,string"><span class="Identifier">entry</span></a>, <a href="zipio.html#XlZipArchive"><span class="Identifier">XlZipArchive</span></a>, <a href="zipio.html#validateDeflateStream,ptr.UncheckedArray[byte],int,int,uint32"><span class="Identifier">validateDeflateStream</span></a>, <a href="zipio.html#initXlCrc32"><span class="Identifier">initXlCrc32</span></a>, <a href="zipio.html#XlZipFormatError"><span class="Identifier">XlZipFormatError</span></a>, <a href="zipio.html#readEntry,XlZipArchive,string"><span class="Identifier">readEntry</span></a>, <a href="zipio.html#close,XlZipArchive"><span class="Identifier">close</span></a>, <a href="zipio.html#value,XlCrc32"><span class="Identifier">value</span></a>, <a href="zipio.html#zipCrc32,string"><span class="Identifier">zipCrc32</span></a>, <a href="zipio.html#rawEntryData,XlZipArchive,string"><span class="Identifier">rawEntryData</span></a>, <a href="zipio.html#XlZipLimitError"><span class="Identifier">XlZipLimitError</span></a>, <a href="zipio.html#entries.i,XlZipArchive"><span class="Identifier">entries</span></a>, <a href="zipio.html#read,XlZipReader,openArray[byte],int"><span class="Identifier">read</span></a>, <a href="zipio.html#XlZipEntryKind"><span class="Identifier">XlZipEntryKind</span></a>, <a href="zipio.html#count,XlZipArchive"><span class="Identifier">count</span></a>, <a href="zipio.html#XlZipMethod"><span class="Identifier">XlZipMethod</span></a>, <a href="zipio.html#XlCrc32"><span class="Identifier">XlCrc32</span></a>, <a href="zipio.html#update,XlCrc32,string"><span class="Identifier">update</span></a>, <a href="zipio.html#XlZipLimits"><span class="Identifier">XlZipLimits</span></a>, <a href="zipio.html#openEntry,XlZipArchive,string"><span class="Identifier">openEntry</span></a>, <a href="zipio.html#zipCrc32Ptr,pointer,int"><span class="Identifier">zipCrc32Ptr</span></a>
+    <a href="zipdeflate.html#EmptyFinalBlock"><span class="Identifier">EmptyFinalBlock</span></a>, <a href="zipdeflate.html#DefaultDeflateLevel"><span class="Identifier">DefaultDeflateLevel</span></a>, <a href="zipdeflate.html#nonFinalBlock,pointer,int,int"><span class="Identifier">nonFinalBlock</span></a>, <a href="zipdeflate.html#joinBlocks,openArray[string]"><span class="Identifier">joinBlocks</span></a>, <a href="zipdeflate.html#EmptyNonFinalBlock"><span class="Identifier">EmptyNonFinalBlock</span></a>, <a href="zipdeflate.html#finalBlock,pointer,int,int"><span class="Identifier">finalBlock</span></a>, <a href="zipdeflate.html#DefaultDeflateBlockSize"><span class="Identifier">DefaultDeflateBlockSize</span></a>, <a href="zipio.html#XlsxZipError"><span class="Identifier">XlsxZipError</span></a>, <a href="zipio.html#XlsxZipArchive"><span class="Identifier">XlsxZipArchive</span></a>, <a href="zipio.html#hasEntry,XlsxZipArchive,string"><span class="Identifier">hasEntry</span></a>, <a href="zipio.html#XlsxZipReader"><span class="Identifier">XlsxZipReader</span></a>, <a href="zipio.html#validateDeflateStream,ptr.UncheckedArray[byte],int,int,uint32"><span class="Identifier">validateDeflateStream</span></a>, <a href="zipio.html#entry,XlsxZipArchive,string"><span class="Identifier">entry</span></a>, <a href="zipio.html#XlsxCrc32"><span class="Identifier">XlsxCrc32</span></a>, <a href="zipio.html#initXlCrc32"><span class="Identifier">initXlCrc32</span></a>, <a href="zipio.html#rawEntryData,XlsxZipArchive,string"><span class="Identifier">rawEntryData</span></a>, <a href="zipio.html#readEntry,XlsxZipArchive,string"><span class="Identifier">readEntry</span></a>, <a href="zipio.html#close,XlsxZipArchive"><span class="Identifier">close</span></a>, <a href="zipio.html#value,XlsxCrc32"><span class="Identifier">value</span></a>, <a href="zipio.html#zipCrc32,string"><span class="Identifier">zipCrc32</span></a>, <a href="zipio.html#defaultZipLimits"><span class="Identifier">defaultZipLimits</span></a>, <a href="zipio.html#openEntry,XlsxZipArchive,string"><span class="Identifier">openEntry</span></a>, <a href="zipio.html#XlsxZipMethod"><span class="Identifier">XlsxZipMethod</span></a>, <a href="zipio.html#XlsxZipLimitError"><span class="Identifier">XlsxZipLimitError</span></a>, <a href="zipio.html#entries.i,XlsxZipArchive"><span class="Identifier">entries</span></a>, <a href="zipio.html#XlsxZipEntryKind"><span class="Identifier">XlsxZipEntryKind</span></a>, <a href="zipio.html#XlsxZipRawData"><span class="Identifier">XlsxZipRawData</span></a>, <a href="zipio.html#read,XlsxZipReader,openArray[byte],int"><span class="Identifier">read</span></a>, <a href="zipio.html#count,XlsxZipArchive"><span class="Identifier">count</span></a>, <a href="zipio.html#update,XlsxCrc32,string"><span class="Identifier">update</span></a>, <a href="zipio.html#XlsxZipLimits"><span class="Identifier">XlsxZipLimits</span></a>, <a href="zipio.html#XlsxZipEntry"><span class="Identifier">XlsxZipEntry</span></a>, <a href="zipio.html#openZip,string"><span class="Identifier">openZip</span></a>, <a href="zipio.html#XlsxZipFormatError"><span class="Identifier">XlsxZipFormatError</span></a>, <a href="zipio.html#zipCrc32Ptr,pointer,int"><span class="Identifier">zipCrc32Ptr</span></a>
   </dl>
 </div>
 
@@ -356,7 +357,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-05 18:03:07 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-08 13:22:14 UTC</small>
       </div>
     </div>
   </div>

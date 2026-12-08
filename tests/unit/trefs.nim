@@ -2,17 +2,17 @@
 
 import ../../src/xlsx/formula/refs
 
-proc insertRow(at, count: int): XlRefEdit {.inline.} =
-  XlRefEdit(axis: xraRow, operation: xroInsert, at: at, count: count)
+proc insertRow(at, count: int): XlsxRefEdit {.inline.} =
+  XlsxRefEdit(axis: xraRow, operation: xroInsert, at: at, count: count)
 
-proc deleteRow(at, count: int): XlRefEdit {.inline.} =
-  XlRefEdit(axis: xraRow, operation: xroDelete, at: at, count: count)
+proc deleteRow(at, count: int): XlsxRefEdit {.inline.} =
+  XlsxRefEdit(axis: xraRow, operation: xroDelete, at: at, count: count)
 
-proc insertCol(at, count: int): XlRefEdit {.inline.} =
-  XlRefEdit(axis: xraCol, operation: xroInsert, at: at, count: count)
+proc insertCol(at, count: int): XlsxRefEdit {.inline.} =
+  XlsxRefEdit(axis: xraCol, operation: xroInsert, at: at, count: count)
 
-proc deleteCol(at, count: int): XlRefEdit {.inline.} =
-  XlRefEdit(axis: xraCol, operation: xroDelete, at: at, count: count)
+proc deleteCol(at, count: int): XlsxRefEdit {.inline.} =
+  XlsxRefEdit(axis: xraCol, operation: xroDelete, at: at, count: count)
 
 block: # cells shift on row inserts and deletes
   doAssert rewriteFormula("A1+A4:A5", insertRow(3, 2)) == "A1+A6:A7"
@@ -87,14 +87,14 @@ block: # validation rejects bad edits
   var raised = false
   try:
     discard rewriteFormula("A1", insertRow(-1, 1))
-  except XlRefEditError:
+  except XlsxRefEditError:
     raised = true
   doAssert raised
 
   raised = false
   try:
     discard rewriteFormula("A1", insertRow(0, 0))
-  except XlRefEditError:
+  except XlsxRefEditError:
     raised = true
   doAssert raised
 

@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -35,7 +35,7 @@ runnableExamples:
 
   # Use `ssmLazy` or `ssmMmap` when sharedStrings should not be kept in memory.
   let lazy = openReader("examples/files/data.xlsx",
-                        XlReaderOptions(sharedStrings: ssmLazy))
+                        XlsxReaderOptions(sharedStrings: ssmLazy))
   for row in lazy.sheet(0).rows:
     discard row.number
 

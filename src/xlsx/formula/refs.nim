@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -22,31 +22,31 @@
 import std/[options, strutils]
 
 type
-  XlRefAxis* = enum
+  XlsxRefAxis* = enum
     ## Axis affected by a structural edit.
     xraRow
       ## Rows are inserted or deleted.
     xraCol
       ## Columns are inserted or deleted.
 
-  XlRefOperation* = enum
+  XlsxRefOperation* = enum
     ## Kind of structural edit.
     xroInsert
     xroDelete
 
-  XlRefEdit* = object
+  XlsxRefEdit* = object
     ## A structural edit described by a single axis, position and count.
     ##
     ## `at` is a zero-based index: inserting rows at `at` moves every row with
     ## index `>= at` down by `count`; deleting removes the rows
     ## `at ..< at + count`.
-    axis*: XlRefAxis
-    operation*: XlRefOperation
+    axis*: XlsxRefAxis
+    operation*: XlsxRefOperation
     at*: int
     count*: int
 
-  XlRefEditError* = object of CatchableError
-    ## Raised when an `XlRefEdit` has a negative position or a non-positive
+  XlsxRefEditError* = object of CatchableError
+    ## Raised when an `XlsxRefEdit` has a negative position or a non-positive
     ## count.
 
 const
@@ -72,9 +72,9 @@ type
     last: RefEndpoint
 
 runnableExamples:
-  let insert = XlRefEdit(axis: xraRow, operation: xroInsert, at: 3, count: 2)
+  let insert = XlsxRefEdit(axis: xraRow, operation: xroInsert, at: 3, count: 2)
   doAssert rewriteFormula("A1+A4:A5", insert) == "A1+A6:A7"
-  let delete = XlRefEdit(axis: xraRow, operation: xroDelete, at: 3, count: 2)
+  let delete = XlsxRefEdit(axis: xraRow, operation: xroDelete, at: 3, count: 2)
   doAssert rewriteFormula("A3+A6", delete) == "A3+A4"
   doAssert rewriteFormula("A4", delete) == "#REF!"
 
@@ -199,7 +199,7 @@ proc parseReferenceAt(s: string, start: int):
   return (true, first.next,
           ParsedA1Ref(kind: rkCell, first: first.ep, last: first.ep))
 
-proc applyIndex(value: int, edit: XlRefEdit): int =
+proc applyIndex(value: int, edit: XlsxRefEdit): int =
   case edit.operation
   of xroInsert:
     if value >= edit.at: value + edit.count else: value
@@ -208,7 +208,7 @@ proc applyIndex(value: int, edit: XlRefEdit): int =
     elif value >= edit.at + edit.count: value - edit.count
     else: -1
 
-proc applySpan(first, last: int, edit: XlRefEdit):
+proc applySpan(first, last: int, edit: XlsxRefEdit):
     tuple[ok: bool, first: int, last: int] =
   case edit.operation
   of xroInsert:
@@ -233,7 +233,7 @@ proc clampRow(value: int): int {.inline.} =
 proc clampCol(value: int): int {.inline.} =
   if value > MaxCols - 1: MaxCols - 1 else: value
 
-proc shiftParsed(p: ParsedA1Ref, edit: XlRefEdit): string =
+proc shiftParsed(p: ParsedA1Ref, edit: XlsxRefEdit): string =
   case p.kind
   of rkCell:
     var
@@ -330,7 +330,7 @@ proc qualifierBefore(s: string, bangPos: int):
   let external = text.len > 0 and text[0] == '['
   (text, false, external)
 
-proc rewriteText(source: string, edit: XlRefEdit,
+proc rewriteText(source: string, edit: XlsxRefEdit,
                  sheetFilter: Option[string]): string =
   var
     i = 0
@@ -404,14 +404,14 @@ proc rewriteText(source: string, edit: XlRefEdit,
     result.add c
     inc i
 
-proc validateEdit(edit: XlRefEdit) =
+proc validateEdit(edit: XlsxRefEdit) =
   if edit.at < 0:
-    raise newException(XlRefEditError,
+    raise newException(XlsxRefEditError,
       "reference edit position must be non-negative")
   if edit.count < 1:
-    raise newException(XlRefEditError, "reference edit count must be positive")
+    raise newException(XlsxRefEditError, "reference edit count must be positive")
 
-proc rewriteFormula*(formula: string, edit: XlRefEdit, sheet = ""): string =
+proc rewriteFormula*(formula: string, edit: XlsxRefEdit, sheet = ""): string =
   ## Rewrite A1 references in `formula` after a structural edit.
   ##
   ## Unqualified references are always rewritten. References qualified with a
@@ -420,7 +420,7 @@ proc rewriteFormula*(formula: string, edit: XlRefEdit, sheet = ""): string =
   validateEdit(edit)
   rewriteText(formula, edit, some(sheet))
 
-proc rewriteReference*(reference: string, edit: XlRefEdit): string =
+proc rewriteReference*(reference: string, edit: XlsxRefEdit): string =
   ## Rewrite A1 references in a plain reference string.
   ##
   ## Unlike `rewriteFormula`, every reference is rewritten regardless of any

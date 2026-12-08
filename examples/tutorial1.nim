@@ -1,7 +1,6 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet (Excel) Library for Nim
 #
 #====================================================================
 
@@ -9,30 +8,27 @@
 
 import xlsx/book/bookapi
 
-# Some data we want to write to the worksheet.
-const expenses = {
-  "Rent": 1000,
-  "Gas": 100,
-  "Food": 300,
-  "Gym": 50,
-}
+# The rows to write: a label and its cost.
+let monthlyCosts = [
+  ("Rent", 1000),
+  ("Gas", 100),
+  ("Food", 300),
+  ("Gym", 50),
+]
 
-# Create a workbook and add a worksheet.
 var workbook = newWorkbook("Tutorial1")
 let sheet = workbook.active
 
-# Start from the first cell. Rows and columns are 1-based in the v2 API.
-var row = 1
+# Write the header for the total row after the data.
+var r = 1
+for (label, cost) in monthlyCosts:
+  sheet[r, 1] = label
+  sheet[r, 2] = cost
+  r += 1
 
-# Iterate over the data and write it out row by row.
-for (item, cost) in expenses:
-  sheet[row, 1] = item
-  sheet[row, 2] = cost
-  inc row
+# Totals: a text label and a formula over the cost column.
+sheet[r, 1] = "Total"
+sheet[r, 2].formula = "SUM(B1:B4)"
 
-# Write a total using a formula (leading "=" is optional).
-sheet[row, 1] = "Total"
-sheet[row, 2].formula = "SUM(B1:B4)"
-
-workbook.save("tutorial1.xlsx")
+workbook.save("tutorial1.xlsx")  # persisted example
 workbook.close()

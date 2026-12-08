@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -17,7 +17,7 @@
 import std/[algorithm, tables]
 
 type
-  XlCellKind* = enum
+  XlsxCellKind* = enum
     ## What a cell holds.
     xckEmpty
     xckNumber
@@ -30,9 +30,9 @@ type
     xckDate
       ## A number displayed as a date; `number` is set.
 
-  XlCellValue* = object
+  XlsxCellValue* = object
     ## One used cell.
-    kind*: XlCellKind
+    kind*: XlsxCellKind
     number*: float
       ## Numeric value for `xckNumber` / `xckDate`.
     stringIndex*: int
@@ -52,46 +52,46 @@ type
     dynamicArray*: bool
       ## The formula is a dynamic array (`cm="1"`).
 
-  XlSheetCell* = object
+  XlsxSheetCell* = object
     ## A cell together with its column.
     col*: int
-    value*: XlCellValue
+    value*: XlsxCellValue
 
-  XlRow* = object
+  XlsxRow* = object
     ## Non-empty cells of one row, sorted by column.
-    cells*: seq[XlSheetCell]
+    cells*: seq[XlsxSheetCell]
 
-  XlSheetModel* = ref object
+  XlsxSheetModel* = ref object
     ## Sparse cell storage for a worksheet.
-    rowData*: Table[int, XlRow]
+    rowData*: Table[int, XlsxRow]
       ## Row index to its used cells.
     columnStyles*: Table[int, int]
       ## Column index to its default `cellXfs` style (only non-zero entries).
 
-proc newSheetModel*(): XlSheetModel =
+proc newSheetModel*(): XlsxSheetModel =
   ## Create an empty worksheet model.
-  XlSheetModel()
+  XlsxSheetModel()
 
-proc isEmpty*(sheet: XlSheetModel): bool {.inline.} =
+proc isEmpty*(sheet: XlsxSheetModel): bool {.inline.} =
   ## Whether the sheet has no used cells.
   sheet.rowData.len == 0
 
-proc usedRowCount*(sheet: XlSheetModel): int {.inline.} =
+proc usedRowCount*(sheet: XlsxSheetModel): int {.inline.} =
   ## Number of rows with at least one used cell.
   sheet.rowData.len
 
-proc usedCellCount*(sheet: XlSheetModel): int =
+proc usedCellCount*(sheet: XlsxSheetModel): int =
   ## Total number of used cells.
   for row in sheet.rowData.values:
     result += row.cells.len
 
-proc findPosition(row: XlRow, col: int): int =
+proc findPosition(row: XlsxRow, col: int): int =
   ## Index of the first cell whose column is >= `col`.
   result = 0
   while result < row.cells.len and row.cells[result].col < col:
     inc result
 
-proc setCell*(sheet: XlSheetModel, row, col: int, value: XlCellValue) =
+proc setCell*(sheet: XlsxSheetModel, row, col: int, value: XlsxCellValue) =
   ## Store `value` at `(row, col)`, replacing any existing cell there.
   if row < 0 or col < 0:
     raise newException(ValueError, "negative cell coordinate")
@@ -105,22 +105,22 @@ proc setCell*(sheet: XlSheetModel, row, col: int, value: XlCellValue) =
     else:
       r.cells[position].value = value
   elif keep:
-    r.cells.insert(XlSheetCell(col: col, value: value), position)
+    r.cells.insert(XlsxSheetCell(col: col, value: value), position)
   if r.cells.len == 0:
     sheet.rowData.del(row)
   else:
     sheet.rowData[row] = r
 
-proc cell*(sheet: XlSheetModel, row, col: int): XlCellValue =
+proc cell*(sheet: XlsxSheetModel, row, col: int): XlsxCellValue =
   ## Return the cell at `(row, col)`, or an empty value when unused.
   let r = sheet.rowData.getOrDefault(row)
   let position = r.findPosition(col)
   if position < r.cells.len and r.cells[position].col == col:
     r.cells[position].value
   else:
-    XlCellValue(kind: xckEmpty, stringIndex: -1)
+    XlsxCellValue(kind: xckEmpty, stringIndex: -1)
 
-iterator rows*(sheet: XlSheetModel): int =
+iterator rows*(sheet: XlsxSheetModel): int =
   ## Yield used row indices in ascending order.
   var indices: seq[int]
   for row in sheet.rowData.keys:
@@ -129,7 +129,7 @@ iterator rows*(sheet: XlSheetModel): int =
   for row in indices:
     yield row
 
-iterator allCells*(sheet: XlSheetModel): (int, int, XlCellValue) =
+iterator allCells*(sheet: XlsxSheetModel): (int, int, XlsxCellValue) =
   ## Yield `(row, col, cell)` for every used cell in row-major order.
   var order: seq[int]
   for row in sheet.rowData.keys:
@@ -139,22 +139,22 @@ iterator allCells*(sheet: XlSheetModel): (int, int, XlCellValue) =
     for item in sheet.rowData[row].cells:
       yield (row, item.col, item.value)
 
-proc setColumnStyle*(sheet: XlSheetModel, col: int, style: int) =
+proc setColumnStyle*(sheet: XlsxSheetModel, col: int, style: int) =
   ## Set the default style for a whole column.
   if style <= 0:
     sheet.columnStyles.del(col)
   else:
     sheet.columnStyles[col] = style
 
-proc columnStyle*(sheet: XlSheetModel, col: int): int =
+proc columnStyle*(sheet: XlsxSheetModel, col: int): int =
   ## Default style of a column, or 0.
   sheet.columnStyles.getOrDefault(col, 0)
 
-proc deleteRow*(sheet: XlSheetModel, at: int, count = 1) =
+proc deleteRow*(sheet: XlsxSheetModel, at: int, count = 1) =
   ## Remove `count` rows starting at `at` and shift lower rows up.
   if count < 1:
     raise newException(ValueError, "deleteRow count must be positive")
-  var shifted = initTable[int, XlRow]()
+  var shifted = initTable[int, XlsxRow]()
   var indices: seq[int]
   for row in sheet.rowData.keys:
     indices.add row
@@ -166,11 +166,11 @@ proc deleteRow*(sheet: XlSheetModel, at: int, count = 1) =
       shifted[row - count] = sheet.rowData[row]
   sheet.rowData = shifted
 
-proc insertRow*(sheet: XlSheetModel, at: int, count = 1) =
+proc insertRow*(sheet: XlsxSheetModel, at: int, count = 1) =
   ## Insert `count` empty rows before `at`, shifting rows down.
   if count < 1:
     raise newException(ValueError, "insertRow count must be positive")
-  var shifted = initTable[int, XlRow]()
+  var shifted = initTable[int, XlsxRow]()
   var indices: seq[int]
   for row in sheet.rowData.keys:
     indices.add row
@@ -182,20 +182,20 @@ proc insertRow*(sheet: XlSheetModel, at: int, count = 1) =
       shifted[row + count] = sheet.rowData[row]
   sheet.rowData = shifted
 
-proc deleteColumn*(sheet: XlSheetModel, at: int, count = 1) =
+proc deleteColumn*(sheet: XlsxSheetModel, at: int, count = 1) =
   ## Remove `count` columns starting at `at` and shift higher columns left.
   if count < 1:
     raise newException(ValueError, "deleteColumn count must be positive")
-  var updated = initTable[int, XlRow]()
+  var updated = initTable[int, XlsxRow]()
   for row, r in sheet.rowData:
-    var cells: seq[XlSheetCell]
+    var cells: seq[XlsxSheetCell]
     for item in r.cells:
       if item.col < at:
         cells.add item
       elif item.col >= at + count:
-        cells.add XlSheetCell(col: item.col - count, value: item.value)
+        cells.add XlsxSheetCell(col: item.col - count, value: item.value)
     if cells.len > 0:
-      updated[row] = XlRow(cells: cells)
+      updated[row] = XlsxRow(cells: cells)
   sheet.rowData = updated
 
   var styles = initTable[int, int]()
@@ -206,20 +206,20 @@ proc deleteColumn*(sheet: XlSheetModel, at: int, count = 1) =
       styles[col - count] = style
   sheet.columnStyles = styles
 
-proc insertColumn*(sheet: XlSheetModel, at: int, count = 1) =
+proc insertColumn*(sheet: XlsxSheetModel, at: int, count = 1) =
   ## Insert `count` empty columns before `at`, shifting columns right.
   if count < 1:
     raise newException(ValueError, "insertColumn count must be positive")
-  var updated = initTable[int, XlRow]()
+  var updated = initTable[int, XlsxRow]()
   for row, r in sheet.rowData:
-    var cells: seq[XlSheetCell]
+    var cells: seq[XlsxSheetCell]
     for item in r.cells:
       if item.col < at:
         cells.add item
       else:
-        cells.add XlSheetCell(col: item.col + count, value: item.value)
+        cells.add XlsxSheetCell(col: item.col + count, value: item.value)
     if cells.len > 0:
-      updated[row] = XlRow(cells: cells)
+      updated[row] = XlsxRow(cells: cells)
   sheet.rowData = updated
 
   var styles = initTable[int, int]()

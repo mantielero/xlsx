@@ -77,7 +77,7 @@ proc testResolveTarget() =
     "xl/worksheets/sheet2.xml"
   doAssert resolveTarget("xl/workbook.xml", "/xl/styles.xml") == "xl/styles.xml"
   doAssert resolveTarget("", "docProps/app.xml") == "docProps/app.xml"
-  doAssertRaises(XlOpcFormatError):
+  doAssertRaises(XlsxOpcFormatError):
     discard resolveTarget("xl/workbook.xml", "../../outside.xml")
 
 proc testKnownPackage() =

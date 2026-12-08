@@ -1,6 +1,6 @@
 ## Unit tests for Phase 5.1d writer style integration.
 ##
-## A streaming writer can reuse an open `XlStylesDocument`: imported style
+## A streaming writer can reuse an open `XlsxStylesDocument`: imported style
 ## records keep their ids and raw XML, new formats are appended, and the theme
 ## part is copied into the generated package with its content type and
 ## relationship. The fixtures provide a normal workbook and one with 164 dxfs.
@@ -54,10 +54,9 @@ proc testSample(root: string) =
   doAssert theme.contains("123456")
 
   let path = tempPath("sample")
-  let added = XlStyle(font: XlFont(name: some("Writer Imported"),
-                                   bold: some(true)))
+  let added = fontStyle(Font(name: "Writer Imported", hasBold: true, bold: true))
   var writer = openStreamingWriter(path, "Imported",
-    XlWriteOptions(stylesDocument: document, compression: false))
+    XlsxWriteOptions(stylesDocument: document, compression: false))
   let addedId = writer.registerStyle(added)
   doAssert addedId == originalXfs.len
   doAssert writer.registerStyle(added) == addedId
@@ -117,7 +116,7 @@ proc testConditionalFormats(root: string) =
 
   let path = tempPath("conditional")
   var writer = openStreamingWriter(path, "Conditional",
-    XlWriteOptions(stylesDocument: document, compression: false))
+    XlsxWriteOptions(stylesDocument: document, compression: false))
   writer.writeRow(1, @[numberCell(1)])
   writer.close()
 
@@ -150,8 +149,8 @@ proc testConditionalFormats(root: string) =
 proc testFreshWriter() =
   let path = tempPath("fresh")
   var writer = openStreamingWriter(path, "Fresh",
-    XlWriteOptions(compression: false))
-  let id = writer.registerStyle(XlStyle(font: XlFont(bold: some(true))))
+    XlsxWriteOptions(compression: false))
+  let id = writer.registerStyle(fontStyle(boldFont()))
   writer.writeRow(1, @[textCell("x", style = id)])
   writer.close()
   let zip = openZip(path)

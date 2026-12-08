@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -39,7 +39,7 @@ proc streamingExample() =
   ## Constant-memory write followed by a bounded-memory read.
   let path = tempPath("stream")
   var writer = openStreamingWriter(
-    path, "Data", XlWriteOptions(compression: false))
+    path, "Data", XlsxWriteOptions(compression: false))
   writer.writeRow(1, @[textCell("Name"), numberCell(42)])
   writer.close()
 
@@ -88,7 +88,7 @@ proc autofitExample() =
                               born: born)])
   let path = tempPath("autofit")
   var writer = openStreamingWriter(path)
-  writer.writeSheet(data, 1, XlAutoFitOptions(enabled: true))
+  writer.writeSheet(data, 1, XlsxAutoFitOptions(enabled: true))
   writer.close()
 
   let result = validateText(path)
@@ -111,14 +111,14 @@ proc cliExample() =
 proc chartExample() =
   ## Write a line chart and read its typed metadata back.
   let path = tempPath("charts")
-  var series = XlChartSeries(name: "Revenue", nameRef: "Sheet1!$B$1",
+  var series = XlsxChartSeries(name: "Revenue", nameRef: "Sheet1!$B$1",
     categoryRef: "Sheet1!$A$2:$A$4", valueRef: "Sheet1!$B$2:$B$4")
-  var chart = XlChart(chartType: xctLine, title: "Revenue by quarter",
-    series: @[series], anchor: XlImageAnchor(kind: xiakTwoCell,
+  var chart = XlsxChart(chartType: xctLine, title: "Revenue by quarter",
+    series: @[series], anchor: XlsxImageAnchor(kind: xiakTwoCell,
       fromCol: 0, fromRow: 0, fromColOffset: 0, fromRowOffset: 0,
       toCol: 8, toRow: 16, toColOffset: 0, toRowOffset: 0))
   var writer = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   writer.setCharts(@[chart])
   writer.close()
 

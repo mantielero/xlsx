@@ -1,7 +1,8 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
+#
 #====================================================================
 
 ## Sheet features for the editor: data validation first.
@@ -11,31 +12,31 @@
 ## depending on the reader or writer. Formula text is `_xlfn.`-qualified the
 ## same way the streaming writer does it.
 
-import std/strutils
+import std/[strutils, times]
 import ../formula/future
 
 type
-  XlValidationType* = enum
+  XlsxValidationType* = enum
     ## `<dataValidation type="...">`.
     xvtNone, xvtWhole, xvtDecimal, xvtDate, xvtTime, xvtTextLength, xvtList,
     xvtCustom
 
-  XlValidationOperator* = enum
+  XlsxValidationOperator* = enum
     ## `<dataValidation operator="...">`.
     xvoNone, xvoBetween, xvoNotBetween, xvoEqual, xvoNotEqual, xvoGreaterThan,
     xvoLessThan, xvoGreaterThanOrEqual, xvoLessThanOrEqual
 
-  XlValidationErrorStyle* = enum
+  XlsxValidationErrorStyle* = enum
     ## `<dataValidation errorStyle="...">`.
     xvesStop, xvesWarning, xvesInformation
 
-  XlValidation* = object
+  XlsxValidation* = object
     ## A single `<dataValidation>` rule.
     sqref*: string
       ## Comma-separated A1 ranges the rule applies to (e.g. `"A1:A10"`).
-    kind*: XlValidationType
+    kind*: XlsxValidationType
       ## The validation type.
-    operator*: XlValidationOperator
+    operator*: XlsxValidationOperator
       ## The comparison operator (range/integer types only).
     allowBlank*: bool
       ## Allow blank cells.
@@ -49,12 +50,12 @@ type
       ## Input-message title and text.
     errorTitle*, error*: string
       ## Error-message title and text.
-    errorStyle*: XlValidationErrorStyle
+    errorStyle*: XlsxValidationErrorStyle
       ## The error style.
     formula1*, formula2*: string
       ## Validation formulas or literals.
 
-proc validationTypeXml(v: XlValidationType): string =
+proc validationTypeXml(v: XlsxValidationType): string =
   case v
   of xvtNone: ""
   of xvtWhole: "whole"
@@ -65,7 +66,7 @@ proc validationTypeXml(v: XlValidationType): string =
   of xvtList: "list"
   of xvtCustom: "custom"
 
-proc validationOperatorXml(v: XlValidationOperator): string =
+proc validationOperatorXml(v: XlsxValidationOperator): string =
   case v
   of xvoNone: ""
   of xvoBetween: "between"
@@ -77,7 +78,7 @@ proc validationOperatorXml(v: XlValidationOperator): string =
   of xvoGreaterThanOrEqual: "greaterThanOrEqual"
   of xvoLessThanOrEqual: "lessThanOrEqual"
 
-proc validationErrorStyleXml(v: XlValidationErrorStyle): string =
+proc validationErrorStyleXml(v: XlsxValidationErrorStyle): string =
   case v
   of xvesStop: "stop"
   of xvesWarning: "warning"
@@ -111,7 +112,7 @@ proc addEscapedText(result: var string, text: string) =
     of '>': result.add "&gt;"
     else: result.add c
 
-proc dataValidationXml(v: XlValidation): string =
+proc dataValidationXml(v: XlsxValidation): string =
   ## Serialize one `<dataValidation>`.
   result.add "<dataValidation"
   result.addAttrText("type", validationTypeXml(v.kind))
@@ -147,7 +148,7 @@ proc dataValidationXml(v: XlValidation): string =
     result.add body
     result.add "</dataValidation>"
 
-proc dataValidationsXml*(items: openArray[XlValidation]): string =
+proc dataValidationsXml*(items: openArray[XlsxValidation]): string =
   ## `<dataValidations>` for `items`, or "" when empty.
   if items.len == 0: return ""
   result = "<dataValidations count=\"" & $items.len & "\">"
@@ -160,30 +161,30 @@ proc dataValidationsXml*(items: openArray[XlValidation]): string =
 # ----------------------------------------------------------------------------
 
 type
-  XlCfKind* = enum
+  XlsxCfKind* = enum
     ## The `type` of a `<cfRule>` the editor can create.
     xcfkCellIs, xcfkExpression, xcfkColorScale, xcfkDataBar, xcfkIconSet,
     xcfkTop10, xcfkDuplicateValues, xcfkUniqueValues
 
-  XlCfOp* = enum
+  XlsxCfOp* = enum
     ## The `operator` of a cellIs/text rule.
     xcfoNone, xcfoBetween, xcfoNotBetween, xcfoEqual, xcfoNotEqual,
     xcfoGreaterThan, xcfoLessThan, xcfoGreaterThanOrEqual, xcfoLessThanOrEqual
 
-  XlCfThresholdKind* = enum
+  XlsxCfThresholdKind* = enum
     ## The `type` of a `<cfvo>` threshold.
     xcfvMin, xcfvMax, xcfvNum, xcfvPercent, xcfvPercentile, xcfvFormula
 
-  XlCfThreshold* = object
+  XlsxCfThreshold* = object
     ## One `<cfvo>` threshold.
-    kind*: XlCfThresholdKind
+    kind*: XlsxCfThresholdKind
     value*: string
       ## The `val` attribute; empty for `min`/`max`.
 
-  XlCfRuleSpec* = object
+  XlsxCfRuleSpec* = object
     ## A single `<cfRule>` the editor can serialize.
-    kind*: XlCfKind
-    operator*: XlCfOp
+    kind*: XlsxCfKind
+    operator*: XlsxCfOp
     priority*: int
       ## 1-based priority; 0 lets the writer assign one on emission.
     dxfId*: int
@@ -193,7 +194,7 @@ type
     stopIfTrue*: bool
     formulas*: seq[string]
       ## `<formula>` children (cellIs/expression).
-    thresholds*: seq[XlCfThreshold]
+    thresholds*: seq[XlsxCfThreshold]
       ## `<cfvo>` children (colorScale/dataBar/iconSet).
     colors*: seq[string]
       ## ARGB colors (colorScale stops, dataBar color, ...).
@@ -204,7 +205,7 @@ type
     reverse*: bool
       ## `reverse` for iconSet.
 
-proc cfKindXml(k: XlCfKind): string =
+proc cfKindXml(k: XlsxCfKind): string =
   case k
   of xcfkCellIs: "cellIs"
   of xcfkExpression: "expression"
@@ -215,7 +216,7 @@ proc cfKindXml(k: XlCfKind): string =
   of xcfkDuplicateValues: "duplicateValues"
   of xcfkUniqueValues: "uniqueValues"
 
-proc cfOpXml(o: XlCfOp): string =
+proc cfOpXml(o: XlsxCfOp): string =
   case o
   of xcfoNone: ""
   of xcfoBetween: "between"
@@ -227,7 +228,7 @@ proc cfOpXml(o: XlCfOp): string =
   of xcfoGreaterThanOrEqual: "greaterThanOrEqual"
   of xcfoLessThanOrEqual: "lessThanOrEqual"
 
-proc cfThresholdKindXml(k: XlCfThresholdKind): string =
+proc cfThresholdKindXml(k: XlsxCfThresholdKind): string =
   case k
   of xcfvMin: "min"
   of xcfvMax: "max"
@@ -236,7 +237,7 @@ proc cfThresholdKindXml(k: XlCfThresholdKind): string =
   of xcfvPercentile: "percentile"
   of xcfvFormula: "formula"
 
-proc cfvoXml(t: XlCfThreshold): string =
+proc cfvoXml(t: XlsxCfThreshold): string =
   result = "<cfvo type=\"" & cfThresholdKindXml(t.kind) & "\""
   if t.value.len > 0:
     result.add " val=\""
@@ -247,7 +248,7 @@ proc cfvoXml(t: XlCfThreshold): string =
 proc cfColorXml(argb: string): string =
   "<color rgb=\"" & argb & "\"/>"
 
-proc cfRuleXml(r: XlCfRuleSpec): string =
+proc cfRuleXml(r: XlsxCfRuleSpec): string =
   result = "<cfRule type=\"" & cfKindXml(r.kind) & "\""
   if r.dxfId >= 0:
     result.add " dxfId=\"" & $r.dxfId & "\""
@@ -295,7 +296,7 @@ proc cfRuleXml(r: XlCfRuleSpec): string =
     result.add body
     result.add "</cfRule>"
 
-proc conditionalFormattingXml*(sqref: string, rules: openArray[XlCfRuleSpec]): string =
+proc conditionalFormattingXml*(sqref: string, rules: openArray[XlsxCfRuleSpec]): string =
   ## One `<conditionalFormatting>` block for `sqref` and `rules`, or "".
   if rules.len == 0: return ""
   result = "<conditionalFormatting sqref=\"" & sqref & "\">"
@@ -308,31 +309,31 @@ proc conditionalFormattingXml*(sqref: string, rules: openArray[XlCfRuleSpec]): s
 # ----------------------------------------------------------------------------
 
 type
-  XlTableColumnSpec* = object
+  XlsxTableColumnSpec* = object
     ## One `<tableColumn>`.
     name*: string
     totalsRowFunction*: string
     totalsRowLabel*: string
 
-  XlTableStyleSpec* = object
+  XlsxTableStyleSpec* = object
     ## A `<tableStyleInfo>`.
     name*: string
     showFirstColumn*, showLastColumn*, showRowStripes*, showColumnStripes*: bool
 
-  XlTableSpec* = object
+  XlsxTableSpec* = object
     ## A worksheet table, materialized as a `tableN.xml` part on save.
     name*: string
       ## The table name (also used as the display name).
     reference*: string
       ## The A1 range the table covers, header row included.
-    columns*: seq[XlTableColumnSpec]
-    styleInfo*: XlTableStyleSpec
+    columns*: seq[XlsxTableColumnSpec]
+    styleInfo*: XlsxTableStyleSpec
     partName*: string
       ## Assigned when the part is written; empty until then.
     relationshipId*: string
       ## Assigned when the relationship is added.
 
-proc tableXml*(spec: XlTableSpec, id: int): string =
+proc tableXml*(spec: XlsxTableSpec, id: int): string =
   ## The `tableN.xml` content for `spec` with numeric `id`.
   result = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" &
     "<table xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"" &
@@ -357,7 +358,7 @@ proc tableXml*(spec: XlTableSpec, id: int): string =
       (if s.showColumnStripes: "1" else: "0") & "\"/>"
   result.add "</table>"
 
-proc tablePartsXml*(specs: openArray[XlTableSpec]): string =
+proc tablePartsXml*(specs: openArray[XlsxTableSpec]): string =
   ## `<tableParts>` fragment referencing the tables' relationship ids.
   if specs.len == 0: return ""
   result = "<tableParts count=\"" & $specs.len &
@@ -378,7 +379,7 @@ const
   VmlX = "urn:schemas-microsoft-com:office:excel"
 
 type
-  XlCommentSpec* = object
+  XlsxCommentSpec* = object
     ## One legacy note.
     reference*: string
       ## The A1 cell the note is attached to.
@@ -402,7 +403,7 @@ proc commentPosition(reference: string): (int, int) =
     return (-1, -1)
   (row - 1, col - 1)
 
-proc commentsXml*(items: openArray[XlCommentSpec]): string =
+proc commentsXml*(items: openArray[XlsxCommentSpec]): string =
   ## `xl/commentsN.xml` content for `items` (one dedicated author each).
   result = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" &
     "<comments xmlns=\"" & MainNs & "\"><authors>"
@@ -418,7 +419,7 @@ proc commentsXml*(items: openArray[XlCommentSpec]): string =
     result.add "</t></text></comment>"
   result.add "</commentList></comments>"
 
-proc commentShapeXml(item: XlCommentSpec, index: int): string =
+proc commentShapeXml(item: XlsxCommentSpec, index: int): string =
   ## A default VML note shape for `item`.
   let (row, col) = commentPosition(item.reference)
   let left = 59.25 + 48.0 * float(col)
@@ -438,7 +439,7 @@ proc commentShapeXml(item: XlCommentSpec, index: int): string =
     "<x:Row>" & $row & "</x:Row><x:Column>" & $col &
     "</x:Column></x:ClientData></v:shape>"
 
-proc vmlDrawingXml*(items: openArray[XlCommentSpec]): string =
+proc vmlDrawingXml*(items: openArray[XlsxCommentSpec]): string =
   ## `xl/drawings/vmlDrawingN.vml` content for `items`.
   result = "<xml xmlns:v=\"" & VmlV & "\"\n xmlns:o=\"" & VmlO &
     "\"\n xmlns:x=\"" & VmlX & "\">\n" &
@@ -465,7 +466,7 @@ const
   ImageRelsNs = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 
 type
-  XlImageSpec* = object
+  XlsxImageSpec* = object
     ## A picture anchored to one cell (one-cell anchor).
     data*: string
       ## Raw image bytes.
@@ -511,7 +512,7 @@ proc imageExtent*(extentW, extentH: int64;
     return (extentW, extentH)
   (int64(pixelW) * EmuPerPixel, int64(pixelH) * EmuPerPixel)
 
-proc imageAnchorXml(spec: XlImageSpec, id: int,
+proc imageAnchorXml(spec: XlsxImageSpec, id: int,
                     extent: tuple[w, h: int64]): string =
   ## One `<xdr:oneCellAnchor>` for `spec`.
   let name = if spec.name.len > 0: spec.name else: "Picture " & $id
@@ -531,7 +532,7 @@ proc imageAnchorXml(spec: XlImageSpec, id: int,
     "<a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic>" &
     "<xdr:clientData/></xdr:oneCellAnchor>"
 
-proc imageDrawingXml*(items: openArray[(XlImageSpec, tuple[w, h: int64])]): string =
+proc imageDrawingXml*(items: openArray[(XlsxImageSpec, tuple[w, h: int64])]): string =
   ## `xl/drawings/drawingN.xml` content for a set of pictures.
   result = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" &
     "<xdr:wsDr xmlns:xdr=\"" & DrawingNs & "\" xmlns:a=\"" & DrawingMlNs &
@@ -554,34 +555,8 @@ proc imageDrawingRelsXml*(items: openArray[(string, string)]): string =
 # Document properties
 # ----------------------------------------------------------------------------
 
-type
-  XlDocPropertyKind* = enum
-    ## The value type of a custom property.
-    xdpText, xdpNumber, xdpBoolean, xdpDate
-
-  XlDocProperty* = object
-    ## One `<property>` in `docProps/custom.xml`.
-    name*: string
-    kind*: XlDocPropertyKind
-    value*: string
-      ## The value rendered as text (dates as ISO-8601).
-
-  XlDocProperties* = object
-    ## Core, extended and custom document properties.
-    title*: string
-    subject*: string
-    creator*: string
-    keywords*: string
-    description*: string
-    lastModifiedBy*: string
-    created*: string
-      ## ISO-8601 timestamp (e.g. `"2024-03-15T00:00:00Z"`).
-    modified*: string
-    application*: string
-    company*: string
-    custom*: seq[XlDocProperty]
-    touched*: bool
-      ## Whether any field was set (so core/app are only rewritten then).
+import ../core/docprops
+export docprops
 
 proc xmlEscape*(s: string): string =
   ## Escape `&`, `<` and `>` for element text.
@@ -593,7 +568,7 @@ proc xmlEscape*(s: string): string =
     of '>': result.add "&gt;"
     else: result.add c
 
-proc corePropertiesXml*(p: XlDocProperties): string =
+proc corePropertiesXml*(p: DocProperties): string =
   ## `docProps/core.xml` content.
   result = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" &
     "<cp:coreProperties xmlns:cp=\"http://schemas.openxmlformats.org/package/2006/metadata/core-properties\"" &
@@ -607,17 +582,17 @@ proc corePropertiesXml*(p: XlDocProperties): string =
   if p.description.len > 0: result.add "<dc:description>" & xmlEscape(p.description) & "</dc:description>"
   if p.lastModifiedBy.len > 0:
     result.add "<cp:lastModifiedBy>" & xmlEscape(p.lastModifiedBy) & "</cp:lastModifiedBy>"
-  if p.created.len > 0:
+  if p.hasCreated:
     result.add "<dcterms:created xsi:type=\"dcterms:W3CDTF\">" &
-      xmlEscape(p.created) & "</dcterms:created>"
-  if p.modified.len > 0:
+      p.created.format("yyyy-MM-dd'T'HH:mm:ss'Z'") & "</dcterms:created>"
+  if p.hasModified:
     result.add "<dcterms:modified xsi:type=\"dcterms:W3CDTF\">" &
-      xmlEscape(p.modified) & "</dcterms:modified>"
+      p.modified.format("yyyy-MM-dd'T'HH:mm:ss'Z'") & "</dcterms:modified>"
   result.add "</cp:coreProperties>"
 
-proc appPropertiesXml*(p: XlDocProperties): string =
+proc appPropertiesXml*(p: DocProperties): string =
   ## `docProps/app.xml` content.
-  let app = if p.application.len > 0: p.application else: "xl"
+  let app = if p.application.len > 0: p.application else: "xlsx"
   result = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" &
     "<Properties xmlns=\"http://schemas.openxmlformats.org/officeDocument/2006/extended-properties\">" &
     "<Application>" & xmlEscape(app) & "</Application>"
@@ -625,7 +600,7 @@ proc appPropertiesXml*(p: XlDocProperties): string =
     result.add "<Company>" & xmlEscape(p.company) & "</Company>"
   result.add "</Properties>"
 
-proc customPropertiesXml*(p: XlDocProperties): string =
+proc customPropertiesXml*(p: DocProperties): string =
   ## `docProps/custom.xml` content, or "" when there are no custom properties.
   if p.custom.len == 0: return ""
   const fmtid = "{D5CDD505-2E9C-101B-9397-08002B2CF9AE}"
@@ -634,94 +609,22 @@ proc customPropertiesXml*(p: XlDocProperties): string =
     " xmlns:vt=\"http://schemas.openxmlformats.org/officeDocument/2006/docPropsVTypes\">"
   for i, item in p.custom:
     let tag = case item.kind
-      of xdpText: "lpwstr"
-      of xdpNumber: "r8"
-      of xdpBoolean: "bool"
-      of xdpDate: "date"
+      of dpText: "lpwstr"
+      of dpNumber: "r8"
+      of dpBoolean: "bool"
+      of dpDate: "date"
     result.add "<property fmtid=\"" & fmtid & "\" pid=\"" & $(i + 2) &
       "\" name=\"" & xmlEscape(item.name) & "\"><vt:" & tag & ">" &
-      xmlEscape(item.value) & "</vt:" & tag & "></property>"
+      xmlEscape(item.text) & "</vt:" & tag & "></property>"
   result.add "</Properties>"
 
 # ----------------------------------------------------------------------------
 # Protection
 # ----------------------------------------------------------------------------
 
-type
-  XlSheetProtectionSpec* = object
-    ## `<sheetProtection>` attributes. `use* = true` writes the `=1` flag; the
-    ## operation flags are only written when `lockedExceptions` is non-empty,
-    ## matching Excel (absent flags default to "protected").
-    sheet*: bool
-      ## Protect the sheet (`sheet="1"`).
-    objects*, scenarios*: bool
-    formatCells*, formatColumns*, formatRows*: bool
-    insertColumns*, insertRows*, insertHyperlinks*: bool
-    deleteColumns*, deleteRows*: bool
-    sort*, autoFilter*, pivotTables*: bool
-    selectLockedCells*, selectUnlockedCells*: bool
-      ## When true, selecting is allowed (`=0` is *not* written; Excel writes the
-      ## attribute only to grant the permission, so these are inverted below).
-    password*: string
-      ## Legacy XOR hash (hex) or "" for none.
-    algorithmName*, hashValue*, saltValue*: string
-      ## Modern SHA protection fields, or "".
-    spinCount*: int
-      ## Modern spin count; 0 omits it.
-
-proc sheetProtectionXml*(p: XlSheetProtectionSpec): string =
-  ## `<sheetProtection .../>`, or "" when the sheet is not protected.
-  if not p.sheet and p.password.len == 0 and p.hashValue.len == 0:
-    return ""
-  result = "<sheetProtection sheet=\"1\""
-  template flag(name: string, v: bool) =
-    if v: result.add " " & name & "=\"1\""
-  flag("objects", p.objects)
-  flag("scenarios", p.scenarios)
-  if p.formatCells: result.add " formatCells=\"0\""
-  if p.formatColumns: result.add " formatColumns=\"0\""
-  if p.formatRows: result.add " formatRows=\"0\""
-  if p.insertColumns: result.add " insertColumns=\"0\""
-  if p.insertRows: result.add " insertRows=\"0\""
-  if p.insertHyperlinks: result.add " insertHyperlinks=\"0\""
-  if p.deleteColumns: result.add " deleteColumns=\"0\""
-  if p.deleteRows: result.add " deleteRows=\"0\""
-  if p.sort: result.add " sort=\"0\""
-  if p.autoFilter: result.add " autoFilter=\"0\""
-  if p.pivotTables: result.add " pivotTables=\"0\""
-  if p.selectLockedCells: result.add " selectLockedCells=\"0\""
-  if p.selectUnlockedCells: result.add " selectUnlockedCells=\"0\""
-  if p.password.len > 0:
-    result.add " password=\"" & p.password & "\""
-  if p.hashValue.len > 0:
-    result.add " algorithmName=\"" & p.algorithmName & "\" hashValue=\"" &
-      p.hashValue & "\" saltValue=\"" & p.saltValue & "\" spinCount=\"" &
-      $p.spinCount & "\""
-  result.add "/>"
-
-type
-  XlWorkbookProtectionSpec* = object
-    ## `<workbookProtection>` attributes.
-    lockStructure*, lockWindows*: bool
-    password*: string
-    algorithmName*, hashValue*, saltValue*: string
-    spinCount*: int
-
-proc workbookProtectionXml*(p: XlWorkbookProtectionSpec): string =
-  ## `<workbookProtection .../>`, or "" when nothing is protected.
-  if not p.lockStructure and not p.lockWindows and p.password.len == 0 and
-     p.hashValue.len == 0:
-    return ""
-  result = "<workbookProtection"
-  if p.lockStructure: result.add " lockStructure=\"1\""
-  if p.lockWindows: result.add " lockWindows=\"1\""
-  if p.password.len > 0: result.add " workbookPassword=\"" & p.password & "\""
-  if p.hashValue.len > 0:
-    result.add " workbookAlgorithmName=\"" & p.algorithmName &
-      "\" workbookHashValue=\"" & p.hashValue &
-      "\" workbookSaltValue=\"" & p.saltValue &
-      "\" workbookSpinCount=\"" & $p.spinCount & "\""
-  result.add "/>"
+import ../core/sheetprotection
+import ../core/workbookprotection
+export sheetprotection, workbookprotection
 
 proc setCoreField(xml, element, value: string, insertBefore: string): string =
   ## Replace `<element>...</element>` (or a self-closing/empty form) in `xml`
@@ -746,7 +649,7 @@ proc setCoreField(xml, element, value: string, insertBefore: string): string =
   xml[0 ..< anchor] & "<" & element & ">" & xmlEscape(value) &
     "</" & element & ">" & xml[anchor .. ^1]
 
-proc mergeCoreProperties*(original: string, p: XlDocProperties): string =
+proc mergeCoreProperties*(original: string, p: DocProperties): string =
   ## Apply the non-empty fields of `p` to an existing `core.xml`, leaving all
   ## other elements (language, revision, contentStatus, ...) untouched.
   result = original
@@ -764,9 +667,9 @@ proc mergeCoreProperties*(original: string, p: XlDocProperties): string =
   if p.lastModifiedBy.len > 0:
     result = setCoreField(result, "cp:lastModifiedBy", p.lastModifiedBy,
                           "</cp:coreProperties>")
-  if p.created.len > 0:
-    result = setCoreField(result, "dcterms:created", p.created,
-                          "</cp:coreProperties>")
-  if p.modified.len > 0:
-    result = setCoreField(result, "dcterms:modified", p.modified,
-                          "</cp:coreProperties>")
+  if p.hasCreated:
+    result = setCoreField(result, "dcterms:created",
+      p.created.format("yyyy-MM-dd'T'HH:mm:ss'Z'"), "</cp:coreProperties>")
+  if p.hasModified:
+    result = setCoreField(result, "dcterms:modified",
+      p.modified.format("yyyy-MM-dd'T'HH:mm:ss'Z'"), "</cp:coreProperties>")

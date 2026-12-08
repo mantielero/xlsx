@@ -18,7 +18,7 @@ proc tokenize(data: string, chunkSize: int): seq[string] =
     of xtEof:
       break
     of xtNeedMore:
-      raise newException(XlXmlFormatError, "tokenizer needs more data")
+      raise newException(XlsxXmlFormatError, "tokenizer needs more data")
     of xtText, xtCData, xtComment, xtPi:
       result.add $token.kind & ":" & token.text.sliceString
     else:
@@ -83,7 +83,7 @@ proc testBomAndEncoding() =
   for bom in ["\xff\xfe", "\xfe\xff", "\xff\xfe\x00\x00", "\x00\x00\xfe\xff"]:
     var tokenizer = newXmlTokenizer()
     tokenizer.addChunk(bom & "<r/>", final = true)
-    doAssertRaises(XlXmlFormatError):
+    doAssertRaises(XlsxXmlFormatError):
       discard tokenizer.next()
 
 proc testSkipNodes() =
@@ -165,23 +165,23 @@ proc testAbsoluteOffsets() =
 proc testRejectsDtdAndLimits() =
   var tokenizer = newXmlTokenizer()
   tokenizer.addChunk("<!DOCTYPE r [<!ENTITY x \"y\">]><r/>", final = true)
-  doAssertRaises(XlXmlFormatError):
+  doAssertRaises(XlsxXmlFormatError):
     discard tokenizer.next()
 
-  tokenizer = newXmlTokenizer(XlXmlLimits(maxDepth: 2))
+  tokenizer = newXmlTokenizer(XlsxXmlLimits(maxDepth: 2))
   tokenizer.addChunk("<a><b><c/></b></a>", final = true)
-  doAssertRaises(XlXmlLimitError):
+  doAssertRaises(XlsxXmlLimitError):
     while tokenizer.next().kind != xtEof:
       discard
 
-  tokenizer = newXmlTokenizer(XlXmlLimits(maxEntities: 1))
+  tokenizer = newXmlTokenizer(XlsxXmlLimits(maxEntities: 1))
   tokenizer.addChunk("<r>&amp;&amp;</r>", final = true)
-  doAssertRaises(XlXmlLimitError):
+  doAssertRaises(XlsxXmlLimitError):
     while tokenizer.next().kind != xtEof:
       discard
 
 proc fuzzTokenizer() =
-  # Deterministic mutation fuzzing: malformed input may raise XlXmlError, but
+  # Deterministic mutation fuzzing: malformed input may raise XlsxXmlError, but
   # it must never crash, loop forever or exceed the configured buffer limit.
   var rng = initRand(20261127)
   let base = "<row r=\"1\"><c r=\"A1\" t=\"s\"><v>1 &amp; 2</v></c></row>"
@@ -198,7 +198,7 @@ proc fuzzTokenizer() =
         data.insert($char(rng.rand(255)), at)
       else:
         data = data[0 ..< at] & data[at + 1 .. ^1]
-    var tokenizer = newXmlTokenizer(XlXmlLimits(maxBuffer: 1_000_000))
+    var tokenizer = newXmlTokenizer(XlsxXmlLimits(maxBuffer: 1_000_000))
     var pos = 0
     while pos < data.len:
       let count = min(7, data.len - pos)
@@ -210,7 +210,7 @@ proc fuzzTokenizer() =
       let kind =
         try:
           tokenizer.next().kind
-        except XlXmlError:
+        except XlsxXmlError:
           break
       if kind == xtEof:
         break

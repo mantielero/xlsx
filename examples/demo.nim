@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -11,12 +11,12 @@
 # those parts of the original demo are reduced to the formats v2 can express.
 
 import xlsx/book/bookapi
-import xlsx/core/style
-import std/[times, strformat]
+import xlsx/core/styles
+import std/[strformat, times]
 
 const DateFmt = style(numFmt = "yyyy/m/d")
 
-proc writer() =
+proc writeDemo() =
   # Create a workbook and use its first sheet.
   var workbook = newWorkbook("Demo")
   let sheet = workbook.active
@@ -43,7 +43,7 @@ proc writer() =
   # Write a formula to a cell. The cached value is written first and the
   # formula second, so the cell keeps both (Excel recalculates on open).
   sheet["C2"] = 0
-  sheet["C2"].formula = "POWER(B2, 2)"
+  sheet["C2"].formula = "POWER(B2, 2)"  # square of B2
 
   # Write formulas to the cells of a range, one formula per cell.
   for i in 3..10:
@@ -55,20 +55,20 @@ proc writer() =
     cell[] = $chr(cell.row - 1 + 'A'.ord)
 
   # Add more data via a column handle (rows 5..11).
-  for i in 4..10:
-    sheet[i + 1, 2] = i
+  for colIndex in 4..10:
+    sheet[colIndex + 1, 2] = colIndex
 
   # Set the width of a column.
-  sheet.col("D").width = 15
+  sheet.col("D").width = 15.0
 
   # Set the font of the header row.
   sheet.range("A1:D1").style = style(bold = true)
 
   # save the file
-  workbook.save("demo.xlsx")
+  workbook.save("demo.xlsx")  # write the file
   workbook.close()
 
-proc reader() =
+proc readDemo() =
   # Open the workbook and get the active worksheet.
   let workbook = openWorkbook("demo.xlsx")
   let sheet = workbook.active
@@ -94,14 +94,14 @@ proc reader() =
   var values: seq[string] = @[]
   for cell in sheet.range("A2:B4"):
     values.add cell.value.asString
-  assert values == @["A", "1", "B", "2", "C", "3"]
+  doAssert values == @["A", "1", "B", "2", "C", "3"]
 
   # Iterate over the same range column first.
-  values = @[]
+  values.setLen(0)
   for col in 1..2:
     for row in 2..4:
       values.add sheet[row, col].value.asString
-  assert values == @["A", "B", "C", "1", "2", "3"]
+  doAssert values == @["A", "B", "C", "1", "2", "3"]
 
   # Read dates back: the cells carry a date number format, so they are
   # returned as date values rather than as bare serials.
@@ -115,6 +115,7 @@ proc reader() =
 
   workbook.close()
 
-when isMainModule:
-  writer()
-  reader()
+when isMainModule:  # entry point
+  # Write the demo workbook, then read it back to prove the round trip.
+  writeDemo()
+  readDemo()

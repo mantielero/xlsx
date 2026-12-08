@@ -145,12 +145,12 @@
 </div>
 <div id="appendNumber-procs-all">
   <div id="appendNumber,string,float">
-  <dt><pre><span class="Keyword">proc</span> <a href="#appendNumber%2Cstring%2Cfloat"><span class="Identifier">appendNumber</span></a><span class="Other">(</span><span class="Identifier">result</span><span class="Other">:</span> <span class="Keyword">var</span> <span class="Identifier">string</span><span class="Other">;</span> <span class="Identifier">value</span><span class="Other">:</span> <span class="Identifier">float</span><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlWriteError</span><span class="Other">]</span><span class="Other">,</span>
+  <dt><pre><span class="Keyword">proc</span> <a href="#appendNumber%2Cstring%2Cfloat"><span class="Identifier">appendNumber</span></a><span class="Other">(</span><span class="Identifier">result</span><span class="Other">:</span> <span class="Keyword">var</span> <span class="Identifier">string</span><span class="Other">;</span> <span class="Identifier">value</span><span class="Other">:</span> <span class="Identifier">float</span><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxWriteError</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     <p>Append the shortest round-trip representation of <tt class="docutils literal"><span class="pre"><span class="Identifier">value</span></span></tt> to <tt class="docutils literal"><span class="pre"><span class="Identifier">result</span></span></tt>.</p>
-<p>Raises <tt class="docutils literal"><span class="pre"><span class="Identifier">XlWriteError</span></span></tt> for NaN and infinities.</p>
+<p>Raises <tt class="docutils literal"><span class="pre"><span class="Identifier">XlsxWriteError</span></span></tt> for NaN and infinities.</p>
 <p>runnableExamples: var text = &quot;&quot; appendNumber(text, 0.1) doAssert text == &quot;0.1&quot;</p>
 
     
@@ -197,7 +197,7 @@
 </div>
 <div id="formatNumber-procs-all">
   <div id="formatNumber,float">
-  <dt><pre><span class="Keyword">proc</span> <a href="#formatNumber%2Cfloat"><span class="Identifier">formatNumber</span></a><span class="Other">(</span><span class="Identifier">value</span><span class="Other">:</span> <span class="Identifier">float</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlWriteError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <dt><pre><span class="Keyword">proc</span> <a href="#formatNumber%2Cfloat"><span class="Identifier">formatNumber</span></a><span class="Other">(</span><span class="Identifier">value</span><span class="Other">:</span> <span class="Identifier">float</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxWriteError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -219,7 +219,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-05 18:03:03 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-08 13:22:11 UTC</small>
       </div>
     </div>
   </div>

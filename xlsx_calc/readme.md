@@ -4,7 +4,7 @@ Formula evaluator for the [`xlsx`](../) library, packaged separately.
 
 `xlsx_calc` builds on the read-only formula parser in `xlsx/formula/parser` and adds:
 
-- `xlsx_calc/values` — `XlValue` (empty, number, string, boolean, error, array),
+- `xlsx_calc/values` — `XlsxValue` (empty, number, string, boolean, error, array),
   Excel error codes and coercions (`toNumber`, `toText`, `toBool`, `compare`).
 - `xlsx_calc/eval` — `evaluate(tree, context)` and `evaluateFormula(text, context)`
   with an arithmetic/logic/text/math function library (`SUM`, `AVERAGE`, `MIN`,
@@ -14,7 +14,7 @@ Formula evaluator for the [`xlsx`](../) library, packaged separately.
 - `xlsx_calc/deps` — `formulaReferences`, `DependencyGraph` and
   `topologicalOrder` for recalculation order and cycle detection.
 
-Cell and name lookup is provided by `XlCalcContext.resolveCell`,
+Cell and name lookup is provided by `XlsxCalcContext.resolveCell`,
 `resolveRange` and `resolveName`, so the evaluator is independent of the
 workbook model.
 

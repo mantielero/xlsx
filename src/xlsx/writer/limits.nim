@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -27,11 +27,11 @@ const
     ## Characters that Excel does not allow in a worksheet name.
 
 type
-  XlWriteError* = object of CatchableError
+  XlsxWriteError* = object of CatchableError
     ## Raised when a workbook would exceed Excel's limits or be invalid.
 
 proc failLimit(message: string) {.noreturn.} =
-  raise newException(XlWriteError, message)
+  raise newException(XlsxWriteError, message)
 
 proc validateExcelRow*(row: int) =
   ## Check that `row` is a valid one-based Excel row number.

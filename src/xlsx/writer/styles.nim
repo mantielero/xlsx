@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -18,14 +18,14 @@
 ## carried over. The legacy save path keeps handling lossless editing.
 
 import std/[options, strutils, tables]
-import ../core/style
+import ../core/styles
 import ../zipwriter
 
 runnableExamples:
-  import std/[options, strutils]
-  import xlsx/core/style
+  import std/strutils
+  import xlsx/core/styles
   var registry = newFormatRegistry()
-  var bold = XlStyle(font: XlFont(bold: some(true)))
+  let bold = fontStyle(boldFont())
   let id = registry.registerFormat(bold)
   doAssert id == 1
   doAssert id == registry.registerFormat(bold)
@@ -38,63 +38,57 @@ const
     ## OPC part name of the workbook styles.
   MainNamespace = "http://schemas.openxmlformats.org/spreadsheetml/2006/main"
   FirstCustomNumFmt = 164
-  BuiltinNumFmtCodes = [
-    "General", "0", "0.00", "#,##0", "#,##0.00", "($#,##0_);($#,##0)",
-    "($#,##0_);[Red]($#,##0)", "($#,##0.00_);($#,##0.00)", "($#,##0.00_);[Red]($#,##0.00)",
-    "0%", "0.00%", "0.00E+00", "# ?/?", "# ??/??", "m/d/yy", "d-mmm-yy", "d-mmm", "mmm-yy",
-    "h:mm AM/PM", "h:mm:ss AM/PM", "h:mm", "h:mm:ss", "m/d/yy h:mm", "General", "General",
-    "General", "General", "General", "General", "General", "General", "General", "General",
-    "General", "General", "General", "General", "(#,##0_);(#,##0)", "(#,##0_);[Red](#,##0)",
-    "(#,##0.00_);(#,##0.00)", "(#,##0.00_);[Red](#,##0.00)",
-    "_(* #,##0_);_(* (#,##0);_(* \"-\"_);_(@_)",
-    "_($* #,##0_);_($* (#,##0);_($* \"-\"_);_(@_)",
-    "_(* #,##0.00_);_(* (#,##0.00);_(* \"-\"??_);_(@_)",
-    "_($* #,##0.00_);_($* (#,##0.00);_($* \"-\"??_);_(@_)",
-    "mm:ss", "[h]:mm:ss", "mm:ss.0", "##0.0E+0", "@"
-  ]
+  # Built-in number-format codes indexed by numFmtId (ECMA-376 §18.8.30).
+  # Entries 23-36 are reserved and map to "General". Stored as one
+  # newline-separated spec and split at load to keep the source compact.
+  BuiltinNumFmtSpec = "General\n0\n0.00\n#,##0\n#,##0.00\n($#,##0_);($#,##0)\n($#,##0_);[Red]($#,##0)\n($#,##0.00_);($#,##0.00)\n($#,##0.00_);[Red]($#,##0.00)\n0%\n0.00%\n0.00E+00\n# ?/?\n# ??/??\nm/d/yy\nd-mmm-yy\nd-mmm\nmmm-yy\nh:mm AM/PM\nh:mm:ss AM/PM\nh:mm\nh:mm:ss\nm/d/yy h:mm\nGeneral\nGeneral\nGeneral\nGeneral\nGeneral\nGeneral\nGeneral\nGeneral\nGeneral\nGeneral\nGeneral\nGeneral\nGeneral\nGeneral\n(#,##0_);(#,##0)\n(#,##0_);[Red](#,##0)\n(#,##0.00_);(#,##0.00)\n(#,##0.00_);[Red](#,##0.00)\n_(* #,##0_);_(* (#,##0);_(* \"-\"_);_(@_)\n_($* #,##0_);_($* (#,##0);_($* \"-\"_);_(@_)\n_(* #,##0.00_);_(* (#,##0.00);_(* \"-\"??_);_(@_)\n_($* #,##0.00_);_($* (#,##0.00);_($* \"-\"??_);_(@_)\nmm:ss\n[h]:mm:ss\nmm:ss.0\n##0.0E+0\n@"
+
 
 type
-  XlFormatRegistry* = ref object
+  XlsxFormatRegistry* = ref object
     ## Deduplicating style table for a newly created workbook.
     numFmts: OrderedTable[string, int]
-    fonts: OrderedTable[XlFont, int]
-    fills: OrderedTable[XlFill, int]
-    borders: OrderedTable[XlBorder, int]
-    formats: OrderedTable[XlStyle, int]
+    fonts: OrderedTable[Font, int]
+    fills: OrderedTable[Fill, int]
+    borders: OrderedTable[Border, int]
+    formats: OrderedTable[Style, int]
     fontCount: int
     fillCount: int
     borderCount: int
     xfCount: int
     nextCustomNumFmt: int
 
-proc newFormatRegistry*(): XlFormatRegistry =
+proc newFormatRegistry*(): XlsxFormatRegistry =
   ## Create a registry with the standard empty style records.
   ##
   ## Ids `0` (font), `0..1` (fills), `0` (border) and `0` (cell format) are the
   ## implicit defaults of a new workbook and are never returned by
   ## `registerFormat`.
-  result = XlFormatRegistry(fontCount: 1, fillCount: 2, borderCount: 1,
+  result = XlsxFormatRegistry(fontCount: 1, fillCount: 2, borderCount: 1,
                             xfCount: 1, nextCustomNumFmt: FirstCustomNumFmt)
 
-proc formatCount*(registry: XlFormatRegistry): int {.inline.} =
+proc formatCount*(registry: XlsxFormatRegistry): int {.inline.} =
   ## Number of `cellXfs` records, including the default record.
   registry.xfCount
 
-proc numFmtCount*(registry: XlFormatRegistry): int {.inline.} =
+proc numFmtCount*(registry: XlsxFormatRegistry): int {.inline.} =
   ## Number of custom number formats.
   registry.numFmts.len
 
-proc fontCount*(registry: XlFormatRegistry): int {.inline.} =
+proc fontCount*(registry: XlsxFormatRegistry): int {.inline.} =
   ## Number of font records, including the default record.
   registry.fontCount
 
-proc fillCount*(registry: XlFormatRegistry): int {.inline.} =
+proc fillCount*(registry: XlsxFormatRegistry): int {.inline.} =
   ## Number of fill records, including the two default records.
   registry.fillCount
 
-proc borderCount*(registry: XlFormatRegistry): int {.inline.} =
+proc borderCount*(registry: XlsxFormatRegistry): int {.inline.} =
   ## Number of border records, including the default record.
   registry.borderCount
+
+let BuiltinNumFmtCodes = BuiltinNumFmtSpec.split('\n')
+  ## Built-in number-format codes indexed by numFmtId.
 
 proc builtinNumFmtCode*(id: int): string =
   ## Return the built-in number format for `id`, or an empty string.
@@ -153,35 +147,29 @@ proc addAttr(result: var string, name: string, value: bool) =
   result.add(if value: "1" else: "0")
   result.add('"')
 
-proc addOptAttr[T](result: var string, name: string, value: Option[T]) =
-  if value.isSome:
-    addAttr(result, name, value.get)
+proc addColorAttrs(result: var string, color: Color) =
+  if color.auto: addAttr(result, "auto", true)
+  if color.rgb.len > 0: addAttr(result, "rgb", color.rgb)
+  if color.hasIndexed: addAttr(result, "indexed", color.indexed)
+  if color.hasTheme: addAttr(result, "theme", color.theme)
+  if color.tint != 0.0: addAttr(result, "tint", color.tint)
 
-proc addColorAttrs(result: var string, color: XlColor) =
-  result.addOptAttr("auto", color.`auto`)
-  result.addOptAttr("rgb", color.rgb)
-  result.addOptAttr("indexed", color.indexed)
-  result.addOptAttr("theme", color.theme)
-  result.addOptAttr("tint", color.tint)
-
-proc addColor(result: var string, color: XlColor) =
+proc addColor(result: var string, color: Color) =
   result.add("<color")
   addColorAttrs(result, color)
   result.add("/>")
 
-proc addChildColor(result: var string, name: string, color: Option[XlColor]) =
-  ## Write `<fgColor .../>` or `<color .../>`: the element name carries the
-  ## color attributes, as in the legacy writer.
-  if color.isSome:
-    result.add('<')
-    result.add(name)
-    addColorAttrs(result, color.get)
-    result.add("/>")
+proc addChildColor(result: var string, name: string, color: Color) =
+  if color.isEmpty: return
+  result.add('<')
+  result.add(name)
+  addColorAttrs(result, color)
+  result.add("/>")
 
-proc internNumFmt(registry: var XlFormatRegistry, fmt: XlNumFmt): int =
-  if fmt.code.isNone:
+proc internNumFmt(registry: var XlsxFormatRegistry, fmt: NumFmt): int =
+  if fmt.code.len == 0:
     return 0
-  let code = fmt.code.get
+  let code = fmt.code
   for id, builtin in BuiltinNumFmtCodes:
     if code == builtin:
       return id
@@ -191,8 +179,8 @@ proc internNumFmt(registry: var XlFormatRegistry, fmt: XlNumFmt): int =
   inc registry.nextCustomNumFmt
   registry.numFmts[code] = result
 
-proc internFont(registry: var XlFormatRegistry, font: XlFont): int =
-  if font == default(XlFont):
+proc internFont(registry: var XlsxFormatRegistry, font: Font): int =
+  if font.isEmpty:
     return 0
   if registry.fonts.hasKey(font):
     return registry.fonts[font]
@@ -200,8 +188,8 @@ proc internFont(registry: var XlFormatRegistry, font: XlFont): int =
   inc registry.fontCount
   registry.fonts[font] = result
 
-proc internFill(registry: var XlFormatRegistry, fill: XlFill): int =
-  if fill == default(XlFill):
+proc internFill(registry: var XlsxFormatRegistry, fill: Fill): int =
+  if fill.isEmpty:
     return 0
   if registry.fills.hasKey(fill):
     return registry.fills[fill]
@@ -209,8 +197,8 @@ proc internFill(registry: var XlFormatRegistry, fill: XlFill): int =
   inc registry.fillCount
   registry.fills[fill] = result
 
-proc internBorder(registry: var XlFormatRegistry, border: XlBorder): int =
-  if border == default(XlBorder):
+proc internBorder(registry: var XlsxFormatRegistry, border: Border): int =
+  if border.isEmpty:
     return 0
   if registry.borders.hasKey(border):
     return registry.borders[border]
@@ -218,29 +206,26 @@ proc internBorder(registry: var XlFormatRegistry, border: XlBorder): int =
   inc registry.borderCount
   registry.borders[border] = result
 
-proc numFmtIdOf(registry: XlFormatRegistry, fmt: XlNumFmt): int =
-  if fmt.code.isNone:
+proc numFmtIdOf(registry: XlsxFormatRegistry, fmt: NumFmt): int =
+  if fmt.code.len == 0:
     return 0
-  let code = fmt.code.get
+  let code = fmt.code
   for id, builtin in BuiltinNumFmtCodes:
     if code == builtin:
       return id
   if registry.numFmts.hasKey(code): registry.numFmts[code] else: 0
 
-proc fontIdOf(registry: XlFormatRegistry, font: XlFont): int =
-  if font == default(XlFont): 0 else: registry.fonts.getOrDefault(font, 0)
+proc fontIdOf(registry: XlsxFormatRegistry, font: Font): int =
+  if font.isEmpty: 0 else: registry.fonts.getOrDefault(font, 0)
 
-proc fillIdOf(registry: XlFormatRegistry, fill: XlFill): int =
-  if fill == default(XlFill): 0 else: registry.fills.getOrDefault(fill, 0)
+proc fillIdOf(registry: XlsxFormatRegistry, fill: Fill): int =
+  if fill.isEmpty: 0 else: registry.fills.getOrDefault(fill, 0)
 
-proc borderIdOf(registry: XlFormatRegistry, border: XlBorder): int =
-  if border == default(XlBorder): 0 else: registry.borders.getOrDefault(border, 0)
+proc borderIdOf(registry: XlsxFormatRegistry, border: Border): int =
+  if border.isEmpty: 0 else: registry.borders.getOrDefault(border, 0)
 
-proc registerFormat*(registry: var XlFormatRegistry, style: XlStyle): int =
+proc registerFormat*(registry: var XlsxFormatRegistry, style: Style): int =
   ## Register `style` and return its `cellXfs` index.
-  ##
-  ## Calling this procedure twice with the same style returns the same index
-  ## and does not add a new record to any style table.
   if registry.formats.hasKey(style):
     return registry.formats[style]
   discard registry.internNumFmt(style.numFmt)
@@ -251,99 +236,89 @@ proc registerFormat*(registry: var XlFormatRegistry, style: XlStyle): int =
   inc registry.xfCount
   registry.formats[style] = result
 
-proc addValuedChild[T](result: var string, name: string, value: Option[T]) =
-  if value.isSome:
-    result.add('<')
-    result.add(name)
-    addAttr(result, "val", value.get)
-    result.add("/>")
+proc addStrChild(result: var string, name, value: string) =
+  if value.len == 0: return
+  result.add('<'); result.add(name); addAttr(result, "val", value); result.add("/>")
 
-proc addFontProperties(result: var string, font: XlFont, forRun = false) =
-  ## Append the child elements shared by `<font>` and `<rPr>`.
-  addValuedChild(result, if forRun: "rFont" else: "name", font.name)
-  addValuedChild(result, "charset", font.charset)
-  addValuedChild(result, "family", font.family)
-  addValuedChild(result, "sz", font.size)
-  if font.bold.isSome:
-    result.add(if font.bold.get: "<b/>" else: "<b val=\"0\"/>")
-  if font.italic.isSome:
-    result.add(if font.italic.get: "<i/>" else: "<i val=\"0\"/>")
-  if font.strike.isSome:
-    result.add(if font.strike.get: "<strike/>" else: "<strike val=\"0\"/>")
-  addValuedChild(result, "vertAlign", font.vertAlign)
+proc addIntChild(result: var string, name: string, value: int) =
+  result.add('<'); result.add(name); addAttr(result, "val", value); result.add("/>")
+
+proc addFloatChild(result: var string, name: string, value: float) =
+  result.add('<'); result.add(name); addAttr(result, "val", value); result.add("/>")
+
+proc addFontProperties(result: var string, font: Font, forRun = false) =
+  addStrChild(result, (if forRun: "rFont" else: "name"), font.name)
+  if font.charset != 0: addIntChild(result, "charset", font.charset)
+  if font.family != 0: addIntChild(result, "family", font.family)
+  if font.size != 0.0: addFloatChild(result, "sz", font.size)
+  if font.hasBold: result.add(if font.bold: "<b/>" else: "<b val=\"0\"/>")
+  if font.hasItalic: result.add(if font.italic: "<i/>" else: "<i val=\"0\"/>")
+  if font.hasStrike: result.add(if font.strike: "<strike/>" else: "<strike val=\"0\"/>")
+  if font.vertAlign != vaBaseline: addStrChild(result, "vertAlign", font.vertAlign.toText)
   addChildColor(result, "color", font.color)
-  addValuedChild(result, "scheme", font.scheme)
-  if font.underline.isSome and font.underline.get.len > 0:
-    result.add("<u")
-    if font.underline.get notin ["", "single"]:
-      addAttr(result, "val", font.underline.get)
-    result.add("/>")
+  if font.scheme != fsNone: addStrChild(result, "scheme", font.scheme.toText)
+  if font.underline != ulNone:
+    if font.underline == ulSingle:
+      result.add("<u/>")
+    else:
+      result.add("<u"); addAttr(result, "val", font.underline.toText); result.add("/>")
 
-proc addFont(result: var string, font: XlFont) =
-  result.add("<font>")
-  result.addFontProperties(font)
-  result.add("</font>")
+proc addFont(result: var string, font: Font) =
+  result.add("<font>"); result.addFontProperties(font); result.add("</font>")
 
-proc addFill(result: var string, fill: XlFill) =
+proc addFill(result: var string, fill: Fill) =
   result.add("<fill>")
-  if fill.patternFill.isSome:
-    let pattern = fill.patternFill.get
+  if fill.kind == fkPattern:
+    let pattern = fill.pattern
     result.add("<patternFill")
-    result.addOptAttr("patternType", pattern.patternType)
-    if pattern.fgColor.isNone and pattern.bgColor.isNone:
+    addAttr(result, "patternType", pattern.kind.toText)
+    if pattern.fgColor.isEmpty and pattern.bgColor.isEmpty:
       result.add("/>")
     else:
       result.add('>')
       addChildColor(result, "fgColor", pattern.fgColor)
       addChildColor(result, "bgColor", pattern.bgColor)
       result.add("</patternFill>")
-  if fill.gradientFill.isSome:
-    let gradient = fill.gradientFill.get
+  elif fill.kind == fkGradient:
+    let gradient = fill.gradient
     result.add("<gradientFill")
-    result.addOptAttr("type", gradient.gradientType)
-    result.addOptAttr("degree", gradient.degree)
-    result.addOptAttr("left", gradient.left)
-    result.addOptAttr("right", gradient.right)
-    result.addOptAttr("top", gradient.top)
-    result.addOptAttr("bottom", gradient.bottom)
+    if gradient.kind != gkNone: addAttr(result, "type", gradient.kind.toText)
+    if gradient.degree != 0.0: addAttr(result, "degree", gradient.degree)
+    if gradient.left != 0.0: addAttr(result, "left", gradient.left)
+    if gradient.right != 0.0: addAttr(result, "right", gradient.right)
+    if gradient.top != 0.0: addAttr(result, "top", gradient.top)
+    if gradient.bottom != 0.0: addAttr(result, "bottom", gradient.bottom)
     if gradient.stops.len == 0:
       result.add("/>")
     else:
       result.add('>')
       for i, color in gradient.stops:
-        result.add("<stop")
-        addAttr(result, "position", i)
-        result.add('>')
-        addColor(result, color)
-        result.add("</stop>")
+        result.add("<stop"); addAttr(result, "position", i); result.add('>')
+        addColor(result, color); result.add("</stop>")
       result.add("</gradientFill>")
+  else:
+    result.add("<patternFill patternType=\"none\"/>")
   result.add("</fill>")
 
-proc addSide(result: var string, name: string, side: Option[XlSide]) =
-  if side.isNone:
-    return
-  result.add('<')
-  result.add(name)
-  result.addOptAttr("style", side.get.style)
-  if side.get.color.isNone:
+proc addSide(result: var string, name: string, side: Side) =
+  if side.isEmpty: return
+  result.add('<'); result.add(name)
+  if side.style != bsNone: addAttr(result, "style", side.style.toText)
+  if side.color.isEmpty:
     result.add("/>")
   else:
-    result.add('>')
-    addChildColor(result, "color", side.get.color)
-    result.add("</")
-    result.add(name)
-    result.add('>')
+    result.add('>'); addChildColor(result, "color", side.color)
+    result.add("</"); result.add(name); result.add('>')
 
-proc addBorder(result: var string, border: XlBorder) =
+proc addBorder(result: var string, border: Border) =
   result.add("<border")
-  result.addOptAttr("outline", border.outline)
-  result.addOptAttr("diagonalUp", border.diagonalUp)
-  result.addOptAttr("diagonalDown", border.diagonalDown)
-  if border.left.isNone and border.right.isNone and border.top.isNone and
-      border.bottom.isNone and border.diagonal.isNone and
-      border.vertical.isNone and border.horizontal.isNone:
-    result.add("/>")
-    return
+  if border.hasOutline: addAttr(result, "outline", border.outline)
+  if border.hasDiagonalUp: addAttr(result, "diagonalUp", border.diagonalUp)
+  if border.hasDiagonalDown: addAttr(result, "diagonalDown", border.diagonalDown)
+  if border.left.isEmpty and border.right.isEmpty and border.top.isEmpty and
+     border.bottom.isEmpty and border.diagonal.isEmpty and
+     border.vertical.isEmpty and border.horizontal.isEmpty:
+    result.add("/>"); return
   result.add('>')
   addSide(result, "left", border.left)
   addSide(result, "right", border.right)
@@ -354,53 +329,52 @@ proc addBorder(result: var string, border: XlBorder) =
   addSide(result, "horizontal", border.horizontal)
   result.add("</border>")
 
-proc addAlignment(result: var string, alignment: XlAlignment) =
+proc addAlignment(result: var string, alignment: Alignment) =
   result.add("<alignment")
-  result.addOptAttr("horizontal", alignment.horizontal)
-  result.addOptAttr("vertical", alignment.vertical)
-  result.addOptAttr("wrapText", alignment.wrapText)
-  result.addOptAttr("shrinkToFit", alignment.shrinkToFit)
-  result.addOptAttr("indent", alignment.indent)
-  result.addOptAttr("relativeIndent", alignment.relativeIndent)
-  result.addOptAttr("justifyLastLine", alignment.justifyLastLine)
-  result.addOptAttr("readingOrder", alignment.readingOrder)
-  if alignment.verticalText.isSome and alignment.verticalText.get:
+  if alignment.hasHorizontal: addAttr(result, "horizontal", alignment.horizontal.toText)
+  if alignment.hasVertical: addAttr(result, "vertical", alignment.vertical.toText)
+  if alignment.hasWrapText: addAttr(result, "wrapText", alignment.wrapText)
+  if alignment.hasShrinkToFit: addAttr(result, "shrinkToFit", alignment.shrinkToFit)
+  if alignment.hasIndent: addAttr(result, "indent", alignment.indent)
+  if alignment.hasRelativeIndent: addAttr(result, "relativeIndent", alignment.relativeIndent)
+  if alignment.hasJustifyLastLine: addAttr(result, "justifyLastLine", alignment.justifyLastLine)
+  if alignment.hasReadingOrder: addAttr(result, "readingOrder", alignment.readingOrder)
+  if alignment.verticalText:
     addAttr(result, "textRotation", 255)
-  elif alignment.textRotation.isSome:
-    let rotation = alignment.textRotation.get
-    addAttr(result, "textRotation", if rotation < 0: abs(rotation) + 90 else: rotation)
+  elif alignment.hasTextRotation:
+    let rotation = alignment.textRotation
+    addAttr(result, "textRotation", (if rotation < 0: abs(rotation) + 90 else: rotation))
   result.add("/>")
 
-proc addProtection(result: var string, protection: XlProtection) =
+proc addProtection(result: var string, protection: Protection) =
   result.add("<protection")
-  result.addOptAttr("locked", protection.locked)
-  result.addOptAttr("hidden", protection.hidden)
+  if protection.hasLocked: addAttr(result, "locked", protection.locked)
+  if protection.hasHidden: addAttr(result, "hidden", protection.hidden)
   result.add("/>")
 
-proc addXf(registry: XlFormatRegistry, result: var string, style: XlStyle) =
+proc addXf(registry: XlsxFormatRegistry, result: var string, style: Style) =
   result.add("<xf")
   addAttr(result, "numFmtId", registry.numFmtIdOf(style.numFmt))
   addAttr(result, "fontId", registry.fontIdOf(style.font))
   addAttr(result, "fillId", registry.fillIdOf(style.fill))
   addAttr(result, "borderId", registry.borderIdOf(style.border))
   addAttr(result, "xfId", 0)
-  if style.numFmt != default(XlNumFmt): addAttr(result, "applyNumberFormat", true)
-  if style.font != default(XlFont): addAttr(result, "applyFont", true)
-  if style.fill != default(XlFill): addAttr(result, "applyFill", true)
-  if style.border != default(XlBorder): addAttr(result, "applyBorder", true)
-  let hasAlignment = style.alignment != default(XlAlignment)
-  let hasProtection = style.protection != default(XlProtection)
+  if style.numFmt.code.len > 0: addAttr(result, "applyNumberFormat", true)
+  if not style.font.isEmpty: addAttr(result, "applyFont", true)
+  if not style.fill.isEmpty: addAttr(result, "applyFill", true)
+  if not style.border.isEmpty: addAttr(result, "applyBorder", true)
+  let hasAlignment = not style.alignment.isEmpty
+  let hasProtection = not style.protection.isEmpty
   if hasAlignment: addAttr(result, "applyAlignment", true)
   if hasProtection: addAttr(result, "applyProtection", true)
   if not hasAlignment and not hasProtection:
-    result.add("/>")
-    return
+    result.add("/>"); return
   result.add('>')
   if hasAlignment: addAlignment(result, style.alignment)
   if hasProtection: addProtection(result, style.protection)
   result.add("</xf>")
 
-proc serialize*(registry: XlFormatRegistry): string =
+proc serialize*(registry: XlsxFormatRegistry): string =
   ## Build the complete `xl/styles.xml` part.
   ##
   ## Records are emitted in insertion order, which is also the order of the
@@ -453,28 +427,28 @@ proc serialize*(registry: XlFormatRegistry): string =
     addXf(registry, result, style)
   result.add("</cellXfs></styleSheet>")
 
-proc serializeFont*(font: XlFont): string =
+proc serializeFont*(font: Font): string =
   ## Serialize one `<font>` record for use by style editors.
   addFont(result, font)
 
-proc serializeFontProperties*(font: XlFont, forRun = false): string =
+proc serializeFontProperties*(font: Font, forRun = false): string =
   ## Serialize the child elements of a `<font>` or `<rPr>` record.
   ## `forRun` selects the `rFont` element used by rich-string runs.
   result.addFontProperties(font, forRun)
 
-proc serializeFill*(fill: XlFill): string =
+proc serializeFill*(fill: Fill): string =
   ## Serialize one `<fill>` record for use by style editors.
   addFill(result, fill)
 
-proc serializeBorder*(border: XlBorder): string =
+proc serializeBorder*(border: Border): string =
   ## Serialize one `<border>` record for use by style editors.
   addBorder(result, border)
 
-proc serializeAlignment*(alignment: XlAlignment): string =
+proc serializeAlignment*(alignment: Alignment): string =
   ## Serialize one `<alignment>` record for use by style editors.
   addAlignment(result, alignment)
 
-proc serializeProtection*(protection: XlProtection): string =
+proc serializeProtection*(protection: Protection): string =
   ## Serialize one `<protection>` record for use by style editors.
   addProtection(result, protection)
 
@@ -485,7 +459,7 @@ proc serializeNumFmt*(id: int, code: string): string =
   addAttr(result, "formatCode", code)
   result.add "/>"
 
-proc flush*(registry: XlFormatRegistry, writer: XlZipWriter) =
+proc flush*(registry: XlsxFormatRegistry, writer: XlsxZipWriter) =
   ## Write `xl/styles.xml` to `writer`; call this before closing the archive.
   writer.addEntry(StylesPart, registry.serialize())
 
@@ -493,7 +467,7 @@ proc flush*(registry: XlFormatRegistry, writer: XlZipWriter) =
 # Appending to an existing styles.xml
 # ----------------------------------------------------------------------------
 
-proc seedCounts*(registry: XlFormatRegistry, fontCount, fillCount,
+proc seedCounts*(registry: XlsxFormatRegistry, fontCount, fillCount,
                  borderCount, xfCount, nextCustomNumFmt: int) =
   ## Seed the registry so newly registered records get ids after the ones that
   ## already exist in an opened file's `styles.xml`.
@@ -503,33 +477,33 @@ proc seedCounts*(registry: XlFormatRegistry, fontCount, fillCount,
   registry.xfCount = max(1, xfCount)
   registry.nextCustomNumFmt = max(FirstCustomNumFmt, nextCustomNumFmt)
 
-proc appendedNumFmts*(registry: XlFormatRegistry): string =
+proc appendedNumFmts*(registry: XlsxFormatRegistry): string =
   ## `<numFmt>` fragments for the custom number formats registered here.
   for code, id in registry.numFmts:
     result.add serializeNumFmt(id, code)
 
-proc appendedFonts*(registry: XlFormatRegistry): string =
+proc appendedFonts*(registry: XlsxFormatRegistry): string =
   ## `<font>` fragments for the fonts registered here.
   for font in registry.fonts.keys:
     addFont(result, font)
 
-proc appendedFills*(registry: XlFormatRegistry): string =
+proc appendedFills*(registry: XlsxFormatRegistry): string =
   ## `<fill>` fragments for the fills registered here.
   for fill in registry.fills.keys:
     addFill(result, fill)
 
-proc appendedBorders*(registry: XlFormatRegistry): string =
+proc appendedBorders*(registry: XlsxFormatRegistry): string =
   ## `<border>` fragments for the borders registered here.
   for border in registry.borders.keys:
     addBorder(result, border)
 
-proc appendedXfs*(registry: XlFormatRegistry): string =
+proc appendedXfs*(registry: XlsxFormatRegistry): string =
   ## `<xf>` fragments for the `cellXfs` records registered here.
   for style in registry.formats.keys:
     addXf(registry, result, style)
 
-proc addedFontCount*(registry: XlFormatRegistry): int {.inline.} = registry.fonts.len
-proc addedFillCount*(registry: XlFormatRegistry): int {.inline.} = registry.fills.len
-proc addedBorderCount*(registry: XlFormatRegistry): int {.inline.} = registry.borders.len
-proc addedXfCount*(registry: XlFormatRegistry): int {.inline.} = registry.formats.len
-proc addedNumFmtCount*(registry: XlFormatRegistry): int {.inline.} = registry.numFmts.len
+proc addedFontCount*(registry: XlsxFormatRegistry): int {.inline.} = registry.fonts.len
+proc addedFillCount*(registry: XlsxFormatRegistry): int {.inline.} = registry.fills.len
+proc addedBorderCount*(registry: XlsxFormatRegistry): int {.inline.} = registry.borders.len
+proc addedXfCount*(registry: XlsxFormatRegistry): int {.inline.} = registry.formats.len
+proc addedNumFmtCount*(registry: XlsxFormatRegistry): int {.inline.} = registry.numFmts.len

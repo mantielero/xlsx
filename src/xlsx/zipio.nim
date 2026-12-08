@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -29,16 +29,16 @@ runnableExamples:
   doAssert crc.value() == zipCrc32("hello world")
 
 type
-  XlZipError* = object of CatchableError
+  XlsxZipError* = object of CatchableError
     ## Base error for malformed or unsupported ZIP input.
 
-  XlZipFormatError* = object of XlZipError
+  XlsxZipFormatError* = object of XlsxZipError
     ## The ZIP structure violates the format or an entry is corrupt.
 
-  XlZipLimitError* = object of XlZipError
-    ## A security limit configured in `XlZipLimits` was exceeded.
+  XlsxZipLimitError* = object of XlsxZipError
+    ## A security limit configured in `XlsxZipLimits` was exceeded.
 
-  XlZipLimits* = object
+  XlsxZipLimits* = object
     ## Conservative limits applied while parsing and inflating an archive.
     maxEntries*: int = 100_000
     maxNameLen*: int = 4096
@@ -46,38 +46,38 @@ type
     maxTotalUncompressed*: int64 = 4'i64 shl 30
     maxCompressionRatio*: int = 1000
 
-  XlZipMethod* = enum
+  XlsxZipMethod* = enum
     ## Compression methods supported by this reader.
     zmStored
     zmDeflate
 
-  XlZipEntryKind* = enum
+  XlsxZipEntryKind* = enum
     ## Whether a central-directory record represents a file or a directory.
     zkFile
     zkDirectory
 
-  XlZipEntry* = object
+  XlsxZipEntry* = object
     ## Metadata of one central-directory record.
     name*: string
-    kind*: XlZipEntryKind
+    kind*: XlsxZipEntryKind
     flags*: uint16
-    compression*: XlZipMethod
+    compression*: XlsxZipMethod
     crc32*: uint32
     compressedSize*: int
     uncompressedSize*: int
     localHeaderOffset*: int
 
-  XlZipRawData* = object
+  XlsxZipRawData* = object
     ## Borrowed view of an entry's compressed bytes in the memory mapping.
     ## The pointer is valid until `close` is called on the archive.
     data*: ptr UncheckedArray[byte]
     len*: int
 
-  XlZipArchive* = ref object
+  XlsxZipArchive* = ref object
     memFile: MemFile
     data: ptr UncheckedArray[byte]
     size: int
-    entries: seq[XlZipEntry]
+    entries: seq[XlsxZipEntry]
     byName: Table[string, int]
 
   Crc32State = object
@@ -85,7 +85,7 @@ type
     pending: array[8, byte]
     pendingLen: int
 
-  XlCrc32* = object
+  XlsxCrc32* = object
     ## Incremental CRC32 state used by streaming ZIP writers.
     state: Crc32State
 
@@ -95,9 +95,9 @@ type
     firstIndex: array[0..15, uint16]
     symbols: seq[uint16]
 
-  XlZipReader* = ref object
-    archive: XlZipArchive
-    entry: XlZipEntry
+  XlsxZipReader* = ref object
+    archive: XlsxZipArchive
+    entry: XlsxZipEntry
     dataPos: int
     dataEnd: int
     bitBuf: uint64
@@ -164,13 +164,13 @@ const
       tables[7][i] = (tables[6][i] shr 8) xor tables[0][tables[6][i] and 255]
     tables
 
-proc defaultZipLimits*(): XlZipLimits {.inline.} = XlZipLimits()
+proc defaultZipLimits*(): XlsxZipLimits {.inline.} = XlsxZipLimits()
 
 proc failFormat(message: string) {.noreturn.} =
-  raise newException(XlZipFormatError, message)
+  raise newException(XlsxZipFormatError, message)
 
 proc failLimit(message: string) {.noreturn.} =
-  raise newException(XlZipLimitError, message)
+  raise newException(XlsxZipLimitError, message)
 
 proc requireRange(size, pos, count: int, what: string) {.inline.} =
   if pos < 0 or count < 0 or pos > size - count:
@@ -232,7 +232,7 @@ proc appendCrcByte(state: var Crc32State, b: byte) =
   if state.pendingLen == state.pending.len:
     state.flushCrc()
 
-proc normalizeName(raw: string, flags: uint16, limits: XlZipLimits): string =
+proc normalizeName(raw: string, flags: uint16, limits: XlsxZipLimits): string =
   if raw.len == 0:
     failFormat("ZIP entry has an empty name")
   if raw.len > limits.maxNameLen:
@@ -305,9 +305,9 @@ proc parseExtra64(data: ptr UncheckedArray[byte], extraPos, extraEnd: int,
       return
     pos += 4 + len
 
-proc openZip*(path: string, limits = defaultZipLimits()): XlZipArchive =
+proc openZip*(path: string, limits = defaultZipLimits()): XlsxZipArchive =
   ## Open `path` and parse its central directory without loading entry data.
-  result = XlZipArchive()
+  result = XlsxZipArchive()
   result.memFile = memfiles.open(path)
   result.size = result.memFile.size.int
   result.data = cast[ptr UncheckedArray[byte]](result.memFile.mem)
@@ -355,7 +355,7 @@ proc openZip*(path: string, limits = defaultZipLimits()): XlZipArchive =
 
     var pos = centralStart
     var totalUncompressed = 0'i64
-    result.entries = newSeqOfCap[XlZipEntry](numEntries)
+    result.entries = newSeqOfCap[XlsxZipEntry](numEntries)
     for _ in 0 ..< numEntries:
       requireRange(centralEnd, pos, 46, "central directory header")
       if read32(result.data, pos) != centralHeaderSignature:
@@ -410,7 +410,7 @@ proc openZip*(path: string, limits = defaultZipLimits()): XlZipArchive =
         failFormat("duplicate ZIP entry: " & normalized)
       let kind = if normalized.endsWith("/"): zkDirectory else: zkFile
       result.byName[normalized] = result.entries.len
-      result.entries.add XlZipEntry(
+      result.entries.add XlsxZipEntry(
         name: normalized,
         kind: kind,
         flags: flags,
@@ -427,25 +427,25 @@ proc openZip*(path: string, limits = defaultZipLimits()): XlZipArchive =
     result.memFile.close()
     raise
 
-proc close*(archive: XlZipArchive) =
+proc close*(archive: XlsxZipArchive) =
   ## Release the memory mapping. Calls after this one are undefined.
   archive.memFile.close()
 
-proc count*(archive: XlZipArchive): int {.inline.} =
+proc count*(archive: XlsxZipArchive): int {.inline.} =
   ## Number of central-directory records, including directories.
   archive.entries.len
 
-iterator entries*(archive: XlZipArchive): XlZipEntry =
+iterator entries*(archive: XlsxZipArchive): XlsxZipEntry =
   ## Iterate over all central-directory records, including directories.
   for entry in archive.entries:
     yield entry
 
-proc hasEntry*(archive: XlZipArchive, name: string): bool {.inline.} =
+proc hasEntry*(archive: XlsxZipArchive, name: string): bool {.inline.} =
   ## Whether `name` is present in the central directory.
   name in archive.byName
 
-proc entry*(archive: XlZipArchive, name: string): XlZipEntry =
-  ## Return metadata for `name` or raise `XlZipFormatError`.
+proc entry*(archive: XlsxZipArchive, name: string): XlsxZipEntry =
+  ## Return metadata for `name` or raise `XlsxZipFormatError`.
   let index = archive.byName.getOrDefault(name, -1)
   if index < 0:
     failFormat("ZIP entry not found: " & name)
@@ -473,7 +473,7 @@ proc buildHuffman(lengths: openArray[byte]): Huffman =
       if int(length) == bits:
         result.symbols.add uint16(symbol)
 
-proc getBits(reader: XlZipReader, count: int): uint32 =
+proc getBits(reader: XlsxZipReader, count: int): uint32 =
   if count < 0 or count > 24:
     failFormat("invalid DEFLATE bit count")
   while reader.bitCount < count:
@@ -487,7 +487,7 @@ proc getBits(reader: XlZipReader, count: int): uint32 =
   reader.bitBuf = reader.bitBuf shr count
   reader.bitCount -= count
 
-proc alignToByte(reader: XlZipReader) {.inline.} =
+proc alignToByte(reader: XlsxZipReader) {.inline.} =
   let drop = reader.bitCount mod 8
   reader.bitBuf = reader.bitBuf shr drop
   reader.bitCount -= drop
@@ -496,7 +496,7 @@ proc reverseBits(value: uint32, bits: int): uint32 {.inline.} =
   for i in 0 ..< bits:
     result = (result shl 1) or ((value shr i) and 1'u32)
 
-proc decodeSymbol(reader: XlZipReader, tree: Huffman): uint16 =
+proc decodeSymbol(reader: XlsxZipReader, tree: Huffman): uint16 =
   # DEFLATE emits Huffman codes least-significant bit first. `code` therefore
   # holds the reversed canonical code and is reversed again for lookup.
   var code: uint32
@@ -513,7 +513,7 @@ proc decodeSymbol(reader: XlZipReader, tree: Huffman): uint16 =
       return tree.symbols[index]
   failFormat("invalid Huffman code")
 
-proc readDynamicTrees(reader: XlZipReader) =
+proc readDynamicTrees(reader: XlsxZipReader) =
   let
     literalCount = int(reader.getBits(5)) + 257
     distanceCount = int(reader.getBits(5)) + 1
@@ -560,7 +560,7 @@ proc readDynamicTrees(reader: XlZipReader) =
   reader.litTree = buildHuffman(lengths[0 ..< literalCount])
   reader.distTree = buildHuffman(lengths[literalCount ..< literalCount + distanceCount])
 
-proc readFixedTrees(reader: XlZipReader) =
+proc readFixedTrees(reader: XlsxZipReader) =
   var lengths: array[288, byte]
   for i in 0 ..< 144: lengths[i] = 8
   for i in 144 ..< 256: lengths[i] = 9
@@ -571,7 +571,7 @@ proc readFixedTrees(reader: XlZipReader) =
   for i in 0 ..< 32: distLengths[i] = 5
   reader.distTree = buildHuffman(distLengths)
 
-proc emitByte(reader: XlZipReader, output: var openArray[byte], written: var int,
+proc emitByte(reader: XlsxZipReader, output: var openArray[byte], written: var int,
               limit: int, b: byte) =
   reader.window[reader.outPos and (32 * 1024 - 1)] = b
   inc reader.outPos
@@ -581,9 +581,9 @@ proc emitByte(reader: XlZipReader, output: var openArray[byte], written: var int
     inc written
   reader.crc.appendCrcByte(b)
 
-proc finishEntry(reader: XlZipReader) {.gcsafe.}
+proc finishEntry(reader: XlsxZipReader) {.gcsafe.}
 
-proc startBlock(reader: XlZipReader) =
+proc startBlock(reader: XlsxZipReader) =
   if reader.produced > reader.entry.uncompressedSize:
     failFormat("DEFLATE stream produced too much data")
   while true:
@@ -611,14 +611,14 @@ proc startBlock(reader: XlZipReader) =
       failFormat("reserved DEFLATE block type")
   reader.blockStarted = true
 
-proc finishEntry(reader: XlZipReader) {.gcsafe.} =
+proc finishEntry(reader: XlsxZipReader) {.gcsafe.} =
   if reader.produced != reader.entry.uncompressedSize:
     failFormat("entry size does not match its central directory record")
   if reader.crc.finalCrc() != reader.entry.crc32:
     failFormat("CRC32 check failed for ZIP entry: " & reader.entry.name)
   reader.finished = true
 
-proc entryDataStart(archive: XlZipArchive, e: XlZipEntry): int =
+proc entryDataStart(archive: XlsxZipArchive, e: XlsxZipEntry): int =
   ## Validate the local header and return the offset of the compressed bytes.
   if e.kind != zkFile:
     failFormat("ZIP entry is a directory: " & e.name)
@@ -643,26 +643,26 @@ proc entryDataStart(archive: XlZipArchive, e: XlZipEntry): int =
   requireRange(archive.size, dataStart, e.compressedSize, "entry data")
   result = dataStart
 
-proc rawEntryData*(archive: XlZipArchive, name: string): XlZipRawData =
+proc rawEntryData*(archive: XlsxZipArchive, name: string): XlsxZipRawData =
   ## Borrow the compressed bytes of `name` without inflating or copying them.
   ## This is what a lossless save uses to copy an unmodified part verbatim.
   let e = archive.entry(name)
   let dataStart = archive.entryDataStart(e)
-  result = XlZipRawData(
+  result = XlsxZipRawData(
     data: cast[ptr UncheckedArray[byte]](archive.data[dataStart].addr),
     len: e.compressedSize
   )
 
-proc initXlCrc32*(): XlCrc32 =
+proc initXlCrc32*(): XlsxCrc32 =
   ## Start an incremental CRC32 calculation for a streamed ZIP entry.
-  XlCrc32(state: initCrc())
+  XlsxCrc32(state: initCrc())
 
-proc update*(crc: var XlCrc32, data: string) =
+proc update*(crc: var XlsxCrc32, data: string) =
   ## Feed `data` into the CRC32 calculation.
   if data.len > 0:
     crc.state.updateCrc(cast[ptr UncheckedArray[byte]](data[0].addr), data.len)
 
-proc value*(crc: var XlCrc32): uint32 =
+proc value*(crc: var XlsxCrc32): uint32 =
   ## Return the final CRC32. Call this only after all chunks were fed in.
   crc.state.finalCrc()
 
@@ -676,18 +676,18 @@ proc zipCrc32*(data: string): uint32 =
 proc zipCrc32Ptr*(source: pointer, length: int): uint32 =
   ## CRC32 of `length` bytes at `source`, matching the ZIP entry field.
   if length < 0:
-    raise newException(XlZipFormatError, "negative CRC32 length")
+    raise newException(XlsxZipFormatError, "negative CRC32 length")
   if length == 0: return 0
   var state = initCrc()
   state.updateCrc(cast[ptr UncheckedArray[byte]](source), length)
   state.finalCrc()
 
-proc openEntry*(archive: XlZipArchive, name: string): XlZipReader =
+proc openEntry*(archive: XlsxZipArchive, name: string): XlsxZipReader =
   ## Prepare a streaming reader for `name`.
   let e = archive.entry(name)
   let dataStart = archive.entryDataStart(e)
 
-  result = XlZipReader(
+  result = XlsxZipReader(
     archive: archive,
     entry: e,
     dataPos: dataStart,
@@ -703,7 +703,7 @@ proc openEntry*(archive: XlZipArchive, name: string): XlZipReader =
     if e.uncompressedSize == 0:
       result.finishEntry()
 
-proc read*(reader: XlZipReader, output: var openArray[byte], maxBytes = -1): int =
+proc read*(reader: XlsxZipReader, output: var openArray[byte], maxBytes = -1): int =
   ## Inflate up to `maxBytes` bytes (or the whole output buffer when negative).
   ## Returns 0 at end of entry. Repeated calls always return the same bytes
   ## from the entry in order.
@@ -771,7 +771,7 @@ proc read*(reader: XlZipReader, output: var openArray[byte], maxBytes = -1): int
     discard
   result = written
 
-proc readEntry*(archive: XlZipArchive, name: string, chunkSize = 64 * 1024): string =
+proc readEntry*(archive: XlsxZipArchive, name: string, chunkSize = 64 * 1024): string =
   ## Read a whole entry into a string. Prefer `openEntry` for large parts.
   if chunkSize <= 0:
     failFormat("invalid chunk size")
@@ -796,12 +796,12 @@ proc validateDeflateStream*(data: ptr UncheckedArray[byte], compressedLen,
   ## marker when joining independently compressed blocks.
   if compressedLen <= 0 or expectedLen < 0:
     return false
-  var archive = new(XlZipArchive)
+  var archive = new(XlsxZipArchive)
   archive.data = data
   archive.size = compressedLen
-  var reader = new(XlZipReader)
+  var reader = new(XlsxZipReader)
   reader.archive = archive
-  reader.entry = XlZipEntry(
+  reader.entry = XlsxZipEntry(
     name: "", kind: zkFile, flags: 0, compression: zmDeflate,
     crc32: expectedCrc, compressedSize: compressedLen,
     uncompressedSize: expectedLen, localHeaderOffset: 0)

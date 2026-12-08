@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -24,7 +24,7 @@ const
   MaxExactIntegerDigits = "9007199254740992"
 
 proc failNumber(message: string) {.noreturn.} =
-  raise newException(XlWriteError, message)
+  raise newException(XlsxWriteError, message)
 
 proc magnitude(value: int64): uint64 {.inline.} =
   ## Absolute value of `value`, including `low(int64)`.
@@ -65,7 +65,7 @@ proc appendInteger*(result: var string; value: int64) =
 proc appendNumber*(result: var string; value: float) =
   ## Append the shortest round-trip representation of `value` to `result`.
   ##
-  ## Raises `XlWriteError` for NaN and infinities.
+  ## Raises `XlsxWriteError` for NaN and infinities.
   ##
   ## runnableExamples:
   ##   var text = ""

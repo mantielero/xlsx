@@ -136,7 +136,7 @@ proc writeTemp(name, data: string): string =
   result = getTempDir() / name
   writeFile(result, data)
 
-proc assertReadsAs(archive: XlZipArchive, name, expected: string) =
+proc assertReadsAs(archive: XlsxZipArchive, name, expected: string) =
   doAssert archive.readEntry(name) == expected
   for chunkSize in [1, 7, 4096]:
     let reader = archive.openEntry(name)
@@ -214,7 +214,7 @@ proc testUtf8Names() =
               descriptor: false, utf8: true)
   ])
   let invalidPath = writeTemp("xl-zipio-invalid-utf8.zip", invalid)
-  doAssertRaises(XlZipFormatError):
+  doAssertRaises(XlsxZipFormatError):
     discard openZip(invalidPath)
   removeFile(invalidPath)
 
@@ -225,7 +225,7 @@ proc testBadEntries() =
   ], corruptCrc = true)
   let crcPath = writeTemp("xl-zipio-bad-crc.zip", badCrc)
   let crcArchive = openZip(crcPath)
-  doAssertRaises(XlZipFormatError):
+  doAssertRaises(XlsxZipFormatError):
     discard crcArchive.readEntry("bad.txt")
   crcArchive.close()
   removeFile(crcPath)
@@ -234,7 +234,7 @@ proc testBadEntries() =
     TestEntry(name: "../escape.txt", content: good, compression: 0, descriptor: false)
   ])
   let traversalPath = writeTemp("xl-zipio-traversal.zip", traversal)
-  doAssertRaises(XlZipFormatError):
+  doAssertRaises(XlsxZipFormatError):
     discard openZip(traversalPath)
   removeFile(traversalPath)
 
@@ -242,10 +242,10 @@ proc testBadEntries() =
     TestEntry(name: "one.txt", content: good, compression: 0, descriptor: false)
   ])
   let limitPath = writeTemp("xl-zipio-limit.zip", basic)
-  doAssertRaises(XlZipLimitError):
-    discard openZip(limitPath, XlZipLimits(maxEntries: 0))
-  doAssertRaises(XlZipLimitError):
-    discard openZip(limitPath, XlZipLimits(maxEntryUncompressed: 1))
+  doAssertRaises(XlsxZipLimitError):
+    discard openZip(limitPath, XlsxZipLimits(maxEntries: 0))
+  doAssertRaises(XlsxZipLimitError):
+    discard openZip(limitPath, XlsxZipLimits(maxEntryUncompressed: 1))
   removeFile(limitPath)
 
 proc testCorpus() =

@@ -38,8 +38,8 @@ proc fragment(path, name: string; part = "xl/worksheets/sheet1.xml"): string =
 proc expectWriteError(body: proc()) =
   try:
     body()
-    doAssert false, "expected XlWriteError"
-  except XlWriteError:
+    doAssert false, "expected XlsxWriteError"
+  except XlsxWriteError:
     discard
 
 proc testFixtureRead(root: string) =
@@ -68,7 +68,7 @@ proc testFixtureRead(root: string) =
 
 proc testFixtureParity(root: string) =
   let source = root / ValidationFixture
-  var rule: XlDataValidation
+  var rule: XlsxDataValidation
   block:
     let reader = openReader(source)
     defer: reader.close()
@@ -76,7 +76,7 @@ proc testFixtureParity(root: string) =
 
   let path = tempPath("parity")
   var writer = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   writer.setDataValidations(@[rule])
   writer.writeRow(1, @[numberCell(1)])
   writer.close()
@@ -88,7 +88,7 @@ proc testFixtureParity(root: string) =
 proc testGeneratedRules() =
   let extension = "<extLst xmlns:x14=\"" & ExtensionNamespace &
     "\"><x14:ext uri=\"test\"/></extLst>"
-  let whole = XlDataValidation(
+  let whole = XlsxDataValidation(
     sqref: "B2:B10,D2",
     kind: xdvWhole,
     operator: xdvoBetween,
@@ -103,7 +103,7 @@ proc testGeneratedRules() =
     formula1: "1",
     formula2: "10"
   )
-  let custom = XlDataValidation(
+  let custom = XlsxDataValidation(
     sqref: "E2:E5",
     kind: xdvCustom,
     formula1: "ISNUMBER($E2)",
@@ -112,7 +112,7 @@ proc testGeneratedRules() =
 
   let path = tempPath("generated")
   var writer = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   writer.setDataValidations(@[whole, custom])
   writer.writeRow(1, @[numberCell(1)])
   writer.close()
@@ -161,9 +161,9 @@ proc testAllRuleTypes() =
   let operators = [xdvoNone, xdvoBetween, xdvoNotBetween, xdvoEqual,
                    xdvoNotEqual, xdvoGreaterThan, xdvoLessThan,
                    xdvoGreaterThanOrEqual, xdvoLessThanOrEqual]
-  var rules: seq[XlDataValidation] = @[]
+  var rules: seq[XlsxDataValidation] = @[]
   for i, kind in types:
-    rules.add XlDataValidation(
+    rules.add XlsxDataValidation(
       sqref: "A" & $(i + 1),
       kind: kind,
       operator: operators[i],
@@ -172,7 +172,7 @@ proc testAllRuleTypes() =
 
   let path = tempPath("types")
   var writer = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   writer.setDataValidations(rules)
   writer.writeRow(1, @[numberCell(1)])
   writer.close()
@@ -192,18 +192,18 @@ proc testAllRuleTypes() =
 proc testValidation() =
   let path = tempPath("invalid")
   var writer = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   try:
     expectWriteError(proc() = writer.setDataValidations(@[]))
     expectWriteError(proc() = writer.setDataValidations(@[
-      XlDataValidation(sqref: "")]))
+      XlsxDataValidation(sqref: "")]))
     expectWriteError(proc() = writer.setDataValidations(@[
-      XlDataValidation(sqref: "B2,,C3")]))
+      XlsxDataValidation(sqref: "B2,,C3")]))
     expectWriteError(proc() = writer.setDataValidations(@[
-      XlDataValidation(sqref: "B2", extensionXml: "<mergeCells/>")]))
+      XlsxDataValidation(sqref: "B2", extensionXml: "<mergeCells/>")]))
     expectWriteError(proc() = writer.setDataValidations(@[
-      XlDataValidation(sqref: "B2", extensionXml: "<?xml version=\"1.0\"?>")]))
-    writer.setDataValidations(@[XlDataValidation(
+      XlsxDataValidation(sqref: "B2", extensionXml: "<?xml version=\"1.0\"?>")]))
+    writer.setDataValidations(@[XlsxDataValidation(
       sqref: "B2", kind: xdvList, formula1: "\"A,B\"")])
     writer.writeRow(1, @[numberCell(1)])
   finally:

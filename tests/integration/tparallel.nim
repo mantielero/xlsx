@@ -27,7 +27,7 @@ proc sheetCount(path: string): int =
   defer: reader.close()
   result = reader.count
 
-proc rowLine(sheetIndex: int, row: XlStreamRow): string =
+proc rowLine(sheetIndex: int, row: XlsxStreamRow): string =
   result = $sheetIndex & ":" & $row.index
   for cell in row.cells:
     result.add ";" & cell.reference & "=" & $cell.kind & ":" & cell.value
@@ -56,7 +56,7 @@ proc collectParallel(path: string, threads: int,
     for index in 0 ..< count:
       slots[index].checksum = FnvOffset
 
-    proc collect(sheetIndex: int, row: XlStreamRow,
+    proc collect(sheetIndex: int, row: XlsxStreamRow,
                  context: pointer) {.gcsafe, nimcall.} =
       let items = cast[ptr UncheckedArray[Counters]](context)
       inc items[sheetIndex].rows
@@ -109,7 +109,7 @@ proc testSummary(root: string) =
     doAssert item.checksum != 0'u64
 
 proc testWorkerError(root: string) =
-  proc fail(sheetIndex: int, row: XlStreamRow,
+  proc fail(sheetIndex: int, row: XlsxStreamRow,
             context: pointer) {.gcsafe, nimcall.} =
     if sheetIndex == 1:
       raise newException(ValueError, "callback failed on sheet " & $sheetIndex)
@@ -122,7 +122,7 @@ proc testWorkerError(root: string) =
     var raised = false
     try:
       readSheetsParallel(root / Fixture, fail, nil, options, 3)
-    except XlParallelError as exc:
+    except XlsxParallelError as exc:
       raised = true
       doAssert "callback failed on sheet 1" in exc.msg
       doAssert "sheet 1" in exc.msg
@@ -132,7 +132,7 @@ proc testWorkerError(root: string) =
 proc testLongWorkerError(root: string) =
   # Error messages longer than the fixed shared slot must be truncated without
   # crossing the join boundary with worker-owned allocations.
-  proc fail(sheetIndex: int, row: XlStreamRow,
+  proc fail(sheetIndex: int, row: XlsxStreamRow,
             context: pointer) {.gcsafe, nimcall.} =
     if sheetIndex == 1:
       raise newException(ValueError, "callback failed: " & "x".repeat(4096))
@@ -140,7 +140,7 @@ proc testLongWorkerError(root: string) =
   var raised = false
   try:
     readSheetsParallel(root / Fixture, fail, nil, defaultReaderOptions(), 3)
-  except XlParallelError as exc:
+  except XlsxParallelError as exc:
     raised = true
     doAssert "callback failed:" in exc.msg
     doAssert exc.msg.len > 1000, "long worker errors must be preserved"

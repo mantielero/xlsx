@@ -7,8 +7,8 @@ import ../../src/xlsx/zipwriter
 proc expectWriteError(body: proc()) =
   try:
     body()
-    doAssert false, "expected XlWriteError"
-  except XlWriteError:
+    doAssert false, "expected XlsxWriteError"
+  except XlsxWriteError:
     discard
 
 proc testConstantsAndCoordinates() =
@@ -61,11 +61,11 @@ proc testWriterSheetName() =
   archive.close()
   removeFile(valid)
 
-proc testWriterCellText(mode: XlWriteStringMode) =
+proc testWriterCellText(mode: XlsxWriteStringMode) =
   let suffix = if mode == wsmInline: "inline" else: "shared"
   let path = getTempDir() / ("xl-limits-cells-" & suffix & ".xlsx")
   var writer = openStreamingWriter(path, "Limits",
-                                   XlWriteOptions(stringMode: mode))
+                                   XlsxWriteOptions(stringMode: mode))
   writer.beginRow(1)
   expectWriteError(proc() = writer.writeCell(1, textCell(
     repeat("x", MaxExcelCellCharacters + 1))))

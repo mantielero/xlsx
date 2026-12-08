@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -13,10 +13,10 @@
 import std/strutils
 
 type
-  XlRC* = tuple[row: int, col: int]
+  XlsxRC* = tuple[row: int, col: int]
     ## Represent a cell position (zero-based).
 
-  XlRCRC* = tuple[first: XlRC, last: XlRC]
+  XlsxRCRC* = tuple[first: XlsxRC, last: XlsxRC]
     ## Represent a range (zero-based, inclusive).
 
 proc columnLetters*(col: int): string =
@@ -39,10 +39,10 @@ proc columnIndex*(letters: string): int =
     return -1
   dec result
 
-proc cellRef*(rc: XlRC): string =
+proc cellRef*(rc: XlsxRC): string =
   ## A1 reference for a zero-based position (`(0, 0)` -> `A1`).
   columnLetters(rc.col) & $(rc.row + 1)
 
-proc rangeRef*(rcrc: XlRCRC): string =
+proc rangeRef*(rcrc: XlsxRCRC): string =
   ## A1 reference for a zero-based range (`A1:C3`).
   cellRef(rcrc[0]) & ":" & cellRef(rcrc[1])

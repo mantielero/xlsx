@@ -26,7 +26,7 @@ block: # streaming writer prefixes future functions by default
 block: # streaming writer can opt out
   let path = getTempDir() / "xl-future-stream-opt.xlsx"
   var writer = openStreamingWriter(path, options =
-    XlWriteOptions(qualifyFutureFunctions: false))
+    XlsxWriteOptions(qualifyFutureFunctions: false))
   writer.writeRow(1, @[numberCell(1, formula = "XLOOKUP(A1,B1,C1)")])
   writer.close()
 

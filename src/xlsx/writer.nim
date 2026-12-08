@@ -1,14 +1,14 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
 ## Public entry point for the constant-memory writer modules.
 ##
 ## Writer modules are added here as Phase 3 progresses. The legacy
-## `XlWorkbook.save` API remains available and unchanged.
+## `XlsxWorkbook.save` API remains available and unchanged.
 
 import writer/styles
 export styles
@@ -17,10 +17,9 @@ export stream
 
 runnableExamples:
   import std/[options, os]
-  import xlsx/core/style
+  import xlsx/core/styles
   var registry = newFormatRegistry()
-  doAssert registry.registerFormat(
-    XlStyle(font: XlFont(bold: some(true)))) == 1
+  doAssert registry.registerFormat(fontStyle(boldFont())) == 1
   let path = getTempDir() / "xl-writer-example.xlsx"
   var book = openStreamingWriter(path)
   book.writeRow(1, @[textCell("hello"), numberCell(42)])

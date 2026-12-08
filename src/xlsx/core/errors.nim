@@ -1,28 +1,28 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
 ## Error hierarchy shared by every part of the library.
 ##
-## `XlError` is the common base. The v2 API raises the more specific subtypes so
+## `XlsxError` is the common base. The v2 API raises the more specific subtypes so
 ## callers can distinguish format problems, limit violations, password failures
 ## and I/O failures.
 
 type
-  XlError* = object of CatchableError
+  XlsxError* = object of CatchableError
     ## Base error for the library.
 
-  XlFormatError* = object of XlError
+  XlsxFormatError* = object of XlsxError
     ## The input is not valid OOXML or is structurally inconsistent.
 
-  XlLimitError* = object of XlError
+  XlsxLimitError* = object of XlsxError
     ## A configured limit (size, depth, entry count, ...) was exceeded.
 
-  XlPasswordError* = object of XlError
+  XlsxPasswordError* = object of XlsxError
     ## The password is missing, wrong or the encryption is unsupported.
 
-  XlIoError* = object of XlError
+  XlsxIoError* = object of XlsxError
     ## A file could not be read, written or renamed.

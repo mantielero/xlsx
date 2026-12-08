@@ -1,14 +1,14 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
 # Example source: https://github.com/GemBoxLtd/GemBox.Spreadsheet.Examples/tree/master/C%23/Common%20Uses/Reading
 
-import std/strutils
 import xlsx/book/bookapi
+import std/strutils
 
 # Print one cell value, padded and quoted unless numeric.
 proc output(cell: Cell) =
@@ -36,7 +36,7 @@ for i in 1 .. workbook.sheetCount:
         output(cell)
         wrote = true
     if wrote:
-      stdout.write("\n")
-  stdout.write("\n")
+      stdout.write('\n')
+  stdout.write('\n')
 
 workbook.close()

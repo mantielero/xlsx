@@ -150,15 +150,15 @@ proc testExternalDataPreservation(root: string) =
 proc expectReadError(body: proc()) =
   try:
     body()
-    doAssert false, "expected XlXmlFormatError"
-  except XlXmlFormatError:
+    doAssert false, "expected XlsxXmlFormatError"
+  except XlsxXmlFormatError:
     discard
 
 proc expectWriteError(body: proc()) =
   try:
     body()
-    doAssert false, "expected XlWriteError"
-  except XlWriteError:
+    doAssert false, "expected XlsxWriteError"
+  except XlsxWriteError:
     discard
 
 proc stripExtensionLists(xml: string): string =
@@ -171,7 +171,7 @@ proc stripExtensionLists(xml: string): string =
     if finish < 0: break
     result = result[0 ..< start] & result[finish + "</a:extLst>".len .. ^1]
 
-proc chartsFromFixture(path: string): seq[XlChart] =
+proc chartsFromFixture(path: string): seq[XlsxChart] =
   let reader = openReader(path)
   defer: reader.close()
   result = reader.sheet(0).charts
@@ -182,7 +182,7 @@ proc testLineChartWriter(root: string) =
   doAssert expectedCharts.len == 6
   let path = tempPath("written-line-charts")
   var writer = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   writer.setCharts(expectedCharts)
   writer.close()
 
@@ -224,7 +224,7 @@ proc testLineChartWriterValidation(root: string) =
   var chart = chartsFromFixture(root / ChartFixture)[0]
   let path = tempPath("written-chart-validation")
   var writer = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   expectWriteError(proc() = writer.setCharts(@[]))
   chart.series = @[]
   expectWriteError(proc() = writer.setCharts(@[chart]))
@@ -243,14 +243,14 @@ proc testChartTypeRoundTrip(root: string) =
   let base = chartsFromFixture(root / ChartFixture)[0]
   let types = [xctBar, xctLine, xctPie, xctScatter]
   let elements = ["barChart", "lineChart", "pieChart", "scatterChart"]
-  var charts: seq[XlChart] = @[]
+  var charts: seq[XlsxChart] = @[]
   for i, kind in types:
     var chart = base
     chart.chartType = kind
     charts.add chart
   let path = tempPath("written-chart-types")
   var writer = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   writer.setCharts(charts)
   writer.close()
   for i, kind in types:
@@ -277,18 +277,18 @@ proc testChartCoexistence(root: string) =
   let chart = chartsFromFixture(root / ChartFixture)[0]
   let zip = openZip(root / "tests/fixtures/libxlsxwriter/image04.xlsx")
   defer: zip.close()
-  var image = XlImage(
-    anchor: XlImageAnchor(kind: xiakOneCell, fromCol: 1, fromRow: 2,
+  var image = XlsxImage(
+    anchor: XlsxImageAnchor(kind: xiakOneCell, fromCol: 1, fromRow: 2,
                           fromColOffset: 0, fromRowOffset: 0),
     mediaType: "image/bmp", data: zip.readEntry("xl/media/image1.bmp"))
-  let table = XlTable(id: 1, name: "Items", displayName: "Items",
-    reference: "A1:B2", columns: @[XlTableColumn(id: 1, name: "A"),
-                                   XlTableColumn(id: 2, name: "B")])
-  let comment = XlComment(reference: "D1", author: "Reviewer", authorId: 0,
+  let table = XlsxTable(id: 1, name: "Items", displayName: "Items",
+    reference: "A1:B2", columns: @[XlsxTableColumn(id: 1, name: "A"),
+                                   XlsxTableColumn(id: 2, name: "B")])
+  let comment = XlsxComment(reference: "D1", author: "Reviewer", authorId: 0,
                           text: "Note")
   let path = tempPath("written-coexistence")
   var writer = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   writer.setCharts(@[chart])
   writer.setImages(@[image])
   writer.setTables(@[table])
@@ -353,13 +353,13 @@ proc testChartDataOption(root: string) =
   let metadataOnly = openReader(path)
   defer: metadataOnly.close()
   doAssert metadataOnly.sheet(0).charts[0].data.len == 0
-  let reader = openReader(path, XlReaderOptions(readChartData: true))
+  let reader = openReader(path, XlsxReaderOptions(readChartData: true))
   defer: reader.close()
   let chart = reader.sheet(0).charts[0]
   doAssert chart.data == partText(path, chart.chartPart)
   doAssert chart.data.contains("<c:lineChart")
   doAssert chart.title == "Earnest vs. Reported"
-  let noMetadata = openReader(path, XlReaderOptions(readSheetMetadata: false))
+  let noMetadata = openReader(path, XlsxReaderOptions(readSheetMetadata: false))
   defer: noMetadata.close()
   doAssert noMetadata.sheet(0).charts.len == 0
 

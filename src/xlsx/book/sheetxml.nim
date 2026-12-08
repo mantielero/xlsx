@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -11,7 +11,7 @@
 ## after it (sheet properties, views, columns, merges, validations, tables,
 ## drawing links, extensions, ...) is preserved **verbatim**, so editing cell
 ## data never loses or reorders unknown content. Only the `<sheetData>` body is
-## parsed into an `XlSheetModel` and regenerated from it.
+## parsed into an `XlsxSheetModel` and regenerated from it.
 ##
 ## Byte-identity of an untouched workbook is guaranteed upstream by the OPC
 ## layer: a sheet part is only rewritten when the editor marks it dirty.
@@ -30,7 +30,7 @@ const DocumentRelationshipsUri =
 export model, features
 
 type
-  XlColumnWidth* = object
+  XlsxColumnWidth* = object
     ## A column format set by the editor.
     col*: int
       ## Zero-based column index.
@@ -43,7 +43,7 @@ type
     collapsed*: bool
       ## Whether the outline group is collapsed.
 
-  XlRowOptions* = object
+  XlsxRowOptions* = object
     ## Presentation options for a row set by the editor.
     height*: float
       ## Height in points; 0 leaves the default.
@@ -54,13 +54,13 @@ type
     collapsed*: bool
       ## Whether the outline group is collapsed.
 
-  XlSheetDocument* = object
+  XlsxSheetDocument* = object
     ## A worksheet part split into its preserved frame and parsed cell data.
     prefix*: string
       ## Raw bytes up to and including the `<sheetData ...>` opening tag.
     suffix*: string
       ## Raw bytes from `</sheetData>` to the end of the part.
-    model*: XlSheetModel
+    model*: XlsxSheetModel
       ## Parsed cell data.
     hasSheetData*: bool
       ## Whether the part contained a `<sheetData>` element.
@@ -68,23 +68,23 @@ type
       ## A1 ranges merged by the editor (written as `<mergeCells>`).
     freezeRows*, freezeCols*: int
       ## Frozen rows/columns (written as a `<pane>` in `<sheetView>`).
-    columnWidths*: seq[XlColumnWidth]
+    columnWidths*: seq[XlsxColumnWidth]
       ## Column formats set by the editor (written as `<cols>`).
-    rowOptions*: Table[int, XlRowOptions]
+    rowOptions*: Table[int, XlsxRowOptions]
       ## Row presentation options by zero-based row (written as `<row ...>`).
-    validations*: seq[XlValidation]
+    validations*: seq[XlsxValidation]
       ## Data-validation rules (written as `<dataValidations>`).
-    conditionalFormats*: seq[tuple[sqref: string, rules: seq[XlCfRuleSpec]]]
+    conditionalFormats*: seq[tuple[sqref: string, rules: seq[XlsxCfRuleSpec]]]
       ## Conditional-formatting blocks (written as `<conditionalFormatting>`).
-    tables*: seq[XlTableSpec]
+    tables*: seq[XlsxTableSpec]
       ## Worksheet tables (written as `<tableParts>`).
-    comments*: seq[XlCommentSpec]
+    comments*: seq[XlsxCommentSpec]
       ## Legacy notes (written as a comments part + `<legacyDrawing>`).
     legacyRId*: string
       ## Relationship id assigned to the VML drawing for `<legacyDrawing>`.
-    images*: seq[XlImageSpec]
+    images*: seq[XlsxImageSpec]
       ## Pictures (written as a drawing part + `<drawing>`).
-    protection*: XlSheetProtectionSpec
+    protection*: SheetProtection
       ## Sheet protection (written as `<sheetProtection>`).
     drawingRId*: string
       ## Relationship id assigned to the drawing part for `<drawing>`.
@@ -96,7 +96,7 @@ type
       ## The original suffix already contains `<mergeCells>`.
     mergesDirty*: bool
       ## The editor changed merges; the suffix `<mergeCells>` is rebuilt.
-    suffixEdits*: seq[XlRefEdit]
+    suffixEdits*: seq[XlsxRefEdit]
       ## Structural edits (in order) to apply to A1 refs in the suffix
       ## (validations, conditional formatting, tables, ...). Empty means none.
 
@@ -104,7 +104,7 @@ type
 # Attribute helpers
 # ----------------------------------------------------------------------------
 
-proc sliceEquals(slice: XlSlice, value: string): bool {.inline.} =
+proc sliceEquals(slice: XlsxSlice, value: string): bool {.inline.} =
   if slice.len != value.len:
     return false
   for i in 0 ..< value.len:
@@ -112,16 +112,16 @@ proc sliceEquals(slice: XlSlice, value: string): bool {.inline.} =
       return false
   true
 
-proc localIs(token: XlXmlToken, name: string): bool {.inline.} =
+proc localIs(token: XlsxXmlToken, name: string): bool {.inline.} =
   sliceEquals(token.localName, name)
 
-proc attrString(token: XlXmlToken, name: string): string =
+proc attrString(token: XlsxXmlToken, name: string): string =
   for attr in token.attrs:
     if sliceEquals(attr.localName, name):
       return attr.value.sliceString
   ""
 
-proc attrInt(token: XlXmlToken, name: string, default: int): int =
+proc attrInt(token: XlsxXmlToken, name: string, default: int): int =
   let value = token.attrString(name)
   if value.len == 0:
     return default
@@ -243,7 +243,7 @@ proc splitSheetData*(xml: string):
 # Parsing `<sheetData>`
 # ----------------------------------------------------------------------------
 
-proc parseBody(body: string, model: XlSheetModel) =
+proc parseBody(body: string, model: XlsxSheetModel) =
   var tok = newXmlTokenizer()
   tok.addChunk(body, final = true)
   var
@@ -330,7 +330,7 @@ proc parseBody(body: string, model: XlSheetModel) =
         inInline = false
       elif token.localIs("c") and inCell:
         inCell = false
-        var value = XlCellValue(kind: cellKind, style: cellStyle, stringIndex: -1)
+        var value = XlsxCellValue(kind: cellKind, style: cellStyle, stringIndex: -1)
         case cellKind
         of xckSharedString:
           value.stringIndex = parseIntOrMinus1(numberText)
@@ -398,7 +398,7 @@ proc tagAttrInt(tag, name: string, default: int): int =
   if v.len == 0: return default
   try: parseInt(v) except ValueError: default
 
-proc parseCols(doc: var XlSheetDocument, prefix: string) =
+proc parseCols(doc: var XlsxSheetDocument, prefix: string) =
   ## Collect `<col>` formats from the prefix.
   var i = 0
   while true:
@@ -421,15 +421,15 @@ proc parseCols(doc: var XlSheetDocument, prefix: string) =
       var replaced = false
       for item in doc.columnWidths.mitems:
         if item.col == col - 1:
-          item = XlColumnWidth(col: col - 1, width: effWidth, hidden: hidden,
+          item = XlsxColumnWidth(col: col - 1, width: effWidth, hidden: hidden,
                                outlineLevel: outline, collapsed: collapsed)
           replaced = true
           break
       if not replaced:
-        doc.columnWidths.add XlColumnWidth(col: col - 1, width: effWidth,
+        doc.columnWidths.add XlsxColumnWidth(col: col - 1, width: effWidth,
           hidden: hidden, outlineLevel: outline, collapsed: collapsed)
 
-proc parseRowOptions(doc: var XlSheetDocument, prefix, body: string) =
+proc parseRowOptions(doc: var XlsxSheetDocument, prefix, body: string) =
   ## Collect row presentation attributes from `<row>` tags.
   for source in [prefix, body]:
     var i = 0
@@ -447,10 +447,10 @@ proc parseRowOptions(doc: var XlSheetDocument, prefix, body: string) =
       let outline = tagAttrInt(tag, "outlineLevel", 0)
       let collapsed = tagAttr(tag, "collapsed") == "1"
       if height > 0 or hidden or outline > 0 or collapsed:
-        doc.rowOptions[r - 1] = XlRowOptions(height: height, hidden: hidden,
+        doc.rowOptions[r - 1] = XlsxRowOptions(height: height, hidden: hidden,
           outlineLevel: outline, collapsed: collapsed)
 
-proc parseMerges(doc: var XlSheetDocument, suffix: string) =
+proc parseMerges(doc: var XlsxSheetDocument, suffix: string) =
   ## Collect merged ranges from `<mergeCells>` in the suffix.
   let open = suffix.find("<mergeCells")
   if open < 0: return
@@ -471,7 +471,7 @@ proc parseMerges(doc: var XlSheetDocument, suffix: string) =
         doc.merges.add tag[start ..< stop]
     i = gt + 1
 
-proc parseSheetXml*(xml: string): XlSheetDocument =
+proc parseSheetXml*(xml: string): XlsxSheetDocument =
   ## Parse a worksheet part into its frame and cell model.
   let (prefix, body, suffix, ok) = splitSheetData(xml)
   result.prefix = prefix
@@ -509,13 +509,13 @@ proc escapeAttr(result: var string, value: string) =
     of '"': result.add "&quot;"
     else: result.add c
 
-iterator rowCells(model: XlSheetModel, row: int): (int, XlCellValue) =
+iterator rowCells(model: XlsxSheetModel, row: int): (int, XlsxCellValue) =
   ## Yield `(col, cell)` for one row, or nothing when it has no cells.
   if row in model.rowData:
     for item in model.rowData[row].cells:
       yield (item.col, item.value)
 
-proc rowAttrs(opts: Table[int, XlRowOptions], row: int): string =
+proc rowAttrs(opts: Table[int, XlsxRowOptions], row: int): string =
   ## Serialize `<row>` presentation attributes for `row`.
   if row in opts:
     let o = opts[row]
@@ -528,9 +528,9 @@ proc rowAttrs(opts: Table[int, XlRowOptions], row: int): string =
     if o.collapsed:
       result.add " collapsed=\"1\""
 
-proc serializeBody*(model: XlSheetModel,
-                    rowOptions: Table[int, XlRowOptions] =
-                      initTable[int, XlRowOptions]()): string =
+proc serializeBody*(model: XlsxSheetModel,
+                    rowOptions: Table[int, XlsxRowOptions] =
+                      initTable[int, XlsxRowOptions]()): string =
   ## Serialize `model` as a `<sheetData>` body, rebuilt from scratch, with any
   ## per-row presentation attributes in `rowOptions`.
   # Merge rows that have cells with rows that only carry presentation options,
@@ -621,7 +621,7 @@ proc serializeBody*(model: XlSheetModel,
   if open:
     result.add "</row>"
 
-proc dimensionXml(doc: XlSheetDocument): string =
+proc dimensionXml(doc: XlsxSheetDocument): string =
   ## `<dimension>` for the used range, or "" when empty and none set.
   var
     maxRow = -1
@@ -646,7 +646,7 @@ proc dimensionXml(doc: XlSheetDocument): string =
   result = "<dimension ref=\"" & first & (if first != last: ":" & last else: "") &
     "\"/>"
 
-proc paneXml(doc: XlSheetDocument): string =
+proc paneXml(doc: XlsxSheetDocument): string =
   ## `<sheetViews>` fragment for frozen panes, or "" when nothing is frozen.
   if doc.freezeRows <= 0 and doc.freezeCols <= 0:
     return ""
@@ -665,7 +665,7 @@ proc paneXml(doc: XlSheetDocument): string =
   "<sheetViews><sheetView workbookViewId=\"0\"><pane" & attrs &
     "/></sheetView></sheetViews>"
 
-proc colsXml(doc: XlSheetDocument): string =
+proc colsXml(doc: XlsxSheetDocument): string =
   ## `<cols>` fragment for editor-set column widths, or "".
   if doc.columnWidths.len == 0:
     return ""
@@ -684,7 +684,7 @@ proc colsXml(doc: XlSheetDocument): string =
     result.add "/>"
   result.add "</cols>"
 
-proc mergesXml(doc: XlSheetDocument): string =
+proc mergesXml(doc: XlsxSheetDocument): string =
   ## `<mergeCells>` fragment for editor-set merges, or "".
   if doc.merges.len == 0:
     return ""
@@ -695,7 +695,7 @@ proc mergesXml(doc: XlSheetDocument): string =
     result.add "\"/>"
   result.add "</mergeCells>"
 
-proc rewriteAttrRefs(text: string, attr: string, edit: XlRefEdit): string =
+proc rewriteAttrRefs(text: string, attr: string, edit: XlsxRefEdit): string =
   ## Rewrite the A1 references inside every `attr="..."` value in `text`. The
   ## attribute name must be preceded by whitespace so `ref` does not match
   ## inside `sqref`.
@@ -717,7 +717,7 @@ proc rewriteAttrRefs(text: string, attr: string, edit: XlRefEdit): string =
     result.add '"'
     i = stop + 1
 
-proc rewriteFormulaBodies(text: string, edit: XlRefEdit): string =
+proc rewriteFormulaBodies(text: string, edit: XlsxRefEdit): string =
   ## Rewrite A1 references inside `<formula>...</formula>` element bodies.
   result = newStringOfCap(text.len)
   var i = 0
@@ -736,7 +736,7 @@ proc rewriteFormulaBodies(text: string, edit: XlRefEdit): string =
     result.add "</formula>"
     i = close + "</formula>".len
 
-proc renderSuffix(doc: XlSheetDocument): string =
+proc renderSuffix(doc: XlsxSheetDocument): string =
   ## The preserved suffix, with `<mergeCells>` rebuilt and A1 references
   ## rewritten when the editor performed a structural edit.
   result = doc.suffix
@@ -753,7 +753,7 @@ proc renderSuffix(doc: XlSheetDocument): string =
   let after = result[close + "</mergeCells>".len .. ^1]
   result = result[0 ..< open] & mergesXml(doc) & after
 
-proc serialize*(doc: XlSheetDocument): string =
+proc serialize*(doc: XlsxSheetDocument): string =
   ## Reassemble the worksheet: preserved prefix (with editor fragments inserted
   ## in schema order) + rebuilt `<sheetData>` + editor post-fragments + suffix.
   if not doc.hasSheetData:

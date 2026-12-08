@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -33,18 +33,18 @@ runnableExamples:
   pkg.close()
 
 type
-  XlOpcError* = object of CatchableError
+  XlsxOpcError* = object of CatchableError
     ## Base error for malformed OPC packages.
 
-  XlOpcFormatError* = object of XlOpcError
+  XlsxOpcFormatError* = object of XlsxOpcError
     ## A required OPC part is missing or malformed.
 
-  XlTargetMode* = enum
+  XlsxTargetMode* = enum
     ## Whether a relationship points inside the package or outside it.
     tmInternal
     tmExternal
 
-  XlOpcPart* = object
+  XlsxOpcPart* = object
     ## A ZIP entry interpreted as an OPC part.
     name*: string
       ## Normalized part name without a leading slash.
@@ -53,7 +53,7 @@ type
     size*: int
       ## Uncompressed size in bytes.
 
-  XlRelationship* = object
+  XlsxRelationship* = object
     ## One `<Relationship>` element.
     id*: string
       ## The `Id` used by `r:id` attributes in the source part.
@@ -61,21 +61,21 @@ type
       ## The `Type` URI.
     target*: string
       ## Resolved internal part name, or the original URI for external targets.
-    mode*: XlTargetMode
+    mode*: XlsxTargetMode
       ## Internal or external target.
 
-  XlOpcPackage* = ref object
-    zip: XlZipArchive
-    parts: seq[XlOpcPart]
+  XlsxOpcPackage* = ref object
+    zip: XlsxZipArchive
+    parts: seq[XlsxOpcPart]
     byName: Table[string, int]
     defaults: Table[string, string]
     overrides: Table[string, string]
     overrideNames: Table[string, string]
-    rels: Table[string, seq[XlRelationship]]
+    rels: Table[string, seq[XlsxRelationship]]
     dirty: Table[string, string]
     dirtyNames: Table[string, string]
     path: string
-    limits: XlZipLimits
+    limits: XlsxZipLimits
     tempPath: string
     password: string
 
@@ -85,7 +85,7 @@ const
   defaultContentType = "application/octet-stream"
 
 proc failOpc(message: string) {.noreturn.} =
-  raise newException(XlOpcFormatError, message)
+  raise newException(XlsxOpcFormatError, message)
 
 proc asciiLower(value: string): string =
   result = newString(value.len)
@@ -187,7 +187,7 @@ proc parseContentTypes(xml: string, defaults, overrides,
   for node in root.childNodes:
     inc count
     if count > 10000:
-      raise newException(XlZipLimitError,
+      raise newException(XlsxZipLimitError,
         "too many content type rules in [Content_Types].xml")
     case localName(node.tag)
     of "Default":
@@ -203,7 +203,7 @@ proc parseContentTypes(xml: string, defaults, overrides,
     else:
       discard
 
-proc parseRelationships(xml, sourcePart: string): seq[XlRelationship] =
+proc parseRelationships(xml, sourcePart: string): seq[XlsxRelationship] =
   let root = parseXml(xml, {})
   if localName(root.tag) != "Relationships":
     failOpc("relationships root is not <Relationships> for: " & sourcePart)
@@ -211,7 +211,7 @@ proc parseRelationships(xml, sourcePart: string): seq[XlRelationship] =
     if localName(node.tag) != "Relationship":
       continue
     if result.len >= 10000:
-      raise newException(XlZipLimitError,
+      raise newException(XlsxZipLimitError,
         "too many relationships for: " & sourcePart)
     let id = attribute(node, "Id")
     if id.len == 0:
@@ -223,7 +223,7 @@ proc parseRelationships(xml, sourcePart: string): seq[XlRelationship] =
       of "External": tmExternal
       else: tmInternal
     let rawTarget = attribute(node, "Target")
-    result.add XlRelationship(
+    result.add XlsxRelationship(
       id: id,
       kind: attribute(node, "Type"),
       target: (if mode == tmExternal: rawTarget
@@ -231,7 +231,7 @@ proc parseRelationships(xml, sourcePart: string): seq[XlRelationship] =
       mode: mode
     )
 
-proc contentTypeFor(pkg: XlOpcPackage, name: string): string =
+proc contentTypeFor(pkg: XlsxOpcPackage, name: string): string =
   let lowered = asciiLower(name)
   if pkg.overrides.hasKey(lowered):
     return pkg.overrides[lowered]
@@ -242,7 +242,7 @@ proc contentTypeFor(pkg: XlOpcPackage, name: string): string =
       return pkg.defaults[extension]
   defaultContentType
 
-proc loadPackage(pkg: XlOpcPackage, path: string, limits: XlZipLimits,
+proc loadPackage(pkg: XlsxOpcPackage, path: string, limits: XlsxZipLimits,
                    password: string) =
   pkg.path = path
   pkg.limits = limits
@@ -282,7 +282,7 @@ proc loadPackage(pkg: XlOpcPackage, path: string, limits: XlZipLimits,
       if lowered in pkg.byName:
         failOpc("duplicate OPC part: " & name)
       pkg.byName[lowered] = pkg.parts.len
-      pkg.parts.add XlOpcPart(
+      pkg.parts.add XlsxOpcPart(
         name: name,
         contentType: pkg.contentTypeFor(name),
         size: entry.uncompressedSize
@@ -303,72 +303,72 @@ proc loadPackage(pkg: XlOpcPackage, path: string, limits: XlZipLimits,
     raise
 
 proc openPackage*(path: string, limits = defaultZipLimits(),
-                   password = ""): XlOpcPackage =
+                   password = ""): XlsxOpcPackage =
   ## Open `path`, parse its content types and relationships, and index parts.
   ## When `path` is an MS-OFFCRYPTO Agile encrypted package, `password` is used
   ## to decrypt it before reading the ZIP contents.
-  result = XlOpcPackage()
+  result = XlsxOpcPackage()
   result.loadPackage(path, limits, password)
 
-proc close*(pkg: XlOpcPackage) =
+proc close*(pkg: XlsxOpcPackage) =
   ## Release the underlying memory mapping. Calls after this one are undefined.
   pkg.zip.close()
   if pkg.tempPath.len > 0:
     removeFile(pkg.tempPath)
     pkg.tempPath = ""
 
-proc count*(pkg: XlOpcPackage): int {.inline.} =
+proc count*(pkg: XlsxOpcPackage): int {.inline.} =
   ## Number of parts, excluding `[Content_Types].xml` and `.rels` parts.
   pkg.parts.len
 
-iterator parts*(pkg: XlOpcPackage): XlOpcPart =
+iterator parts*(pkg: XlsxOpcPackage): XlsxOpcPart =
   ## Iterate over all non-relationships parts.
   for part in pkg.parts:
     yield part
 
-proc hasPart*(pkg: XlOpcPackage, name: string): bool {.inline.} =
+proc hasPart*(pkg: XlsxOpcPackage, name: string): bool {.inline.} =
   ## Whether `name` is present. Names are compared case-insensitively.
   asciiLower(name) in pkg.byName
 
-proc part*(pkg: XlOpcPackage, name: string): XlOpcPart =
-  ## Return metadata for `name` or raise `XlOpcFormatError`.
+proc part*(pkg: XlsxOpcPackage, name: string): XlsxOpcPart =
+  ## Return metadata for `name` or raise `XlsxOpcFormatError`.
   let index = pkg.byName.getOrDefault(asciiLower(name), -1)
   if index < 0:
     failOpc("OPC part not found: " & name)
   pkg.parts[index]
 
-proc readPart*(pkg: XlOpcPackage, name: string): string =
+proc readPart*(pkg: XlsxOpcPackage, name: string): string =
   ## Return the current bytes of `name`, including unsaved edits.
   let lowered = asciiLower(name)
   if lowered in pkg.dirty:
     return pkg.dirty[lowered]
   pkg.zip.readEntry(name)
 
-proc readPart*(pkg: XlOpcPackage, part: XlOpcPart): string =
+proc readPart*(pkg: XlsxOpcPackage, part: XlsxOpcPart): string =
   ## Return the raw bytes of `part`.
   pkg.zip.readEntry(part.name)
 
-proc openPartStream*(pkg: XlOpcPackage, name: string): XlZipReader =
+proc openPartStream*(pkg: XlsxOpcPackage, name: string): XlsxZipReader =
   ## Stream the raw bytes of `name` without inflating the whole part first.
   if not pkg.zip.hasEntry(name):
     failOpc("OPC part not found: " & name)
   pkg.zip.openEntry(name)
 
-proc relationships*(pkg: XlOpcPackage, sourcePart = ""): seq[XlRelationship] =
+proc relationships*(pkg: XlsxOpcPackage, sourcePart = ""): seq[XlsxRelationship] =
   ## Relationships owned by `sourcePart`; the empty name means the package.
   pkg.rels.getOrDefault(asciiLower(sourcePart))
 
-proc markDirty*(pkg: XlOpcPackage, name, content: string) =
+proc markDirty*(pkg: XlsxOpcPackage, name, content: string) =
   ## Replace the bytes of a part (existing or newly added). Applied by `save`.
   let lowered = asciiLower(name)
   pkg.dirty[lowered] = content
   pkg.dirtyNames[lowered] = name
 
-proc isDirty*(pkg: XlOpcPackage, name: string): bool {.inline.} =
+proc isDirty*(pkg: XlsxOpcPackage, name: string): bool {.inline.} =
   ## Whether `name` has unsaved changes.
   asciiLower(name) in pkg.dirty
 
-proc save*(pkg: XlOpcPackage, path: string) =
+proc save*(pkg: XlsxOpcPackage, path: string) =
   ## Save to `path`, then reload from the result.
   ##
   ## Clean entries are copied as compressed bytes without inflation or
@@ -415,7 +415,7 @@ proc save*(pkg: XlOpcPackage, path: string) =
 # Adding parts and relationships
 # ----------------------------------------------------------------------------
 
-proc serializeContentTypes(pkg: XlOpcPackage): string =
+proc serializeContentTypes(pkg: XlsxOpcPackage): string =
   ## Rebuild `[Content_Types].xml` from the package's defaults and overrides.
   result = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" &
     "<Types xmlns=\"http://schemas.openxmlformats.org/package/2006/content-types\">"
@@ -458,7 +458,7 @@ proc relativeTarget(sourcePart, resolved: string): string =
   parts.join("/")
 
 proc serializeRelationships(sourcePart: string,
-                            rels: seq[XlRelationship]): string =
+                            rels: seq[XlsxRelationship]): string =
   ## Rebuild a `.rels` part for `sourcePart`, writing targets relative to it.
   result = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" &
     "<Relationships xmlns=\"http://schemas.openxmlformats.org/package/2006/relationships\">"
@@ -471,7 +471,7 @@ proc serializeRelationships(sourcePart: string,
       "\" Target=\"" & target & "\"" & mode & "/>"
   result.add "</Relationships>"
 
-proc nextRelId(rels: openArray[XlRelationship]): string =
+proc nextRelId(rels: openArray[XlsxRelationship]): string =
   ## A fresh `rIdN` not used by `rels`.
   var used: seq[string]
   for rel in rels: used.add rel.id
@@ -480,7 +480,7 @@ proc nextRelId(rels: openArray[XlRelationship]): string =
     inc n
   "rId" & $n
 
-proc addPart*(pkg: XlOpcPackage, name, contentType, content: string): XlOpcPart =
+proc addPart*(pkg: XlsxOpcPackage, name, contentType, content: string): XlsxOpcPart =
   ## Add or replace part `name` with `content`, updating `[Content_Types].xml`.
   ##
   ## The part is written on the next `save`. The content type becomes an
@@ -496,17 +496,17 @@ proc addPart*(pkg: XlOpcPackage, name, contentType, content: string): XlOpcPart 
     pkg.parts[idx].size = content.len
     result = pkg.parts[idx]
   else:
-    result = XlOpcPart(name: normalized, contentType: contentType,
+    result = XlsxOpcPart(name: normalized, contentType: contentType,
                        size: content.len)
     pkg.byName[lowered] = pkg.parts.len
     pkg.parts.add result
   pkg.markDirty(contentTypesPart, pkg.serializeContentTypes())
 
-proc hasRelationshipsPart(pkg: XlOpcPackage, sourcePart: string): bool =
+proc hasRelationshipsPart(pkg: XlsxOpcPackage, sourcePart: string): bool =
   ## Whether a `.rels` part exists for `sourcePart`.
   asciiLower(sourcePart) in pkg.rels
 
-proc addRelationship*(pkg: XlOpcPackage, sourcePart, kind, target: string,
+proc addRelationship*(pkg: XlsxOpcPackage, sourcePart, kind, target: string,
                       id = ""): string =
   ## Add a relationship to `sourcePart` ("" is the package root) and return the
   ## relationship id. `target` is stored as given (relative to the source part).
@@ -515,13 +515,13 @@ proc addRelationship*(pkg: XlOpcPackage, sourcePart, kind, target: string,
   let relId = if id.len > 0: id else: nextRelId(rels)
   # Store the resolved part name; serialization re-relativizes it.
   let resolved = resolveTarget(sourcePart, target)
-  rels.add XlRelationship(id: relId, kind: kind, target: resolved)
+  rels.add XlsxRelationship(id: relId, kind: kind, target: resolved)
   pkg.rels[key] = rels
   pkg.markDirty(relsPartName(sourcePart),
                 serializeRelationships(sourcePart, rels))
   relId
 
-proc setContentType*(pkg: XlOpcPackage, name, contentType: string) =
+proc setContentType*(pkg: XlsxOpcPackage, name, contentType: string) =
   ## Set the `<Override>` content type of `name` and rewrite `[Content_Types].xml`.
   let normalized = normalizePartName(name, "part name")
   let lowered = asciiLower(normalized)
@@ -529,6 +529,6 @@ proc setContentType*(pkg: XlOpcPackage, name, contentType: string) =
   pkg.overrideNames[lowered] = normalized
   pkg.markDirty(contentTypesPart, pkg.serializeContentTypes())
 
-proc contentTypeOf*(pkg: XlOpcPackage, name: string): string =
+proc contentTypeOf*(pkg: XlsxOpcPackage, name: string): string =
   ## Declared content type of `name` (or `application/octet-stream`).
   pkg.contentTypeFor(name)

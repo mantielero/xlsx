@@ -25,7 +25,7 @@ proc expectedText(node: JsonNode): string =
   else:
     node["text"].getStr
 
-proc streamMatches(expected: JsonNode, cell: XlStreamCell): bool =
+proc streamMatches(expected: JsonNode, cell: XlsxStreamCell): bool =
   case expected["kind"].getStr
   of "number":
     if cell.kind != sctNumber:

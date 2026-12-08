@@ -61,11 +61,11 @@
   <details open>
     <summary><a class="reference reference-toplevel" href="#7" id="57">Types</a></summary>
     <ul class="simple simple-toc-section">
-      <li><a class="reference" href="#XlContainerKind" title="XlContainerKind = enum
+      <li><a class="reference" href="#XlsxContainerKind" title="XlsxContainerKind = enum
   xckXlsx,                  ## `.xlsx` — plain workbook
   xckXlsm,                  ## `.xlsm` — macro-enabled workbook
   xckXltx,                  ## `.xltx` — template
-  xckXltm                    ## `.xltm` — macro-enabled template">XlContainerKind</a></li>
+  xckXltm                    ## `.xltm` — macro-enabled template">XlsxContainerKind</a></li>
 
     </ul>
   </details>
@@ -79,7 +79,7 @@
 
 </ul>
 <ul class="simple nested-toc-section">mainContentType
-  <li><a class="reference" href="#mainContentType%2CXlContainerKind" title="mainContentType(kind: XlContainerKind): string">mainContentType(kind: XlContainerKind): string</a></li>
+  <li><a class="reference" href="#mainContentType%2CXlsxContainerKind" title="mainContentType(kind: XlsxContainerKind): string">mainContentType(kind: XlsxContainerKind): string</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">writeMinimalPackage
@@ -110,8 +110,8 @@
 <div class="section" id="7">
   <h1><a class="toc-backref" href="#7">Types</a></h1>
   <dl class="item">
-    <div id="XlContainerKind">
-  <dt><pre><a href="#XlContainerKind"><span class="Identifier">XlContainerKind</span></a> <span class="Other">=</span> <span class="Keyword">enum</span>
+    <div id="XlsxContainerKind">
+  <dt><pre><a href="#XlsxContainerKind"><span class="Identifier">XlsxContainerKind</span></a> <span class="Other">=</span> <span class="Keyword">enum</span>
   <span class="Identifier">xckXlsx</span><span class="Other">,</span>                  <span class="Comment">## `.xlsx` — plain workbook</span>
   <span class="Identifier">xckXlsm</span><span class="Other">,</span>                  <span class="Comment">## `.xlsm` — macro-enabled workbook</span>
   <span class="Identifier">xckXltx</span><span class="Other">,</span>                  <span class="Comment">## `.xltx` — template</span>
@@ -140,8 +140,8 @@
 
 </div>
 <div id="mainContentType-procs-all">
-  <div id="mainContentType,XlContainerKind">
-  <dt><pre><span class="Keyword">proc</span> <a href="#mainContentType%2CXlContainerKind"><span class="Identifier">mainContentType</span></a><span class="Other">(</span><span class="Identifier">kind</span><span class="Other">:</span> <a href="#XlContainerKind"><span class="Identifier">XlContainerKind</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="mainContentType,XlsxContainerKind">
+  <dt><pre><span class="Keyword">proc</span> <a href="#mainContentType%2CXlsxContainerKind"><span class="Identifier">mainContentType</span></a><span class="Other">(</span><span class="Identifier">kind</span><span class="Other">:</span> <a href="#XlsxContainerKind"><span class="Identifier">XlsxContainerKind</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -154,7 +154,7 @@
 <div id="writeMinimalPackage-procs-all">
   <div id="writeMinimalPackage,string,string">
   <dt><pre><span class="Keyword">proc</span> <a href="#writeMinimalPackage%2Cstring%2Cstring"><span class="Identifier">writeMinimalPackage</span></a><span class="Other">(</span><span class="Identifier">path</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span> <span class="Identifier">sheetName</span> <span class="Other">=</span> <span class="StringLit">&quot;Sheet1&quot;</span><span class="Other">;</span> <span class="Identifier">kind</span> <span class="Other">=</span> <span class="Identifier">xckXlsx</span><span class="Other">)</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlZipLimitError</span><span class="Other">,</span> <span class="Identifier">CatchableError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">WriteIOEffect</span><span class="Other">]</span><span class="Other">,</span>
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxZipLimitError</span><span class="Other">,</span> <span class="Identifier">CatchableError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">WriteIOEffect</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -174,7 +174,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-05 18:03:15 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-08 13:22:21 UTC</small>
       </div>
     </div>
   </div>

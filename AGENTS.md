@@ -1,10 +1,10 @@
-# AGENTS.md — Evolving `xl` (Nim) towards parity with calamine / rust_xlsxwriter / umya / OpenXLSX / xlsxio
+# AGENTS.md — Evolving `xlsx` (Nim) towards parity with calamine / rust_xlsxwriter / umya / OpenXLSX / xlsxio
 
 This document is the working guide for the agent that executes the plan. Read it in full before touching any code and consult it at the start of every phase.
 
 ## 1. Goal
 
-Extend `khchen/xl` (https://github.com/khchen/xl; a pure Nim library to read, create and modify `.xlsx`/`.xltx` files; current dependency: `zippy`) to cover, in Nim and without mandatory C bindings:
+Extend `xlsx` (a pure Nim library to read, create and modify `.xlsx`/`.xltx` files; dependencies: `zippy`, `nimcrypto`) to cover, in Nim and without mandatory C bindings:
 
 1. **Streaming reads** of large files with bounded memory (calamine / xlsxio level).
 2. **Constant-memory streaming writes** (rust_xlsxwriter / libxlsxwriter level).
@@ -12,20 +12,17 @@ Extend `khchen/xl` (https://github.com/khchen/xl; a pure Nim library to read, cr
 4. **Rich functionality**: full styles, panes, validation, conditional formatting, tables, images, charts (preserve first, create later).
 5. **Formulas**: correct reading/writing; evaluator only as a separate package.
 
-### 1.1 Reference code (upstream baseline)
+### 1.1 Public API
 
-The baseline is the commit this repository was forked from (origin: https://github.com/khchen/xl). There is **no** `upstream/xl/` working copy: the fork is at the repository root and the original sources live in Git history. The exact commit is recorded in **`upstream/BASELINE.md`**:
-
-- The baseline sources are frozen in Git history for reference. The 2.0.0 public API is the v2 editor façade (`xl/book/bookapi`), which replaces the removed v1 DOM editor (tag `v1-legacy-final`); inspect the original sources with `git show <hash>:<path>` (see `upstream/BASELINE.md`).
-- The evolved library lives in `src/` with the public API in `src/xlsx.nim` (Nimble `srcDir = "src"`). Tests, examples and benchmarks import it as `xlsx` (see the per-directory `config.nims`). Reuse and adapt baseline code while keeping the original attribution and license (check the fork's `license.txt`/`NOTICE`).
-- Benchmarks and parity tests compare `src/` against the frozen API in `tests/contract/` (golden tests) and against Excel-authored fixtures in `tests/fixtures/`.
-- If upstream changes, do not merge it automatically: record the new baseline commit in `upstream/BASELINE.md` and the rationale in `docs/DECISIONS.md`.
-- The baseline public API is the compatibility contract (rule of section 2): `tests/contract/tgolden.nim` pins it (behavioural *golden tests*).
+- The 2.0.0 public API is the v2 editor façade (`xlsx/book/bookapi`).
+- The library lives in `src/` with the public API in `src/xlsx.nim` (Nimble `srcDir = "src"`). Tests, examples and benchmarks import it as `xlsx` (see the per-directory `config.nims`).
+- Benchmarks and parity tests compare `src/` against `tests/contract/` (golden tests) and against Excel-authored fixtures in `tests/fixtures/`.
+- The public API is a compatibility contract (rule of section 2): `tests/contract/tgolden.nim` pins it (behavioural *golden tests*).
 
 ## 2. Agent rules (mandatory)
 
 - **Language:** all code, identifiers, comments, test names, commit messages and new documentation must be in English. Existing files written in Spanish are not rewritten unless explicitly requested.
-- **Assume nothing about the current state of `xl`.** The "gaps" listed in this plan are hypotheses. Phase 0 verifies them by reading the code of `upstream/xl/`. If the code contradicts this document, the code wins; record the discrepancy in `docs/AUDIT.md`.
+- **Assume nothing about the current state of `xlsx`.** If the code contradicts this document, the code wins; record the discrepancy in `docs/AUDIT.md`.
 - **Work in phases and small tasks.** One task = one commit with tests. Do not start a phase until the previous one meets its exit criterion (section 8).
 - **Continuous testing.** After every change run `nimble test`. Never leave the tree red at the end of a task.
 - **API compatibility.** Do not break the existing public API without adding an alias or a deprecation (`{.deprecated: "use X".}`) and a note in `CHANGELOG.md`.
@@ -188,7 +185,7 @@ marked done only when all of its sub-tasks are merged.
 
 ### Phase 6 — Advanced security and encryption
 
-- [x] **6.1 Reading password-encrypted files** (MS-OFFCRYPTO: CFB container + agile AES encryption). `nimcrypto` is the pure Nim dependency; Agile 4.4 packages can be read via `openPackage`/`openReader`/`load` with `password`. Non-Agile MS-OFFCRYPTO versions fail with a clear diagnosed `XlCryptoFormatError`. Standard/CryptoAPI decryption is not implemented.
+- [x] **6.1 Reading password-encrypted files** (MS-OFFCRYPTO: CFB container + agile AES encryption). `nimcrypto` is the pure Nim dependency; Agile 4.4 packages can be read via `openPackage`/`openReader`/`load` with `password`. Non-Agile MS-OFFCRYPTO versions fail with a clear diagnosed `XlsxCryptoFormatError`. Standard/CryptoAPI decryption is not implemented.
 - [x] **6.2 Sheet and workbook protection** (legacy hash and SHA-512). Typed sheet/workbook protection in the legacy and streaming APIs covers legacy passwords and modern hash attributes (`algorithmName`, `hashValue`, `saltValue`, `spinCount`). `xl/protection.nim` provides legacy XOR and modern SHA-512/SHA-384/SHA-256/SHA-1 hash generation/verification. Full UI/workflow protection semantics remain Excel-defined.
 
 ### Phase 7 — Formulas
@@ -197,7 +194,7 @@ marked done only when all of its sub-tasks are merged.
 - [x] **7.2 Modern-function prefixes** when writing (`_xlfn.`, `_xlfn._xlws.`, `_xlpm.`) with a table maintained in a single file; without them Excel shows `#NAME?`. `xl/formula/future.nim` holds the tables and `qualifyFormula`/`qualifyLambdaParameters`; both writers and the validation/conditional-formatting serializers apply them (streaming option `qualifyFutureFunctions`, default on). Tests in `tests/unit/tfuture.nim` and `tests/unit/tfuturewriter.nim`.
 - [x] **7.3 Array formulas and dynamic arrays** (`t="array"`, `cm` attribute, `metadata.xml`). 7.3a writes legacy CSE array formulas (`arrayFormulaCell`, `t="array" ref="..."`), preserves them across legacy edits and rewrites their range on structural edits (`tests/unit/tarrayformula.nim`); 7.3b writes dynamic arrays (`dynamicArrayCell`, `cm="1"` plus an `xl/metadata.xml` part, content type and `sheetMetadata` relationship) matching XlsxWriter/rust_xlsxwriter, pinned byte for byte in `tests/unit/tdynamicarray.nim`.
 - [x] **7.4 Formula parser:** tokenizer + AST for A1, R1C1, 3D and structured references. `xl/formula/parser.nim` provides `tokenizeFormula`/`parseFormula` with Excel operator precedence and positioned errors; every formula in the licensed corpus parses. Tests in `tests/unit/tformulaparser.nim`.
-- [x] **7.5 `fullCalcOnLoad`** as a write option. `XlWriteOptions.fullCalcOnLoad` (default on) emits `<calcPr calcId="124519" fullCalcOnLoad="1"/>` after `definedNames`, matching XlsxWriter; tests in `tests/unit/tfullcalc.nim`.
+- [x] **7.5 `fullCalcOnLoad`** as a write option. `XlsxWriteOptions.fullCalcOnLoad` (default on) emits `<calcPr calcId="124519" fullCalcOnLoad="1"/>` after `definedNames`, matching XlsxWriter; tests in `tests/unit/tfullcalc.nim`.
 - [x] **7.6 Evaluator as a separate package `xl_calc`** (dependency graph + core functions). Delivered as a standalone package in `xl_calc/` (its own `xl_calc.nimble`) that depends on `xl` and uses `xl/formula/parser`: `xl_calc/values` (values, errors, coercions), `xl_calc/eval` (`evaluate`/`evaluateFormula` with a core function set and a caller-supplied context for cells/ranges/names) and `xl_calc/deps` (`formulaReferences`, `DependencyGraph`, `topologicalOrder`, cycle detection). It is intentionally out of the core; tests run with `nimble test` inside `xl_calc/`.
 
 ## 7. Security (applies to all phases)
@@ -205,7 +202,7 @@ marked done only when all of its sub-tasks are merged.
 - Configurable limits with conservative defaults: maximum uncompressed size per part and in total, maximum compression ratio, maximum number of ZIP entries, maximum XML depth, maximum number of entities, maximum attribute length.
 - ZIP entry paths: reject `..`, absolute paths and duplicate names.
 - Never resolve external entities or DTDs (they are ignored or rejected).
-- Every `raise` in the reader uses dedicated error types (`XlError`, `XlLimitError`, `XlFormatError`), with a message and the part/position.
+- Every `raise` in the reader uses dedicated error types (`XlsxError`, `XlsxLimitError`, `XlsxFormatError`), with a message and the part/position.
 - **Fuzzing:** own mutator over the corpus and/or AFL++/libFuzzer on the tokenizer, ZIP reader and styles reader. Criterion: no crashes, no unbounded memory consumption.
 
 ## 8. Exit criteria per milestone

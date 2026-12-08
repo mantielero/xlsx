@@ -79,7 +79,7 @@ block: # dynamic array round-trips through the reader as an array formula
 
   var reader = openReader(path)
   try:
-    var rows: seq[XlStreamRow] = @[]
+    var rows: seq[XlsxStreamRow] = @[]
     for row in reader.sheet(0).rows:
       rows.add row
     let cell = rows[0].cells[0]
@@ -103,7 +103,7 @@ block: # style id is emitted before cm, like Excel/XlsxWriter
   let path = getTempDir() / "xl-dynamic-array-style.xlsx"
   var writer = openStreamingWriter(path)
   let style = writer.registry.registerFormat(
-    XlStyle(font: XlFont(bold: some(true))))
+    fontStyle(boldFont()))
   writer.writeRow(1, @[
     dynamicArrayCell(0, "AVERAGE(TIMEVALUE(B1:B2))", "A1", style = style)])
   writer.close()

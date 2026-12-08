@@ -85,7 +85,7 @@ block: # locality: editing one sheet only rewrites that sheet part
     sheet.ensureLoaded(book.pkg)
     # Change A1 to a distinctive number and mark the sheet edited.
     sheet.document.model.setCell(0, 0,
-      XlCellValue(kind: xckNumber, number: 12345.0, stringIndex: -1))
+      XlsxCellValue(kind: xckNumber, number: 12345.0, stringIndex: -1))
     markEdited(sheet)
     saveWorkbookDocument(book)
   finally:

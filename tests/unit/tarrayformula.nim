@@ -19,8 +19,8 @@ proc removeIfExists(path: string) =
 proc expectWriteError(body: proc()) =
   try:
     body()
-    doAssert false, "expected XlWriteError"
-  except XlWriteError:
+    doAssert false, "expected XlsxWriteError"
+  except XlsxWriteError:
     discard
 
 block: # emits the array attributes on the top-left cell
@@ -65,7 +65,7 @@ block: # array formula round-trips through the reader
 
   var reader = openReader(path)
   try:
-    var rows: seq[XlStreamRow] = @[]
+    var rows: seq[XlsxStreamRow] = @[]
     for row in reader.sheet(0).rows:
       rows.add row
     let cell = rows[0].cells[0]

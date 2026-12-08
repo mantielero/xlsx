@@ -6,7 +6,7 @@
 
 import std/[options, os, times]
 import ../../src/xlsx/book/bookapi
-import ../../src/xlsx/core/style
+import ../../src/xlsx/core/styles
 
 proc assertEditorContract() =
   let path = getTempDir() / "xl-golden-contract.xlsx"
@@ -41,7 +41,7 @@ proc assertEditorContract() =
 
   # Protection and properties.
   sheet.protectSheet()
-  workbook.setProperties(XlDocProperties(
+  workbook.setProperties(DocProperties(
     title: "Golden contract", subject: "v2 API", creator: "xl",
     keywords: "golden,contract", application: "Microsoft Excel"))
 

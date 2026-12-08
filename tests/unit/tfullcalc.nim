@@ -23,7 +23,7 @@ block: # emitted by default, matching Excel/XlsxWriter byte for byte
 block: # omitted when the option is off
   let path = getTempDir() / "xl-fullcalc-off.xlsx"
   var writer = openStreamingWriter(path,
-    options = XlWriteOptions(fullCalcOnLoad: false))
+    options = XlsxWriteOptions(fullCalcOnLoad: false))
   writer.writeRow(1, @[numberCell(1, formula = "1+1")])
   writer.close()
   doAssert "calcPr" notin readWorkbook(path)
@@ -32,7 +32,7 @@ block: # omitted when the option is off
 block: # calcPr follows the definedNames block (schema order)
   let path = getTempDir() / "xl-fullcalc-order.xlsx"
   var writer = openStreamingWriter(path)
-  writer.setDefinedNames(@[XlDefinedName(name: "Total", value: "Sheet1!$A$1")])
+  writer.setDefinedNames(@[XlsxDefinedName(name: "Total", value: "Sheet1!$A$1")])
   writer.writeRow(1, @[numberCell(1)])
   writer.close()
   let xml = readWorkbook(path)

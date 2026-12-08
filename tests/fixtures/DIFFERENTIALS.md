@@ -60,5 +60,5 @@ Phase 0 contract. The Phase 2 streaming reader has none of them.
 | Booleans | `libxlsxwriter/types02.xlsx` | Cached booleans are exposed as raw `1`/`0` instead of `TRUE`/`FALSE`. | 2.1 |
 
 The test also covers a bug fixed while adding these tests:
-`XlRels.nextId()` did not increment its counter and hung forever when a
+`XlsxRels.nextId()` did not increment its counter and hung forever when a
 workbook had non-contiguous relationship IDs (`closedxml/inlined_richtext.xlsx`).

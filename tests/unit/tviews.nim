@@ -32,13 +32,13 @@ proc sheetViewsXml(path: string; part = "xl/worksheets/sheet1.xml"): string =
 proc expectWriteError(body: proc()) =
   try:
     body()
-    doAssert false, "expected XlWriteError"
-  except XlWriteError:
+    doAssert false, "expected XlsxWriteError"
+  except XlsxWriteError:
     discard
 
 proc testSample(root: string) =
   let source = root / Sample
-  var view: XlSheetView
+  var view: XlsxSheetView
   let reader = openReader(source)
   try:
     doAssert reader.sheet(0).views.len == 1
@@ -61,7 +61,7 @@ proc testSample(root: string) =
 
   let path = tempPath("sample")
   var writer = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   writer.writeSheetViews(@[view])
   writer.writeRow(1, @[textCell("view parity")])
   writer.close()
@@ -86,7 +86,7 @@ proc testSample(root: string) =
 proc testFreezeHelper() =
   let path = tempPath("freeze")
   var writer = openStreamingWriter(path, "Frozen",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   writer.freezePanes(rows = 2, columns = 1, topLeftCell = "B3")
   writer.writeRow(1, @[numberCell(1)])
   writer.close()
@@ -108,21 +108,21 @@ proc testFreezeHelper() =
   removeFile(path)
 
 proc testSplitPanes() =
-  var view: XlSheetView
+  var view: XlsxSheetView
   view.workbookViewId = 0
-  view.pane = XlPane(
+  view.pane = XlsxPane(
     xSplit: 2.5, ySplit: 1.5, topLeftCell: "C2",
     activePane: xppBottomRight, state: xpsSplit)
-  view.selections.add XlSelection(
+  view.selections.add XlsxSelection(
     pane: xppBottomRight, hasPane: true,
     activeCell: "C2", sqref: "C2:D9")
-  view.selections.add XlSelection(
+  view.selections.add XlsxSelection(
     pane: xppTopRight, hasPane: true,
     activeCell: "C1", sqref: "C1")
 
   let path = tempPath("split")
   var writer = openStreamingWriter(path, "Split",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   writer.writeSheetViews(@[view])
   writer.writeRow(1, @[numberCell(1)])
   writer.close()
@@ -161,7 +161,7 @@ proc testDateFixture(root: string) =
 proc testValidation() =
   let path = tempPath("invalid")
   var writer = openStreamingWriter(path, "Invalid",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   try:
     expectWriteError(proc() = writer.freezePanes())
     expectWriteError(proc() = writer.freezePanes(rows = -1))

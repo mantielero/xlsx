@@ -1,0 +1,37 @@
+baseURL = "https://mantielero.github.io/xlsx/"
+languageCode = "en-us"
+title = "xlsx — Nim Spreadsheet Library"
+publishDir = "../docs"
+cleanDestinationDir = false
+disableKinds = ["taxonomy", "term"]
+
+[params]
+  description = "A pure Nim library to read, write and edit .xlsx / .xlsm / .xltx / .xltm files."
+  repo = "https://github.com/mantielero/xlsx"
+  nimble = "xlsx"
+
+[markup]
+  [markup.highlight]
+    noClasses = true
+    style = "github"
+    guessSyntax = true
+  [markup.goldmark.renderer]
+    unsafe = true
+
+[menu]
+  [[menu.main]]
+    name = "Home"
+    url = "/"
+    weight = 1
+  [[menu.main]]
+    name = "Tutorial"
+    url = "/tutorial/"
+    weight = 2
+  [[menu.main]]
+    name = "API"
+    url = "/api/"
+    weight = 3
+  [[menu.main]]
+    name = "GitHub"
+    url = "https://github.com/mantielero/xlsx"
+    weight = 4

@@ -49,7 +49,7 @@ block: # numeric between validation with two formulas
 block: # custom rule carries messages and error style
   let path = getTempDir() / "xl-val-custom.xlsx"
   var wb = newWorkbook()
-  var v = XlValidation(sqref: "E1", kind: xvtCustom, formula1: "ISNUMBER(E1)")
+  var v = XlsxValidation(sqref: "E1", kind: xvtCustom, formula1: "ISNUMBER(E1)")
   v.errorStyle = xvesWarning
   v.errorTitle = "Bad"
   v.error = "Enter a number"
@@ -68,7 +68,7 @@ block: # custom rule carries messages and error style
 block: # future functions are qualified in validation formulas
   let path = getTempDir() / "xl-val-xlfn.xlsx"
   var wb = newWorkbook()
-  var v = XlValidation(sqref: "A1", kind: xvtCustom)
+  var v = XlsxValidation(sqref: "A1", kind: xvtCustom)
   v.formula1 = "ISNUMBER(XMATCH(A1,B:B))"
   wb.active.addValidation v
   wb.save(path)

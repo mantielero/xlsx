@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -65,26 +65,26 @@ const
     "xmlns:dc=\"http://purl.org/dc/elements/1.1/\" " &
     "xmlns:dcterms=\"http://purl.org/dc/terms/\" " &
     "xmlns:xsi=\"http://www.w3.org/2001/XMLSchema-instance\">" &
-    "<dc:creator>xl</dc:creator><cp:lastModifiedBy>xl</cp:lastModifiedBy>" &
+    "<dc:creator>xlsx</dc:creator><cp:lastModifiedBy>xlsx</cp:lastModifiedBy>" &
     "</cp:coreProperties>"
 
   AppXml = XmlHeader &
     "<Properties xmlns=\"http://schemas.openxmlformats.org/officeDocument/2006/extended-properties\">" &
-    "<Application>xl</Application></Properties>"
+    "<Application>xlsx</Application></Properties>"
 
 proc emptySheetXml*(): string =
   ## An empty worksheet part the editor can split at `<sheetData>`.
   XmlHeader & "<worksheet xmlns=\"" & MainNs & "\"><sheetData></sheetData></worksheet>"
 
 type
-  XlContainerKind* = enum
+  XlsxContainerKind* = enum
     ## The OOXML spreadsheet package flavour.
     xckXlsx  ## `.xlsx` — plain workbook
     xckXlsm  ## `.xlsm` — macro-enabled workbook
     xckXltx  ## `.xltx` — template
     xckXltm  ## `.xltm` — macro-enabled template
 
-proc mainContentType*(kind: XlContainerKind): string =
+proc mainContentType*(kind: XlsxContainerKind): string =
   ## The workbook main-part content type for a container kind.
   case kind
   of xckXlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"

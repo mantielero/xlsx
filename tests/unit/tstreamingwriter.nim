@@ -12,15 +12,15 @@ proc requireContains(haystack, needle: string) =
 proc expectWriteError(body: proc()) =
   try:
     body()
-    doAssert false, "expected XlWriteError"
-  except XlWriteError:
+    doAssert false, "expected XlsxWriteError"
+  except XlsxWriteError:
     discard
 
-proc writeSample(path: string, mode: XlWriteStringMode, style: int): int =
+proc writeSample(path: string, mode: XlsxWriteStringMode, style: int): int =
   var writer = openStreamingWriter(path, "Data & Co",
-                                   XlWriteOptions(stringMode: mode))
+                                   XlsxWriteOptions(stringMode: mode))
   let id = writer.registry.registerFormat(
-    XlStyle(font: XlFont(bold: some(true))))
+    fontStyle(boldFont()))
   writer.writeRow(1, @[
     textCell("hello & <world>"),
     numberCell(42),
@@ -52,7 +52,7 @@ proc testStreamedZipEntry() =
   archive.close()
   removeFile(path)
 
-proc testParts(mode: XlWriteStringMode) =
+proc testParts(mode: XlsxWriteStringMode) =
   let suffix = if mode == wsmInline: "inline" else: "shared"
   let path = getTempDir() / ("xl-streaming-writer-" & suffix & ".xlsx")
   let style = writeSample(path, mode, -1)
@@ -141,7 +141,7 @@ proc testCompressionModes(compressed, shared: bool) =
   let name = (if compressed: "deflated" else: "stored") &
     (if shared: "-shared" else: "-inline") & ".xlsx"
   let path = getTempDir() / ("xl-streaming-writer-" & name)
-  var writer = openStreamingWriter(path, "Compression", XlWriteOptions(
+  var writer = openStreamingWriter(path, "Compression", XlsxWriteOptions(
     stringMode: mode, compression: compressed,
     compressionBlockSize: 4096, compressionThreads: 3))
   for rowNumber in 1 .. 300:

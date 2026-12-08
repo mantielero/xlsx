@@ -48,8 +48,8 @@ proc nestedFragment(path, parent, child: string;
 proc expectWriteError(body: proc()) =
   try:
     body()
-    doAssert false, "expected XlWriteError"
-  except XlWriteError:
+    doAssert false, "expected XlsxWriteError"
+  except XlsxWriteError:
     discard
 
 proc testDateFixture(root: string) =
@@ -168,11 +168,11 @@ proc testTypedRoundTrip(root: string) =
   let source = root / DateFixture
   let path = tempPath("typed")
   var writer = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(compression: false))
-  var headerFooter: XlHeaderFooter
-  var pageSetup: XlPageSetup
-  var pageMargins: XlPageMargins
-  var printOptions: XlPrintOptions
+    XlsxWriteOptions(compression: false))
+  var headerFooter: XlsxHeaderFooter
+  var pageSetup: XlsxPageSetup
+  var pageMargins: XlsxPageMargins
+  var printOptions: XlsxPrintOptions
   block:
     let reader = openReader(source)
     defer: reader.close()
@@ -215,9 +215,9 @@ proc testStrictParity(root: string) =
   let source = root / Strict
   let path = tempPath("parity")
   var writer = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(compression: false))
-  var pageSetup: XlPageSetup
-  var pageMargins: XlPageMargins
+    XlsxWriteOptions(compression: false))
+  var pageSetup: XlsxPageSetup
+  var pageMargins: XlsxPageMargins
   block:
     let reader = openReader(source)
     defer: reader.close()
@@ -238,27 +238,27 @@ proc testStrictParity(root: string) =
 proc testEscapingAndValidation() =
   let path = tempPath("escape")
   var writer = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   let header = "&C&\"Courier New\"&12A & B < C > D"
   let footer = "&RPage &P of &N"
   try:
     expectWriteError(proc() = writer.setPageMargins(
-      XlPageMargins(left: -1, right: 0.5, top: 0.5, bottom: 0.5,
+      XlsxPageMargins(left: -1, right: 0.5, top: 0.5, bottom: 0.5,
                     header: 0.5, footer: 0.5)))
     expectWriteError(proc() = writer.setHeaderFooter(
-      XlHeaderFooter(oddHeader: "\x01")))
-    writer.setPrintOptions(XlPrintOptions(headings: true))
-    writer.setPageMargins(XlPageMargins(left: 0.5, right: 0.5, top: 0.5,
+      XlsxHeaderFooter(oddHeader: "\x01")))
+    writer.setPrintOptions(XlsxPrintOptions(headings: true))
+    writer.setPageMargins(XlsxPageMargins(left: 0.5, right: 0.5, top: 0.5,
       bottom: 0.5, header: 0.25, footer: 0.25))
-    writer.setPageSetup(XlPageSetup(paperSize: 9, scale: 100,
+    writer.setPageSetup(XlsxPageSetup(paperSize: 9, scale: 100,
       orientation: xoLandscape, pageOrder: xpoOverThenDown,
       cellComments: "asDisplayed", errors: "displayed",
       relationshipId: "rId7"))
-    writer.setHeaderFooter(XlHeaderFooter(differentFirst: true,
+    writer.setHeaderFooter(XlsxHeaderFooter(differentFirst: true,
       oddHeader: header, oddFooter: footer, evenHeader: "&LEven",
       firstFooter: "&CFirst"))
     expectWriteError(proc() = writer.setPageMargins(
-      XlPageMargins(left: 0.5, right: 0.5, top: 0.5, bottom: 0.5,
+      XlsxPageMargins(left: 0.5, right: 0.5, top: 0.5, bottom: 0.5,
                     header: 0.5, footer: 0.5)))
     writer.writeRow(1, @[numberCell(1)])
   finally:

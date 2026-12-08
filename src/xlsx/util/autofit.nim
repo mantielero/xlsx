@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -17,7 +17,7 @@
 ## runnableExamples:
 ##   doAssert textPixelWidth("0000") == 28
 ##   doAssert textLineCount("first\nsecond") == 2
-##   let options = XlAutofitOptions(minWidth: 0.0)
+##   let options = XlsxAutofitOptions(minWidth: 0.0)
 ##   doAssert columnWidthFromPixels(56, options) == 8.7109375
 
 import std/math
@@ -25,18 +25,18 @@ import ../writer/numbers
 import ../writer/stream as writestream
 
 type
-  XlAutofitFont* = enum
+  XlsxAutofitFont* = enum
     ## Bundled font metrics used for width estimation.
     afCalibri11
       ## Calibri 11 pt, the default Excel font (7 px maximum digit width).
     afArial11
       ## Arial 11 pt (8 px maximum digit width).
 
-  XlAutofitOptions* = object
+  XlsxAutofitOptions* = object
     ## Tunable parameters for autofit.
     enabled*: bool = false
       ## Whether `writeSheet` applies the computed sizes.
-    font*: XlAutofitFont = afCalibri11
+    font*: XlsxAutofitFont = afCalibri11
       ## Embedded metrics table to use.
     padding*: int = 5
       ## Cell padding in pixels required by ECMA-376.
@@ -47,7 +47,7 @@ type
     rowHeight*: float = 15.0
       ## Height of one text line in points.
 
-  XlAutofitError* = object of CatchableError
+  XlsxAutofitError* = object of CatchableError
     ## Raised when autofit options or computed dimensions are out of range.
 
 const
@@ -60,14 +60,14 @@ const
   MaxRowHeight = 409.5
     ## Excel's maximum row height in points.
 
-proc defaultAutofitOptions*(): XlAutofitOptions {.inline.} =
+proc defaultAutofitOptions*(): XlsxAutofitOptions {.inline.} =
   ## Return Calibri 11 metrics with Excel's default padding and sizes.
-  XlAutofitOptions()
+  XlsxAutofitOptions()
 
 proc failAutofit(message: string) {.noreturn.} =
-  raise newException(XlAutofitError, message)
+  raise newException(XlsxAutofitError, message)
 
-proc validate(options: XlAutofitOptions) =
+proc validate(options: XlsxAutofitOptions) =
   if options.padding < 0:
     failAutofit("autofit padding cannot be negative")
   if not (options.minWidth >= 0.0) or not (options.maxWidth >= options.minWidth) or
@@ -76,11 +76,11 @@ proc validate(options: XlAutofitOptions) =
   if not (options.rowHeight > 0.0) or options.rowHeight > MaxRowHeight:
     failAutofit("autofit line height must be within 0 and " & $MaxRowHeight)
 
-proc maxDigitWidth(font: XlAutofitFont): int {.inline.} =
+proc maxDigitWidth(font: XlsxAutofitFont): int {.inline.} =
   ## Width of the widest decimal digit, taken from the embedded table.
   if font == afCalibri11: 7 else: 8
 
-proc defaultWidth(font: XlAutofitFont): int {.inline.} =
+proc defaultWidth(font: XlsxAutofitFont): int {.inline.} =
   ## Advance width used for characters missing from the embedded table.
   maxDigitWidth(font)
 
@@ -130,7 +130,7 @@ proc isWide(cp: uint32): bool {.inline.} =
   (cp >= 0xFFE0'u32 and cp <= 0xFFE6'u32) or
   (cp >= 0x20000'u32 and cp <= 0x3FFFD'u32)
 
-proc glyphWidth(cp: uint32, font: XlAutofitFont): int {.inline.} =
+proc glyphWidth(cp: uint32, font: XlsxAutofitFont): int {.inline.} =
   ## Advance width in pixels for one code point.
   if cp >= 32'u32 and cp <= 126'u32:
     let encoded = if font == afCalibri11: Calibri11Widths else: Arial11Widths
@@ -140,7 +140,7 @@ proc glyphWidth(cp: uint32, font: XlAutofitFont): int {.inline.} =
   else:
     defaultWidth(font)
 
-proc textPixelWidth*(text: string, font: XlAutofitFont = afCalibri11): int =
+proc textPixelWidth*(text: string, font: XlsxAutofitFont = afCalibri11): int =
   ## Estimate the rendered width of `text` in pixels, ignoring line breaks.
   ##
   ## runnableExamples:
@@ -169,7 +169,7 @@ proc textLineCount*(text: string): int =
       inc result
     inc index
 
-proc displayText*(cell: writestream.XlWriteCell): string =
+proc displayText*(cell: writestream.XlsxWriteCell): string =
   ## Text used by autofit for a streaming write cell.
   case cell.kind
   of writestream.wckText, writestream.wckRichText, writestream.wckError:
@@ -186,19 +186,19 @@ proc displayText*(cell: writestream.XlWriteCell): string =
     ""
 
 proc columnWidthFromPixels*(pixels: int,
-                            options: XlAutofitOptions = defaultAutofitOptions()): float =
+                            options: XlsxAutofitOptions = defaultAutofitOptions()): float =
   ## Convert a pixel width to Excel character units using the ECMA-376 formula.
   ##
   ## runnableExamples:
-  ##   let options = XlAutofitOptions(minWidth: 0.0)
+  ##   let options = XlsxAutofitOptions(minWidth: 0.0)
   ##   doAssert columnWidthFromPixels(56, options) == 8.7109375
   validate(options)
   let scaled = ((pixels + options.padding) * 256) div maxDigitWidth(options.font)
   result = clamp(float(scaled) / 256.0, options.minWidth, options.maxWidth)
 
 proc autoFitColumnWidths*(header: openArray[string],
-                          rows: openArray[seq[writestream.XlWriteCell]],
-                          options: XlAutofitOptions = defaultAutofitOptions()): seq[float] =
+                          rows: openArray[seq[writestream.XlsxWriteCell]],
+                          options: XlsxAutofitOptions = defaultAutofitOptions()): seq[float] =
   ## Return one fitted width per column, covering the header and every row.
   validate(options)
   var count = header.len
@@ -217,8 +217,8 @@ proc autoFitColumnWidths*(header: openArray[string],
   for index in 0 ..< count:
     result[index] = columnWidthFromPixels(pixels[index], options)
 
-proc autoFitRowHeights*(rows: openArray[seq[writestream.XlWriteCell]],
-                        options: XlAutofitOptions = defaultAutofitOptions()): seq[float] =
+proc autoFitRowHeights*(rows: openArray[seq[writestream.XlsxWriteCell]],
+                        options: XlsxAutofitOptions = defaultAutofitOptions()): seq[float] =
   ## Return one fitted height per row, based on explicit line breaks.
   validate(options)
   result = newSeqOfCap[float](rows.len)

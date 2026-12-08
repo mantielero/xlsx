@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -17,7 +17,7 @@
 ## and elements after it are buffered and flushed on close. Numeric cells use
 ## shortest round-trip float formatting and an exact integer path; integers
 ## above 2^53 can be stored as strings when the option is enabled. An optional
-## `XlWriteOptions.stylesDocument` lets a new package reuse an existing
+## `XlsxWriteOptions.stylesDocument` lets a new package reuse an existing
 ## workbook's styles, named styles, differential formats and theme. Streamed
 ## parts are deflated in independent blocks compressed by a worker pool, which
 ## keeps output small without buffering a whole worksheet; stored output is
@@ -134,7 +134,7 @@ const
   SparklineDataNamespace = "http://schemas.microsoft.com/office/excel/2006/main"
 
 type
-  XlSheetElementKind* = enum
+  XlsxSheetElementKind* = enum
     ## Worksheet child elements in the order required by ECMA-376.
     ## The enum declaration itself is the single source of truth for the
     ## serializer: elements are emitted by ascending ordinal value.
@@ -178,16 +178,16 @@ type
     sekTableParts
     sekExtLst
 
-  XlWriteStringMode* = enum
+  XlsxWriteStringMode* = enum
     ## How text cells are stored in the generated workbook.
     wsmInline
       ## Write `inlineStr` cells and no shared-strings part (constant memory).
     wsmSharedTemp
       ## Stage shared strings in a temporary file and stream the part on close.
 
-  XlWriteOptions* = object
+  XlsxWriteOptions* = object
     ## Options for `openStreamingWriter`.
-    stringMode*: XlWriteStringMode = wsmInline
+    stringMode*: XlsxWriteStringMode = wsmInline
       ## Storage strategy for text cells.
     chunkSize*: int = 64 * 1024
       ## Size of the buffer flushed into the ZIP entry after each group of rows.
@@ -202,7 +202,7 @@ type
       ## Size of each independently compressed block.
     compressionThreads*: int = 0
       ## Worker count; non-positive values select up to eight processors.
-    stylesDocument*: styleDocument.XlStylesDocument = nil
+    stylesDocument*: styleDocument.XlsxStylesDocument = nil
       ## Optional open style document to reuse. When set, `registerStyle`
       ## appends formats to this document and `close` writes its styles and
       ## theme parts; the caller must keep the document open until then.
@@ -216,7 +216,7 @@ type
       ## results, so this keeps cells correct; set it to false to keep stored
       ## values as-is.
 
-  XlWriteCellKind* = enum
+  XlsxWriteCellKind* = enum
     ## Value type of a cell passed to the streaming writer.
     wckNumber
     wckText
@@ -227,9 +227,9 @@ type
     wckEmpty
       ## Cell with no value, used for absent `Option` fields.
 
-  XlWriteCell* = object
+  XlsxWriteCell* = object
     ## One typed cell value, with an optional `cellXfs` style id and formula.
-    kind*: XlWriteCellKind = wckNumber
+    kind*: XlsxWriteCellKind = wckNumber
     text*: string = ""
       ## Value for text and error cells, or the cached result of a text formula.
     number*: float = 0
@@ -242,10 +242,10 @@ type
       ## Exact decimal value for unsigned integers above `high(int64)`.
     boolean*: bool = false
       ## Value for boolean cells.
-    riches*: XlRiches = @[]
+    riches*: RichTexts = @[]
       ## Runs of a `wckRichText` cell; empty for other cell kinds.
     style*: int = 0
-      ## Id returned by `XlFormatRegistry.registerFormat`; 0 is the default.
+      ## Id returned by `XlsxFormatRegistry.registerFormat`; 0 is the default.
     formula*: string = ""
       ## Formula source without a leading `=`; empty when the cell has none.
     arrayFormula*: bool = false
@@ -258,7 +258,7 @@ type
       ## `cm="1"` cell-metadata attribute and an `xl/metadata.xml` part, so
       ## Excel keeps the spilled range dynamic.
 
-  XlWriteRowOptions* = object
+  XlsxWriteRowOptions* = object
     ## Presentation options for a written row.
     height*: float = 0
       ## Height in points; zero leaves the worksheet default.
@@ -269,22 +269,22 @@ type
     collapsed*: bool = false
       ## Whether the outline group starting at this row is collapsed.
 
-  XlSheetRelationship = object
+  XlsxSheetRelationship = object
     ## One worksheet relationship emitted on close.
     id*: string
     kind*: string
     target*: string
 
-  XlStreamingWriter* = ref object
+  XlsxStreamingWriter* = ref object
     ## Writer for a new workbook with one worksheet.
-    zip: XlZipWriter
-    sheet: XlZipStreamEntry
-    deflatedSheet: XlZipDeflateEntry
-    options: XlWriteOptions
+    zip: XlsxZipWriter
+    sheet: XlsxZipStreamEntry
+    deflatedSheet: XlsxZipDeflateEntry
+    options: XlsxWriteOptions
     sheetName: string
-    properties: readerTypes.XlDocumentProperties
+    properties: readerTypes.XlsxDocumentProperties
     hasProperties: bool
-    registry*: XlFormatRegistry
+    registry*: XlsxFormatRegistry
       ## Format registry; register styles before writing the cells that use them.
     buffer: string
     activeRow: int
@@ -294,61 +294,57 @@ type
     stringFile: File
     stringPath: string
     sheetDataStarted: bool
-    definedNames: seq[readerTypes.XlDefinedName]
+    definedNames: seq[readerTypes.XlsxDefinedName]
       ## Defined names emitted in `xl/workbook.xml`, including built-in names.
-    tables: seq[readerTypes.XlTable]
+    tables: seq[readerTypes.XlsxTable]
       ## Tables emitted as `xl/tables/tableN.xml` parts on close.
-    comments: seq[readerTypes.XlComment]
+    comments: seq[readerTypes.XlsxComment]
       ## Legacy notes emitted as `xl/comments1.xml` and VML on close.
-    images: seq[readerTypes.XlImage]
+    images: seq[readerTypes.XlsxImage]
       ## Pictures emitted as `xl/drawings/drawing1.xml` and media on close.
     imageExtensions: seq[string]
       ## Media file extensions, parallel to `images`.
     imageMediaTypes: seq[string]
       ## Content types, parallel to `images`.
-    charts: seq[readerTypes.XlChart]
+    charts: seq[readerTypes.XlsxChart]
       ## Charts emitted as `xl/charts/chartN.xml` and a drawing on close.
-    workbookProtection: Option[readerTypes.XlStreamWorkbookProtection]
+    workbookProtection: Option[readerTypes.XlsxStreamWorkbookProtection]
       ## Workbook protection emitted in `xl/workbook.xml`, when present.
     rawExtensions: string
       ## Raw worksheet `<extLst>` supplied by `setWorksheetExtensions`.
     hasRawExtensions: bool
       ## Whether `rawExtensions` was set, including an empty fragment.
-    sparklines: seq[readerTypes.XlSparklineGroup]
+    sparklines: seq[readerTypes.XlsxSparklineGroup]
       ## Sparkline groups emitted in the final worksheet extension list.
-    rels: seq[XlSheetRelationship]
+    rels: seq[XlsxSheetRelationship]
       ## Relationships from the worksheet to its added parts.
     relCount: int = 0
       ## Number of allocated relationship ids.
     hasDynamicArrays: bool
       ## Whether any cell was written as a dynamic-array formula.
-    sheetElements: array[XlSheetElementKind, seq[string]]
+    sheetElements: array[XlsxSheetElementKind, seq[string]]
     elementBytes: int
       ## Bounded size of the buffered worksheet elements around `sheetData`.
     closed: bool
 
 const
-  SheetElementNames: array[XlSheetElementKind, string] = [
-    "sheetPr", "dimension", "sheetViews", "sheetFormatPr", "cols",
-    "sheetData", "sheetCalcPr", "sheetProtection", "protectedRanges",
-    "scenarios", "autoFilter", "sortState", "dataConsolidate",
-    "customSheetViews", "mergeCells", "phoneticPr", "conditionalFormatting",
-    "dataValidations", "hyperlinks", "printOptions", "pageMargins",
-    "pageSetup", "headerFooter", "rowBreaks", "colBreaks",
-    "customProperties", "cellWatches", "ignoredErrors", "smartTags",
-    "drawing", "legacyDrawing", "legacyDrawingHF", "drawingHF", "picture",
-    "oleObjects", "controls", "webPublishItems", "tableParts", "extLst"]
+  # Worksheet element local names in ECMA-376 schema order (§18.3.1),
+  # stored as one newline-separated spec and split at load.
+  SheetElementSpec = "sheetPr\ndimension\nsheetViews\nsheetFormatPr\ncols\nsheetData\nsheetCalcPr\nsheetProtection\nprotectedRanges\nscenarios\nautoFilter\nsortState\ndataConsolidate\ncustomSheetViews\nmergeCells\nphoneticPr\nconditionalFormatting\ndataValidations\nhyperlinks\nprintOptions\npageMargins\npageSetup\nheaderFooter\nrowBreaks\ncolBreaks\ncustomProperties\ncellWatches\nignoredErrors\nsmartTags\ndrawing\nlegacyDrawing\nlegacyDrawingHF\ndrawingHF\npicture\noleObjects\ncontrols\nwebPublishItems\ntableParts\nextLst"
   MaxSheetElementBytes = 16 * 1024 * 1024
     ## Upper bound of the elements buffered around `sheetData`.
 
-proc defaultWriteOptions*(): XlWriteOptions {.inline.} =
+let SheetElementNames = SheetElementSpec.split('\n')
+  ## Worksheet element local names indexed by `XlsxSheetElementKind`.
+
+proc defaultWriteOptions*(): XlsxWriteOptions {.inline.} =
   ## Inline strings, a 64 KiB chunk buffer and numeric large integers.
-  XlWriteOptions()
+  XlsxWriteOptions()
 
 proc failWrite(message: string) {.noreturn.} =
-  raise newException(XlWriteError, message)
+  raise newException(XlsxWriteError, message)
 
-proc numberCell*(value: SomeNumber, style = 0, formula = ""): XlWriteCell =
+proc numberCell*(value: SomeNumber, style = 0, formula = ""): XlsxWriteCell =
   ## Construct a numeric cell; integers and floats are both accepted.
   ##
   ## Integer inputs keep their exact decimal value instead of being converted
@@ -357,21 +353,21 @@ proc numberCell*(value: SomeNumber, style = 0, formula = ""): XlWriteCell =
     when value is SomeUnsignedInt:
       let unsigned = uint64(value)
       if unsigned > uint64(high(int64)):
-        return XlWriteCell(kind: wckNumber, hasInteger: true,
+        return XlsxWriteCell(kind: wckNumber, hasInteger: true,
                            integerText: $value, style: style, formula: formula)
-    result = XlWriteCell(kind: wckNumber, hasInteger: true,
+    result = XlsxWriteCell(kind: wckNumber, hasInteger: true,
                          integer: int64(value), style: style, formula: formula)
   else:
-    result = XlWriteCell(kind: wckNumber, number: value.float, style: style,
+    result = XlsxWriteCell(kind: wckNumber, number: value.float, style: style,
                          formula: formula)
 
-proc textCell*(value: string, style = 0, formula = ""): XlWriteCell =
+proc textCell*(value: string, style = 0, formula = ""): XlsxWriteCell =
   ## Construct a text cell, stored according to the writer's string mode.
-  result = XlWriteCell(kind: wckText, text: value, style: style,
+  result = XlsxWriteCell(kind: wckText, text: value, style: style,
                        formula: formula)
 
 proc arrayFormulaCell*(value: SomeNumber, formula, arrayRef: string,
-                       style = 0): XlWriteCell =
+                       style = 0): XlsxWriteCell =
   ## Construct a legacy CSE array-formula cell (`t="array"`).
   ##
   ## `arrayRef` is the range the formula fills, for example `"A1:A3"`. Write the
@@ -379,64 +375,64 @@ proc arrayFormulaCell*(value: SomeNumber, formula, arrayRef: string,
   ## range hold their cached values as ordinary cells. `value` is the cached
   ## result stored for the top-left cell.
   when value is SomeInteger:
-    result = XlWriteCell(kind: wckNumber, hasInteger: true, integer: int64(value),
+    result = XlsxWriteCell(kind: wckNumber, hasInteger: true, integer: int64(value),
                          style: style, formula: formula, arrayFormula: true,
                          arrayRef: arrayRef)
   else:
-    result = XlWriteCell(kind: wckNumber, number: value.float, style: style,
+    result = XlsxWriteCell(kind: wckNumber, number: value.float, style: style,
                          formula: formula, arrayFormula: true,
                          arrayRef: arrayRef)
 
 proc textArrayFormulaCell*(value, formula, arrayRef: string,
-                           style = 0): XlWriteCell =
+                           style = 0): XlsxWriteCell =
   ## Construct a legacy CSE array-formula cell whose cached result is text.
-  result = XlWriteCell(kind: wckText, text: value, style: style,
+  result = XlsxWriteCell(kind: wckText, text: value, style: style,
                        formula: formula, arrayFormula: true, arrayRef: arrayRef)
 
 proc dynamicArrayCell*(value: SomeNumber, formula, arrayRef: string,
-                       style = 0): XlWriteCell =
+                       style = 0): XlsxWriteCell =
   ## Construct a dynamic-array formula cell (`t="array"` plus `cm="1"`).
   ##
   ## Write it on the top-left cell of `arrayRef`; Excel spills the result. The
   ## writer emits an `xl/metadata.xml` part and the `sheetMetadata` relationship
   ## so Excel treats the range as dynamic rather than a legacy CSE array.
   when value is SomeInteger:
-    result = XlWriteCell(kind: wckNumber, hasInteger: true, integer: int64(value),
+    result = XlsxWriteCell(kind: wckNumber, hasInteger: true, integer: int64(value),
                          style: style, formula: formula, arrayFormula: true,
                          arrayRef: arrayRef, dynamicArray: true)
   else:
-    result = XlWriteCell(kind: wckNumber, number: value.float, style: style,
+    result = XlsxWriteCell(kind: wckNumber, number: value.float, style: style,
                          formula: formula, arrayFormula: true,
                          arrayRef: arrayRef, dynamicArray: true)
 
 proc textDynamicArrayCell*(value, formula, arrayRef: string,
-                           style = 0): XlWriteCell =
+                           style = 0): XlsxWriteCell =
   ## Construct a dynamic-array formula cell whose cached result is text.
-  result = XlWriteCell(kind: wckText, text: value, style: style,
+  result = XlsxWriteCell(kind: wckText, text: value, style: style,
                        formula: formula, arrayFormula: true, arrayRef: arrayRef,
                        dynamicArray: true)
 
-proc richTextCell*(runs: XlRiches, style = 0, formula = ""): XlWriteCell =
+proc richTextCell*(runs: RichTexts, style = 0, formula = ""): XlsxWriteCell =
   ## Construct a string cell with one `<r>` per run, including its `<rPr>` fonts.
   ##
   ## `text` holds the concatenated run text and is used as the cached value of
   ## a formula cell. The writer stores the runs as `<is>` or `<si>` according
-  ## to `XlWriteOptions.stringMode`.
-  result = XlWriteCell(kind: wckRichText, text: richTextValue(runs),
+  ## to `XlsxWriteOptions.stringMode`.
+  result = XlsxWriteCell(kind: wckRichText, text: richTextValue(runs),
                        riches: runs, style: style, formula: formula)
 
-proc boolCell*(value: bool, style = 0): XlWriteCell =
+proc boolCell*(value: bool, style = 0): XlsxWriteCell =
   ## Construct a boolean cell.
-  result = XlWriteCell(kind: wckBoolean, boolean: value, style: style)
+  result = XlsxWriteCell(kind: wckBoolean, boolean: value, style: style)
 
-proc errorCell*(value: string, style = 0): XlWriteCell =
+proc errorCell*(value: string, style = 0): XlsxWriteCell =
   ## Construct an error cell, for example `#DIV/0!`.
-  result = XlWriteCell(kind: wckError, text: value, style: style)
+  result = XlsxWriteCell(kind: wckError, text: value, style: style)
 
-proc emptyCell*(style = 0): XlWriteCell =
+proc emptyCell*(style = 0): XlsxWriteCell =
   ## Construct a cell with no value. It is written as `<c r="..."/>`, optionally
   ## carrying a style, and is the representation used for absent `Option` fields.
-  result = XlWriteCell(kind: wckEmpty, style: style)
+  result = XlsxWriteCell(kind: wckEmpty, style: style)
 
 proc columnName(column: int): string =
   ## Convert a one-based column index to its A1 letters.
@@ -513,7 +509,7 @@ proc validateExtensionXml(xml, owner: string) =
      xml.find("<!") >= 0 or xml.find("<?") >= 0:
     failWrite(owner & " extension cannot contain declarations or the root")
 
-proc writeSheetElement*(writer: XlStreamingWriter, kind: XlSheetElementKind,
+proc writeSheetElement*(writer: XlsxStreamingWriter, kind: XlsxSheetElementKind,
                         xml: string) =
   ## Add a worksheet child element in the correct ECMA-376 position.
   ##
@@ -527,7 +523,7 @@ proc writeSheetElement*(writer: XlStreamingWriter, kind: XlSheetElementKind,
     failWrite("writer is closed")
   if kind == sekSheetData:
     failWrite("sheetData is managed by the writer")
-  let expected = SheetElementNames[kind]
+  let expected = SheetElementNames[ord(kind)]
   if elementLocalName(xml) != expected:
     failWrite("expected a <" & expected & "> fragment, got: " & xml[0 ..< min(xml.len, 64)])
   if xml.find("</worksheet") >= 0 or xml.find("<worksheet") >= 0 or
@@ -543,14 +539,14 @@ proc writeSheetElement*(writer: XlStreamingWriter, kind: XlSheetElementKind,
   writer.sheetElements[kind].add(xml)
   inc writer.elementBytes, xml.len
 
-proc appendPreSheetElements(writer: XlStreamingWriter) =
+proc appendPreSheetElements(writer: XlsxStreamingWriter) =
   ## Append the buffered elements that precede `sheetData`, in schema order.
-  for kind in low(XlSheetElementKind) ..< sekSheetData:
+  for kind in low(XlsxSheetElementKind) ..< sekSheetData:
     for fragment in writer.sheetElements[kind]:
       writer.buffer.add(fragment)
 
-proc setProperties*(writer: XlStreamingWriter,
-                    properties: readerTypes.XlDocumentProperties) =
+proc setProperties*(writer: XlsxStreamingWriter,
+                    properties: readerTypes.XlsxDocumentProperties) =
   ## Set core, extended and custom document properties written on `close`.
   ##
   ## Custom property names must be non-empty and their kind must be one of the
@@ -558,12 +554,10 @@ proc setProperties*(writer: XlStreamingWriter,
   for item in properties.custom:
     if item.name.len == 0:
       failWrite("custom property name must not be empty")
-    if item.kind == readerTypes.xcptUnknown:
-      failWrite("unsupported custom property kind: " & item.name)
   writer.properties = properties
   writer.hasProperties = true
 
-proc setDimension*(writer: XlStreamingWriter, reference: string) =
+proc setDimension*(writer: XlsxStreamingWriter, reference: string) =
   ## Set the worksheet `<dimension>` to an A1 range such as `A1:J100`.
   var fragment = newStringOfCap(reference.len + 32)
   fragment.add("<dimension ref=\"")
@@ -571,12 +565,12 @@ proc setDimension*(writer: XlStreamingWriter, reference: string) =
   fragment.add("\"/>")
   writer.writeSheetElement(sekDimension, fragment)
 
-proc sameColumnStyle(a, b: readerTypes.XlColumnRange): bool {.inline.} =
+proc sameColumnStyle(a, b: readerTypes.XlsxColumnRange): bool {.inline.} =
   a.width == b.width and a.hidden == b.hidden and
     a.outlineLevel == b.outlineLevel and a.collapsed == b.collapsed
 
-proc setColumns*(writer: XlStreamingWriter,
-                 columns: openArray[readerTypes.XlColumnRange]) =
+proc setColumns*(writer: XlsxStreamingWriter,
+                 columns: openArray[readerTypes.XlsxColumnRange]) =
   ## Write typed `<col>` definitions, including hidden and outline state.
   ##
   ## Column positions are zero-based, matching the streaming reader; they are
@@ -628,7 +622,7 @@ proc setColumns*(writer: XlStreamingWriter,
   fragment.add("</cols>")
   writer.writeSheetElement(sekCols, fragment)
 
-proc setColumnWidths*(writer: XlStreamingWriter, widths: openArray[float]) =
+proc setColumnWidths*(writer: XlsxStreamingWriter, widths: openArray[float]) =
   ## Set worksheet column widths, in Excel character units.
   ##
   ## Consecutive columns with the same width are grouped into one `<col>`
@@ -638,9 +632,9 @@ proc setColumnWidths*(writer: XlStreamingWriter, widths: openArray[float]) =
     failWrite("writer is closed")
   if widths.len == 0:
     return
-  var columns = newSeq[readerTypes.XlColumnRange](widths.len)
+  var columns = newSeq[readerTypes.XlsxColumnRange](widths.len)
   for i, width in widths:
-    columns[i] = readerTypes.XlColumnRange(first: i, last: i, width: width)
+    columns[i] = readerTypes.XlsxColumnRange(first: i, last: i, width: width)
   writer.setColumns(columns)
 
 proc addBoolAttr(result: var string, name: string, value, default: bool) =
@@ -681,7 +675,7 @@ proc addStringAttr(result: var string, name, value, default: string) =
   addEscapedAttr(result, value)
   result.add('"')
 
-proc sparklineTypeText(group: readerTypes.XlSparklineGroup): string =
+proc sparklineTypeText(group: readerTypes.XlsxSparklineGroup): string =
   case group.kind
   of readerTypes.xskLine: "line"
   of readerTypes.xskColumn: "column"
@@ -691,7 +685,7 @@ proc sparklineTypeText(group: readerTypes.XlSparklineGroup): string =
       failWrite("sparkline type is unknown and has no raw value")
     group.kindText
 
-proc sparklineAxisText(kind: readerTypes.XlSparklineAxisKind,
+proc sparklineAxisText(kind: readerTypes.XlsxSparklineAxisKind,
                        raw: string): string =
   case kind
   of readerTypes.xsakIndividual: "individual"
@@ -702,7 +696,7 @@ proc sparklineAxisText(kind: readerTypes.XlSparklineAxisKind,
       failWrite("sparkline axis type is unknown and has no raw value")
     raw
 
-proc sparklineColorName(kind: readerTypes.XlSparklineColorKind): string =
+proc sparklineColorName(kind: readerTypes.XlsxSparklineColorKind): string =
   case kind
   of readerTypes.xsckSeries: "colorSeries"
   of readerTypes.xsckNegative: "colorNegative"
@@ -713,7 +707,7 @@ proc sparklineColorName(kind: readerTypes.XlSparklineColorKind): string =
   of readerTypes.xsckHigh: "colorHigh"
   of readerTypes.xsckLow: "colorLow"
 
-proc sparklineColorXml(color: readerTypes.XlSparklineColor): string =
+proc sparklineColorXml(color: readerTypes.XlsxSparklineColor): string =
   if color.rgb.len == 0 and color.theme.len == 0 and
      color.indexed.len == 0 and color.tint.len == 0:
     failWrite("sparkline color must set rgb, theme, indexed or tint")
@@ -726,7 +720,7 @@ proc sparklineColorXml(color: readerTypes.XlSparklineColor): string =
   addStringAttr(result, "tint", color.tint, "")
   result.add "/>"
 
-proc sparklineGroupXml(group: readerTypes.XlSparklineGroup): string =
+proc sparklineGroupXml(group: readerTypes.XlsxSparklineGroup): string =
   if group.sparklines.len == 0:
     failWrite("sparkline group must contain at least one sparkline")
   result = newStringOfCap(256)
@@ -764,7 +758,7 @@ proc sparklineGroupXml(group: readerTypes.XlSparklineGroup): string =
     result.add "</xm:sqref></x14:sparkline>"
   result.add "</x14:sparklines></x14:sparklineGroup>"
 
-proc sparklineExtXml(groups: seq[readerTypes.XlSparklineGroup]): string =
+proc sparklineExtXml(groups: seq[readerTypes.XlsxSparklineGroup]): string =
   result = newStringOfCap(512 * groups.len)
   result.add "<ext uri=\""
   result.add SparklineExtensionUri
@@ -806,7 +800,7 @@ proc mergeWorksheetExtensions(raw, sparklineExt: string): string =
     failWrite("worksheet extension list has no closing tag")
   result = base[0 ..< closePos] & sparklineExt & base[closePos ..< base.len]
 
-proc flushWorksheetExtensions(writer: XlStreamingWriter) =
+proc flushWorksheetExtensions(writer: XlsxStreamingWriter) =
   ## Emit the final worksheet `<extLst>` after `sheetData` has been closed.
   if not writer.hasRawExtensions and writer.sparklines.len == 0:
     return
@@ -819,8 +813,8 @@ proc flushWorksheetExtensions(writer: XlStreamingWriter) =
     "<extLst>" & sparklineExt & "</extLst>"
   writer.writeSheetElement(sekExtLst, xml)
 
-proc setSparklines*(writer: XlStreamingWriter,
-                    groups: seq[readerTypes.XlSparklineGroup]) =
+proc setSparklines*(writer: XlsxStreamingWriter,
+                    groups: seq[readerTypes.XlsxSparklineGroup]) =
   ## Write typed x14 sparkline groups in the final worksheet `<extLst>`.
   ##
   ## Non-default options, colours and source/destination pairs are serialized
@@ -835,7 +829,7 @@ proc setSparklines*(writer: XlStreamingWriter,
   writer.sparklines.add groups
 
 proc addPanePositionAttr(result: var string, name: string,
-                         value: readerTypes.XlPanePosition) =
+                         value: readerTypes.XlsxPanePosition) =
   result.add(' ')
   result.add(name)
   result.add("=\"")
@@ -846,18 +840,18 @@ proc addPanePositionAttr(result: var string, name: string,
   of readerTypes.xppBottomRight: result.add("bottomRight")
   result.add('"')
 
-proc addPaneStateAttr(result: var string, state: readerTypes.XlPaneState) =
+proc addPaneStateAttr(result: var string, state: readerTypes.XlsxPaneState) =
   case state
   of readerTypes.xpsNone: discard
   of readerTypes.xpsFrozen: result.add(" state=\"frozen\"")
   of readerTypes.xpsSplit: result.add(" state=\"split\"")
   of readerTypes.xpsFrozenSplit: result.add(" state=\"frozenSplit\"")
 
-proc hasPane(pane: readerTypes.XlPane): bool =
+proc hasPane(pane: readerTypes.XlsxPane): bool =
   pane.state != readerTypes.xpsNone or pane.xSplit >= 0 or
     pane.ySplit >= 0 or pane.topLeftCell.len > 0
 
-proc paneXml(pane: readerTypes.XlPane): string =
+proc paneXml(pane: readerTypes.XlsxPane): string =
   if not hasPane(pane):
     return ""
   result = newStringOfCap(128)
@@ -872,7 +866,7 @@ proc paneXml(pane: readerTypes.XlPane): string =
   addPaneStateAttr(result, pane.state)
   result.add("/>")
 
-proc selectionXml(selection: readerTypes.XlSelection): string =
+proc selectionXml(selection: readerTypes.XlsxSelection): string =
   result = newStringOfCap(80)
   result.add("<selection")
   if selection.hasPane:
@@ -887,7 +881,7 @@ proc selectionXml(selection: readerTypes.XlSelection): string =
     result.add('"')
   result.add("/>")
 
-proc sheetViewXml(view: readerTypes.XlSheetView): string =
+proc sheetViewXml(view: readerTypes.XlsxSheetView): string =
   result = newStringOfCap(192)
   result.add("<sheetView")
   addBoolAttr(result, "showFormulas", view.showFormulas, false)
@@ -918,8 +912,8 @@ proc sheetViewXml(view: readerTypes.XlSheetView): string =
     result.add selectionXml(selection)
   result.add("</sheetView>")
 
-proc writeSheetViews*(writer: XlStreamingWriter,
-                      views: openArray[readerTypes.XlSheetView]) =
+proc writeSheetViews*(writer: XlsxStreamingWriter,
+                      views: openArray[readerTypes.XlsxSheetView]) =
   ## Write typed worksheet views, including frozen or split panes.
   ##
   ## The fragment is emitted in the ECMA-376 `<sheetViews>` position, so it
@@ -936,7 +930,7 @@ proc writeSheetViews*(writer: XlStreamingWriter,
   fragment.add("</sheetViews>")
   writer.writeSheetElement(sekSheetViews, fragment)
 
-proc freezePanes*(writer: XlStreamingWriter, rows = 0, columns = 0,
+proc freezePanes*(writer: XlsxStreamingWriter, rows = 0, columns = 0,
                   topLeftCell = "") =
   ## Freeze `rows` top rows and/or `columns` left columns.
   ##
@@ -947,7 +941,7 @@ proc freezePanes*(writer: XlStreamingWriter, rows = 0, columns = 0,
     failWrite("freeze splits cannot be negative")
   if rows == 0 and columns == 0:
     failWrite("freezePanes needs at least one row or column")
-  var view: readerTypes.XlSheetView
+  var view: readerTypes.XlsxSheetView
   view.workbookViewId = 0
   view.pane.state = readerTypes.xpsFrozen
   view.pane.topLeftCell = topLeftCell
@@ -961,11 +955,11 @@ proc freezePanes*(writer: XlStreamingWriter, rows = 0, columns = 0,
     view.pane.activePane = readerTypes.xppTopRight
   else:
     view.pane.activePane = readerTypes.xppBottomLeft
-  view.selections.add readerTypes.XlSelection(
+  view.selections.add readerTypes.XlsxSelection(
     pane: view.pane.activePane, hasPane: true)
   writer.writeSheetViews([view])
 
-proc setOutlinePr*(writer: XlStreamingWriter, value: readerTypes.XlOutlinePr) =
+proc setOutlinePr*(writer: XlsxStreamingWriter, value: readerTypes.XlsxOutlinePr) =
   ## Write `<sheetPr><outlinePr>` with the outline summary settings.
   ##
   ## Attributes matching the ECMA-376 defaults are omitted. This must be
@@ -979,8 +973,8 @@ proc setOutlinePr*(writer: XlStreamingWriter, value: readerTypes.XlOutlinePr) =
   inner.add("/>")
   writer.writeSheetElement(sekSheetPr, "<sheetPr>" & inner & "</sheetPr>")
 
-proc setSheetFormatPr*(writer: XlStreamingWriter,
-                       value: readerTypes.XlSheetFormatPr) =
+proc setSheetFormatPr*(writer: XlsxStreamingWriter,
+                       value: readerTypes.XlsxSheetFormatPr) =
   ## Write `<sheetFormatPr>` with a default row height and outline depth.
   ##
   ## Negative values are omitted. Heights are written in points with the
@@ -1003,21 +997,21 @@ proc setSheetFormatPr*(writer: XlStreamingWriter,
   fragment.add("/>")
   writer.writeSheetElement(sekSheetFormatPr, fragment)
 
-proc orientationXml(value: readerTypes.XlOrientation): string =
+proc orientationXml(value: readerTypes.XlsxOrientation): string =
   case value
   of readerTypes.xoUnspecified: ""
   of readerTypes.xoDefault: "default"
   of readerTypes.xoPortrait: "portrait"
   of readerTypes.xoLandscape: "landscape"
 
-proc pageOrderXml(value: readerTypes.XlPageOrder): string =
+proc pageOrderXml(value: readerTypes.XlsxPageOrder): string =
   case value
   of readerTypes.xpoUnspecified: ""
   of readerTypes.xpoDownThenOver: "downThenOver"
   of readerTypes.xpoOverThenDown: "overThenDown"
 
-proc setPrintOptions*(writer: XlStreamingWriter,
-                      value: readerTypes.XlPrintOptions) =
+proc setPrintOptions*(writer: XlsxStreamingWriter,
+                      value: readerTypes.XlsxPrintOptions) =
   ## Write `<printOptions>` with the printable flags and centering.
   ##
   ## Attributes matching the ECMA-376 defaults are omitted. This element is
@@ -1033,8 +1027,8 @@ proc setPrintOptions*(writer: XlStreamingWriter,
   fragment.add("/>")
   writer.writeSheetElement(sekPrintOptions, fragment)
 
-proc setPageMargins*(writer: XlStreamingWriter,
-                     value: readerTypes.XlPageMargins) =
+proc setPageMargins*(writer: XlsxStreamingWriter,
+                     value: readerTypes.XlsxPageMargins) =
   ## Write `<pageMargins>` in inches. All six values must be non-negative.
   if writer.closed:
     failWrite("writer is closed")
@@ -1055,8 +1049,8 @@ proc setPageMargins*(writer: XlStreamingWriter,
   fragment.add("/>")
   writer.writeSheetElement(sekPageMargins, fragment)
 
-proc setPageSetup*(writer: XlStreamingWriter,
-                   value: readerTypes.XlPageSetup) =
+proc setPageSetup*(writer: XlsxStreamingWriter,
+                   value: readerTypes.XlsxPageSetup) =
   ## Write `<pageSetup>` settings.
   ##
   ## Negative integers and unspecified orientation or page order are omitted.
@@ -1105,8 +1099,8 @@ proc setPageSetup*(writer: XlStreamingWriter,
   fragment.add("/>")
   writer.writeSheetElement(sekPageSetup, fragment)
 
-proc setHeaderFooter*(writer: XlStreamingWriter,
-                      value: readerTypes.XlHeaderFooter) =
+proc setHeaderFooter*(writer: XlsxStreamingWriter,
+                      value: readerTypes.XlsxHeaderFooter) =
   ## Write `<headerFooter>` with decoded header and footer formatting codes.
   ##
   ## The text is escaped once, so a string such as `&C&"Arial"&12Page &P` is
@@ -1142,66 +1136,60 @@ proc setHeaderFooter*(writer: XlStreamingWriter,
   fragment.add("</headerFooter>")
   writer.writeSheetElement(sekHeaderFooter, fragment)
 
-proc sheetProtectionXml(p: readerTypes.XlStreamSheetProtection): string =
-  result = "<sheetProtection"
-  template addOptBool(name: string, v: Option[bool]) =
-    if v.isSome:
-      result.add(' ')
-      result.add(name)
-      result.add(if v.get: "=\"1\"" else: "=\"0\"")
-  addOptBool("sheet", p.sheet)
-  addOptBool("objects", p.objects)
-  addOptBool("scenarios", p.scenarios)
-  addOptBool("selectLockedCells", p.selectLockedCells)
-  addOptBool("selectUnlockedCells", p.selectUnlockedCells)
-  addOptBool("formatCells", p.formatCells)
-  addOptBool("formatColumns", p.formatColumns)
-  addOptBool("formatRows", p.formatRows)
-  addOptBool("insertColumns", p.insertColumns)
-  addOptBool("insertRows", p.insertRows)
-  addOptBool("insertHyperlinks", p.insertHyperlinks)
-  addOptBool("deleteColumns", p.deleteColumns)
-  addOptBool("deleteRows", p.deleteRows)
-  addOptBool("sort", p.sort)
-  addOptBool("autoFilter", p.autoFilter)
-  addOptBool("pivotTables", p.pivotTables)
-  if p.password.isSome and p.password.get.len > 0:
-    result.add(" password=\"")
-    addEscapedAttr(result, p.password.get)
-    result.add('"')
-  if p.algorithmName.isSome and p.algorithmName.get.len > 0:
-    result.add(" algorithmName=\"")
-    addEscapedAttr(result, p.algorithmName.get)
-    result.add('"')
-  if p.hashValue.isSome and p.hashValue.get.len > 0:
-    result.add(" hashValue=\"")
-    addEscapedAttr(result, p.hashValue.get)
-    result.add('"')
-  if p.saltValue.isSome and p.saltValue.get.len > 0:
-    result.add(" saltValue=\"")
-    addEscapedAttr(result, p.saltValue.get)
-    result.add('"')
-  if p.spinCount.isSome:
-    result.add(" spinCount=\"")
-    result.add($p.spinCount.get)
-    result.add('"')
-  result.add("/>")
+proc sheetProtectionXml(p: readerTypes.XlsxStreamSheetProtection): string =
+  ## Serialize `<sheetProtection>` from the allowed-action model. An allowed
+  ## editing action is written as `="0"`; a locked one is omitted (its default).
+  result = "<sheetProtection sheet=\"1\""
+  if p.objects: result.add " objects=\"1\""
+  if p.scenarios: result.add " scenarios=\"1\""
+  for action in ProtectedAction:
+    if action notin {paSelectLockedCells, paSelectUnlockedCells} and
+       action in p.allowed:
+      result.add ' '
+      result.add ooxmlAttribute(action)
+      result.add "=\"0\""
+    elif action in {paSelectLockedCells, paSelectUnlockedCells} and
+         action notin p.allowed:
+      result.add ' '
+      result.add ooxmlAttribute(action)
+      result.add "=\"1\""
+  if p.password.len > 0:
+    result.add " password=\""
+    addEscapedAttr(result, p.password)
+    result.add '"'
+  if p.algorithmName.len > 0:
+    result.add " algorithmName=\""
+    addEscapedAttr(result, p.algorithmName)
+    result.add '"'
+  if p.hashValue.len > 0:
+    result.add " hashValue=\""
+    addEscapedAttr(result, p.hashValue)
+    result.add '"'
+  if p.saltValue.len > 0:
+    result.add " saltValue=\""
+    addEscapedAttr(result, p.saltValue)
+    result.add '"'
+  if p.spinCount > 0:
+    result.add " spinCount=\""
+    result.add($p.spinCount)
+    result.add '"'
+  result.add "/>"
 
-proc setSheetProtection*(writer: XlStreamingWriter,
-                         protection: readerTypes.XlStreamSheetProtection) =
+proc setSheetProtection*(writer: XlsxStreamingWriter,
+                         protection: readerTypes.XlsxStreamSheetProtection) =
   ## Write `<sheetProtection>` in the schema-ordered worksheet position.
   if writer.closed:
     failWrite("writer is closed")
   writer.writeSheetElement(sekSheetProtection, sheetProtectionXml(protection))
 
-proc setWorkbookProtection*(writer: XlStreamingWriter,
-                            protection: readerTypes.XlStreamWorkbookProtection) =
+proc setWorkbookProtection*(writer: XlsxStreamingWriter,
+                            protection: readerTypes.XlsxStreamWorkbookProtection) =
   ## Write `<workbookProtection>` in `xl/workbook.xml` on close.
   if writer.closed:
     failWrite("writer is closed")
   writer.workbookProtection = some(protection)
 
-proc filterOperatorXml(value: readerTypes.XlFilterOperator): string =
+proc filterOperatorXml(value: readerTypes.XlsxFilterOperator): string =
   case value
   of readerTypes.xfoEqual: "equal"
   of readerTypes.xfoNotEqual: "notEqual"
@@ -1210,7 +1198,7 @@ proc filterOperatorXml(value: readerTypes.XlFilterOperator): string =
   of readerTypes.xfoGreaterThanOrEqual: "greaterThanOrEqual"
   of readerTypes.xfoLessThanOrEqual: "lessThanOrEqual"
 
-proc filterValuesXml(values: readerTypes.XlFilterValues): string =
+proc filterValuesXml(values: readerTypes.XlsxFilterValues): string =
   result = newStringOfCap(values.values.len * 24 + 16)
   result.add("<filters")
   if values.blank:
@@ -1222,7 +1210,7 @@ proc filterValuesXml(values: readerTypes.XlFilterValues): string =
     result.add("\"/>")
   result.add("</filters>")
 
-proc customFiltersXml(value: readerTypes.XlCustomFilters): string =
+proc customFiltersXml(value: readerTypes.XlsxCustomFilters): string =
   result = newStringOfCap(value.filters.len * 48 + 24)
   result.add("<customFilters")
   if value.useAnd:
@@ -1236,7 +1224,7 @@ proc customFiltersXml(value: readerTypes.XlCustomFilters): string =
     result.add("\"/>")
   result.add("</customFilters>")
 
-proc filterColumnXml(column: readerTypes.XlFilterColumn): string =
+proc filterColumnXml(column: readerTypes.XlsxFilterColumn): string =
   result = newStringOfCap(96)
   result.add("<filterColumn colId=\"")
   result.add($column.colId)
@@ -1262,10 +1250,10 @@ proc filterColumnXml(column: readerTypes.XlFilterColumn): string =
     result.add body
     result.add("</filterColumn>")
 
-proc sheetQualifier(writer: XlStreamingWriter): string =
+proc sheetQualifier(writer: XlsxStreamingWriter): string =
   "'" & writer.sheetName.replace("'", "''") & "'!"
 
-proc addDefinedName(writer: XlStreamingWriter, name, value: string,
+proc addDefinedName(writer: XlsxStreamingWriter, name, value: string,
                     sheetIndex: int, hidden: bool) =
   for i in 0 ..< writer.definedNames.len:
     if writer.definedNames[i].name == name and
@@ -1273,11 +1261,11 @@ proc addDefinedName(writer: XlStreamingWriter, name, value: string,
       writer.definedNames[i].value = value
       writer.definedNames[i].hidden = hidden
       return
-  writer.definedNames.add readerTypes.XlDefinedName(
+  writer.definedNames.add readerTypes.XlsxDefinedName(
     name: name, value: value, sheetIndex: sheetIndex, hidden: hidden)
 
-proc setDefinedNames*(writer: XlStreamingWriter,
-                      names: openArray[readerTypes.XlDefinedName]) =
+proc setDefinedNames*(writer: XlsxStreamingWriter,
+                      names: openArray[readerTypes.XlsxDefinedName]) =
   ## Add `names` to the workbook's defined names.
   ##
   ## A streaming workbook has one worksheet, so `sheetIndex` must be `-1`
@@ -1294,7 +1282,7 @@ proc setDefinedNames*(writer: XlStreamingWriter,
   for item in names:
     writer.addDefinedName(item.name, item.value, item.sheetIndex, item.hidden)
 
-proc absoluteRangeText(rng: readerTypes.XlCellRange): string =
+proc absoluteRangeText(rng: readerTypes.XlsxCellRange): string =
   ## Absolute A1 reference for a parsed range, as used by built-in names.
   result = "$" & columnName(rng.firstCol + 1) & "$" & $(rng.firstRow + 1)
   if rng.lastRow != rng.firstRow or rng.lastCol != rng.firstCol:
@@ -1303,7 +1291,7 @@ proc absoluteRangeText(rng: readerTypes.XlCellRange): string =
     result.add('$')
     result.add $(rng.lastRow + 1)
 
-proc validPrintRange(range: readerTypes.XlCellRange): bool =
+proc validPrintRange(range: readerTypes.XlsxCellRange): bool =
   range.firstRow >= 0 and range.firstCol >= 0 and
     range.lastRow >= range.firstRow and range.lastCol >= range.firstCol and
     range.lastRow < MaxExcelRows and range.lastCol < MaxExcelColumns
@@ -1343,8 +1331,8 @@ proc validTitleReference(value: string): bool =
   else:
     result = false
 
-proc setPrintArea*(writer: XlStreamingWriter,
-                   ranges: openArray[readerTypes.XlCellRange]) =
+proc setPrintArea*(writer: XlsxStreamingWriter,
+                   ranges: openArray[readerTypes.XlsxCellRange]) =
   ## Define the worksheet print area with absolute A1 ranges.
   ##
   ## Each range is validated against the Excel sheet limits and qualified with
@@ -1364,7 +1352,7 @@ proc setPrintArea*(writer: XlStreamingWriter,
     value.add(absoluteRangeText(range))
   writer.addDefinedName("_xlnm.Print_Area", value, 0, true)
 
-proc setPrintTitles*(writer: XlStreamingWriter, rows, columns: string) =
+proc setPrintTitles*(writer: XlsxStreamingWriter, rows, columns: string) =
   ## Define repeat rows and columns for printing.
   ##
   ## Both arguments accept comma-separated absolute references such as
@@ -1392,7 +1380,7 @@ proc setPrintTitles*(writer: XlStreamingWriter, rows, columns: string) =
     value.add(reference)
   writer.addDefinedName("_xlnm.Print_Titles", value, 0, true)
 
-proc validationTypeXml(value: readerTypes.XlDataValidationType): string =
+proc validationTypeXml(value: readerTypes.XlsxDataValidationType): string =
   case value
   of readerTypes.xdvNone: ""
   of readerTypes.xdvWhole: "whole"
@@ -1403,7 +1391,7 @@ proc validationTypeXml(value: readerTypes.XlDataValidationType): string =
   of readerTypes.xdvList: "list"
   of readerTypes.xdvCustom: "custom"
 
-proc validationOperatorXml(value: readerTypes.XlDataValidationOperator): string =
+proc validationOperatorXml(value: readerTypes.XlsxDataValidationOperator): string =
   case value
   of readerTypes.xdvoNone: ""
   of readerTypes.xdvoBetween: "between"
@@ -1415,7 +1403,7 @@ proc validationOperatorXml(value: readerTypes.XlDataValidationOperator): string 
   of readerTypes.xdvoGreaterThanOrEqual: "greaterThanOrEqual"
   of readerTypes.xdvoLessThanOrEqual: "lessThanOrEqual"
 
-proc validationErrorStyleXml(value: readerTypes.XlDataValidationErrorStyle): string =
+proc validationErrorStyleXml(value: readerTypes.XlsxDataValidationErrorStyle): string =
   case value
   of readerTypes.xdveStop: "stop"
   of readerTypes.xdveWarning: "warning"
@@ -1429,7 +1417,7 @@ proc addTextAttr(result: var string, name, value: string) =
     addEscapedAttr(result, value)
     result.add('"')
 
-proc dataValidationXml(validation: readerTypes.XlDataValidation): string =
+proc dataValidationXml(validation: readerTypes.XlsxDataValidation): string =
   result = newStringOfCap(160 + validation.sqref.len + validation.formula1.len +
                           validation.formula2.len)
   result.add("<dataValidation")
@@ -1479,8 +1467,8 @@ proc dataValidationXml(validation: readerTypes.XlDataValidation): string =
     result.add body
     result.add("</dataValidation>")
 
-proc setDataValidations*(writer: XlStreamingWriter,
-                         validations: openArray[readerTypes.XlDataValidation]) =
+proc setDataValidations*(writer: XlsxStreamingWriter,
+                         validations: openArray[readerTypes.XlsxDataValidation]) =
   ## Write typed worksheet data validation rules.
   ##
   ## One `<dataValidations>` element is emitted in its ECMA-376 position after
@@ -1505,7 +1493,7 @@ proc setDataValidations*(writer: XlStreamingWriter,
             "</dataValidations>"
   writer.writeSheetElement(sekDataValidations, xml)
 
-proc cfTypeXml(rule: readerTypes.XlCfRule): string =
+proc cfTypeXml(rule: readerTypes.XlsxCfRule): string =
   case rule.kind
   of readerTypes.xcfUnknown: rule.typeText
   of readerTypes.xcfCellIs: "cellIs"
@@ -1519,7 +1507,7 @@ proc cfTypeXml(rule: readerTypes.XlCfRule): string =
   of readerTypes.xcfUniqueValues: "uniqueValues"
   of readerTypes.xcfContainsText: "containsText"
 
-proc cfOperatorXml(rule: readerTypes.XlCfRule): string =
+proc cfOperatorXml(rule: readerTypes.XlsxCfRule): string =
   case rule.operator
   of readerTypes.xcfopNone: rule.operatorText
   of readerTypes.xcfopBetween: "between"
@@ -1535,7 +1523,7 @@ proc cfOperatorXml(rule: readerTypes.XlCfRule): string =
   of readerTypes.xcfopBeginsWith: "beginsWith"
   of readerTypes.xcfopEndsWith: "endsWith"
 
-proc cfvoTypeXml(cfvo: readerTypes.XlCfvo): string =
+proc cfvoTypeXml(cfvo: readerTypes.XlsxCfvo): string =
   case cfvo.kind
   of readerTypes.xcfvoNone: cfvo.typeText
   of readerTypes.xcfvoNum: "num"
@@ -1547,7 +1535,7 @@ proc cfvoTypeXml(cfvo: readerTypes.XlCfvo): string =
   of readerTypes.xcfvoAutoMin: "autoMin"
   of readerTypes.xcfvoAutoMax: "autoMax"
 
-proc cfvoXml(cfvo: readerTypes.XlCfvo): string =
+proc cfvoXml(cfvo: readerTypes.XlsxCfvo): string =
   result = "<cfvo"
   let kind = cfvoTypeXml(cfvo)
   if kind.len > 0:
@@ -1560,7 +1548,7 @@ proc cfvoXml(cfvo: readerTypes.XlCfvo): string =
     result.add('"')
   result.add("/>")
 
-proc cfColorXml(color: readerTypes.XlCfColor): string =
+proc cfColorXml(color: readerTypes.XlsxCfColor): string =
   result = "<color"
   addTextAttr(result, "rgb", color.rgb)
   addTextAttr(result, "theme", color.theme)
@@ -1568,17 +1556,17 @@ proc cfColorXml(color: readerTypes.XlCfColor): string =
   addTextAttr(result, "tint", color.tint)
   result.add("/>")
 
-proc colorScaleXml(scale: readerTypes.XlCfColorScale): string =
+proc colorScaleXml(scale: readerTypes.XlsxCfColorScale): string =
   result = "<colorScale>"
   for cfvo in scale.cfvos: result.add cfvoXml(cfvo)
   for color in scale.colors: result.add cfColorXml(color)
   result.add("</colorScale>")
 
-proc hasCfColor(color: readerTypes.XlCfColor): bool =
+proc hasCfColor(color: readerTypes.XlsxCfColor): bool =
   color.rgb.len > 0 or color.theme.len > 0 or color.indexed.len > 0 or
     color.tint.len > 0
 
-proc dataBarXml(bar: readerTypes.XlCfDataBar): string =
+proc dataBarXml(bar: readerTypes.XlsxCfDataBar): string =
   result = "<dataBar"
   if not bar.showValue: result.add(" showValue=\"0\"")
   result.add('>')
@@ -1586,7 +1574,7 @@ proc dataBarXml(bar: readerTypes.XlCfDataBar): string =
   if hasCfColor(bar.color): result.add cfColorXml(bar.color)
   result.add("</dataBar>")
 
-proc iconSetXml(icons: readerTypes.XlCfIconSet): string =
+proc iconSetXml(icons: readerTypes.XlsxCfIconSet): string =
   result = "<iconSet"
   if icons.iconSet.len > 0:
     result.add(" iconSet=\"")
@@ -1598,7 +1586,7 @@ proc iconSetXml(icons: readerTypes.XlCfIconSet): string =
   for cfvo in icons.cfvos: result.add cfvoXml(cfvo)
   result.add("</iconSet>")
 
-proc cfRuleXml(rule: readerTypes.XlCfRule): string =
+proc cfRuleXml(rule: readerTypes.XlsxCfRule): string =
   let typeName = cfTypeXml(rule)
   if typeName.len == 0:
     failWrite("conditional formatting rule needs a type")
@@ -1651,7 +1639,7 @@ proc cfRuleXml(rule: readerTypes.XlCfRule): string =
     result.add body
     result.add("</cfRule>")
 
-proc supportedCfRule(rule: readerTypes.XlCfRule): bool =
+proc supportedCfRule(rule: readerTypes.XlsxCfRule): bool =
   case rule.kind
   of readerTypes.xcfCellIs, readerTypes.xcfExpression,
      readerTypes.xcfColorScale, readerTypes.xcfDataBar,
@@ -1660,9 +1648,9 @@ proc supportedCfRule(rule: readerTypes.XlCfRule): bool =
      readerTypes.xcfUniqueValues, readerTypes.xcfContainsText: true
   else: false
 
-proc setConditionalFormatting*(writer: XlStreamingWriter,
+proc setConditionalFormatting*(writer: XlsxStreamingWriter,
                                formats: openArray[
-                                 readerTypes.XlConditionalFormatting]) =
+                                 readerTypes.XlsxConditionalFormatting]) =
   ## Write typed worksheet conditional formatting rules.
   ##
   ## Each `<conditionalFormatting>` is buffered in its ECMA-376 position after
@@ -1708,7 +1696,7 @@ proc setConditionalFormatting*(writer: XlStreamingWriter,
     body.add("</conditionalFormatting>")
   writer.writeSheetElement(sekConditionalFormatting, body)
 
-proc setWorksheetExtensions*(writer: XlStreamingWriter, xml: string) =
+proc setWorksheetExtensions*(writer: XlsxStreamingWriter, xml: string) =
   ## Set a raw worksheet-level `<extLst>` fragment for the final schema slot.
   ##
   ## This preserves x14 conditional formatting and other opaque extensions
@@ -1723,7 +1711,7 @@ proc setWorksheetExtensions*(writer: XlStreamingWriter, xml: string) =
   writer.rawExtensions = xml
   writer.hasRawExtensions = true
 
-proc autoFilterXml(filter: readerTypes.XlAutoFilter): string =
+proc autoFilterXml(filter: readerTypes.XlsxAutoFilter): string =
   result = newStringOfCap(160)
   result.add("<autoFilter ref=\"")
   addEscapedAttr(result, filter.range.reference)
@@ -1743,8 +1731,8 @@ proc autoFilterXml(filter: readerTypes.XlAutoFilter): string =
     result.add body
     result.add("</autoFilter>")
 
-proc setAutoFilter*(writer: XlStreamingWriter,
-                    filter: readerTypes.XlAutoFilter) =
+proc setAutoFilter*(writer: XlsxStreamingWriter,
+                    filter: readerTypes.XlsxAutoFilter) =
   ## Write a typed worksheet autoFilter and its hidden workbook defined name.
   ##
   ## The fragment is buffered in the ECMA-376 `<autoFilter>` position after
@@ -1770,7 +1758,7 @@ proc setAutoFilter*(writer: XlStreamingWriter,
   writer.addDefinedName("_xlnm._FilterDatabase",
     writer.sheetQualifier & absoluteRangeText(filter.range), 0, true)
 
-proc tableColumnXml(column: readerTypes.XlTableColumn): string =
+proc tableColumnXml(column: readerTypes.XlsxTableColumn): string =
   result = newStringOfCap(64 + column.name.len)
   result.add("<tableColumn")
   addIntAttr(result, "id", column.id)
@@ -1779,7 +1767,7 @@ proc tableColumnXml(column: readerTypes.XlTableColumn): string =
   addTextAttr(result, "totalsRowLabel", column.totalsRowLabel)
   result.add("/>")
 
-proc tableXml(table: readerTypes.XlTable): string =
+proc tableXml(table: readerTypes.XlsxTable): string =
   result = newStringOfCap(256 + 64 * table.columns.len)
   result.add(XmlHeader & "<table xmlns=\"" & MainNamespace & "\"")
   addIntAttr(result, "id", table.id)
@@ -1818,19 +1806,19 @@ proc validTableReference(value: string): bool =
   result = colon > 0 and colon < value.high and
     value[0 ..< colon].strip.len > 0 and value[colon + 1 .. ^1].strip.len > 0
 
-proc allocRelId(writer: XlStreamingWriter): string =
+proc allocRelId(writer: XlsxStreamingWriter): string =
   ## Allocate the next unique worksheet relationship id.
   inc writer.relCount
   result = "rId" & $writer.relCount
 
-proc setTables*(writer: XlStreamingWriter,
-                tables: openArray[readerTypes.XlTable]) =
+proc setTables*(writer: XlsxStreamingWriter,
+                tables: openArray[readerTypes.XlsxTable]) =
   ## Write typed worksheet tables and their OPC parts.
   ##
   ## Each table is emitted as `xl/tables/tableN.xml`, related from
   ## `xl/worksheets/_rels/sheet1.xml.rels` and listed in one schema-ordered
   ## `<tableParts count="N">` element. The caller does not control part names;
-  ## `XlTable.partName` is ignored. References, names and column names are
+  ## `XlsxTable.partName` is ignored. References, names and column names are
   ## escaped once. Table ids and names must be unique, and column names must be
   ## unique within a table (case-insensitively). Call this before `close`.
   if writer.closed:
@@ -1876,12 +1864,12 @@ proc setTables*(writer: XlStreamingWriter,
   writer.writeSheetElement(sekTableParts, fragment)
   for i, table in tables:
     writer.tables.add table
-    writer.rels.add XlSheetRelationship(
+    writer.rels.add XlsxSheetRelationship(
       id: relIds[i],
       kind: DocumentRelationships & "/table",
       target: "../tables/table" & $(writer.tables.len) & ".xml")
 
-proc sheetRelsXml(rels: seq[XlSheetRelationship]): string =
+proc sheetRelsXml(rels: seq[XlsxSheetRelationship]): string =
   result = newStringOfCap(128 + 160 * rels.len)
   result.add(XmlHeader & "<Relationships xmlns=\"" & RelationshipsNamespace &
              "\">")
@@ -1930,7 +1918,7 @@ proc validateCommentFragment(xml, expected: string) =
      xml.find("<?") >= 0:
     failWrite("comment fragment must be a raw <" & expected & "> element")
 
-proc commentAuthors(comments: openArray[readerTypes.XlComment]): seq[string] =
+proc commentAuthors(comments: openArray[readerTypes.XlsxComment]): seq[string] =
   ## Build the `<authors>` list from stable, consistent author ids.
   var maxId = -1
   for comment in comments:
@@ -1955,7 +1943,7 @@ proc commentAuthors(comments: openArray[readerTypes.XlComment]): seq[string] =
     if not assigned[i]:
       failWrite("missing author for authorId " & $i)
 
-proc commentsXml(comments: openArray[readerTypes.XlComment]): string =
+proc commentsXml(comments: openArray[readerTypes.XlsxComment]): string =
   let authors = commentAuthors(comments)
   result = newStringOfCap(512 + 128 * comments.len)
   result.add(XmlHeader & "<comments xmlns=\"" & MainNamespace &
@@ -1986,7 +1974,7 @@ proc commentsXml(comments: openArray[readerTypes.XlComment]): string =
     result.add("</comment>")
   result.add("</commentList></comments>")
 
-proc fallbackShapeXml(comment: readerTypes.XlComment, index: int): string =
+proc fallbackShapeXml(comment: readerTypes.XlsxComment, index: int): string =
   let position = commentPosition(comment.reference)
   if position.row < 0 or position.col < 0:
     failWrite("comment needs a valid A1 reference: " & comment.reference)
@@ -2008,7 +1996,7 @@ proc fallbackShapeXml(comment: readerTypes.XlComment, index: int): string =
     $position.row & "</x:Row><x:Column>" & $position.col &
     "</x:Column></x:ClientData></v:shape>"
 
-proc vmlDrawingXml(comments: openArray[readerTypes.XlComment]): string =
+proc vmlDrawingXml(comments: openArray[readerTypes.XlsxComment]): string =
   result = newStringOfCap(512 + 512 * comments.len)
   result.add("<xml xmlns:v=\"" & VmlNamespaceV & "\"\n xmlns:o=\"" &
     VmlNamespaceO & "\"\n xmlns:x=\"" & VmlNamespaceX & "\">\n" &
@@ -2030,8 +2018,8 @@ proc vmlDrawingXml(comments: openArray[readerTypes.XlComment]): string =
       result.add fallbackShapeXml(comment, i)
   result.add("</xml>")
 
-proc setComments*(writer: XlStreamingWriter,
-                  comments: openArray[readerTypes.XlComment]) =
+proc setComments*(writer: XlsxStreamingWriter,
+                  comments: openArray[readerTypes.XlsxComment]) =
   ## Write legacy notes, their VML drawing and the package bookkeeping.
   ##
   ## The setter emits one `xl/comments1.xml` part, one
@@ -2058,11 +2046,11 @@ proc setComments*(writer: XlStreamingWriter,
   discard commentAuthors(comments)
 
   let legacyId = writer.allocRelId()
-  writer.rels.add XlSheetRelationship(
+  writer.rels.add XlsxSheetRelationship(
     id: legacyId, kind: DocumentRelationships & "/vmlDrawing",
     target: "../drawings/vmlDrawing1.vml")
   let commentsId = writer.allocRelId()
-  writer.rels.add XlSheetRelationship(
+  writer.rels.add XlsxSheetRelationship(
     id: commentsId, kind: DocumentRelationships & "/comments",
     target: "../comments1.xml")
   writer.writeSheetElement(sekLegacyDrawing,
@@ -2071,7 +2059,7 @@ proc setComments*(writer: XlStreamingWriter,
   for comment in comments:
     writer.comments.add comment
 
-proc mediaExtension(image: readerTypes.XlImage): string =
+proc mediaExtension(image: readerTypes.XlsxImage): string =
   ## Derive a safe lowercase media extension from a part name or MIME type.
   if image.mediaPart.len > 0:
     let slash = image.mediaPart.rfind('/')
@@ -2092,7 +2080,7 @@ proc mediaExtension(image: readerTypes.XlImage): string =
     if not (character in {'a' .. 'z', '0' .. '9'}):
       failWrite("invalid image media extension: " & result)
 
-proc mediaTypeFor(image: readerTypes.XlImage, extension: string): string =
+proc mediaTypeFor(image: readerTypes.XlsxImage, extension: string): string =
   ## Resolve the content type used for an emitted media part.
   if image.mediaType.len > 0:
     result = image.mediaType.toLowerAscii
@@ -2108,7 +2096,7 @@ proc mediaTypeFor(image: readerTypes.XlImage, extension: string): string =
   if result.len == 0:
     failWrite("cannot determine image media type for ." & extension)
 
-proc imageExtentFor(image: readerTypes.XlImage): tuple[width, height: int64] =
+proc imageExtentFor(image: readerTypes.XlsxImage): tuple[width, height: int64] =
   ## Use typed extents when present, otherwise derive them from the header.
   if image.anchor.width > 0 and image.anchor.height > 0:
     result.width = image.anchor.width
@@ -2124,7 +2112,7 @@ proc imageExtentFor(image: readerTypes.XlImage): tuple[width, height: int64] =
   if result.width <= 0 or result.height <= 0:
     failWrite("image extent must be positive")
 
-proc imageOrigin(image: readerTypes.XlImage): tuple[x, y: int64] =
+proc imageOrigin(image: readerTypes.XlsxImage): tuple[x, y: int64] =
   ## Use explicit EMU coordinates, or default cell geometry for cell anchors.
   if image.anchor.posX >= 0 and image.anchor.posY >= 0:
     result.x = image.anchor.posX
@@ -2147,7 +2135,7 @@ proc imageOrigin(image: readerTypes.XlImage): tuple[x, y: int64] =
   else:
     failWrite("unsupported image anchor kind")
 
-proc validateImageAnchor(image: readerTypes.XlImage) =
+proc validateImageAnchor(image: readerTypes.XlsxImage) =
   ## Validate anchor coordinates before any relationship id is allocated.
   case image.anchor.kind
   of readerTypes.xiakTwoCell:
@@ -2180,7 +2168,7 @@ proc addImagePoint(result: var string, name: string, col, row: int,
              $colOffset & "</xdr:colOff><xdr:row>" & $row & "</xdr:row>" &
              "<xdr:rowOff>" & $rowOffset & "</xdr:rowOff></xdr:" & name & ">")
 
-proc addImagePicture(result: var string, image: readerTypes.XlImage, id: int,
+proc addImagePicture(result: var string, image: readerTypes.XlsxImage, id: int,
                      relId: string, origin: tuple[x, y: int64],
                      extent: tuple[width, height: int64]) =
   ## Append the common `<xdr:pic>` subtree of a drawing anchor.
@@ -2201,14 +2189,14 @@ proc addImagePicture(result: var string, image: readerTypes.XlImage, id: int,
              "\"/></a:xfrm><a:prstGeom prst=\"rect\"><a:avLst/>" &
              "</a:prstGeom></xdr:spPr></xdr:pic>")
 
-proc setImages*(writer: XlStreamingWriter,
-                images: openArray[readerTypes.XlImage]) =
+proc setImages*(writer: XlsxStreamingWriter,
+                images: openArray[readerTypes.XlsxImage]) =
   ## Write pictures, their drawing part and the package bookkeeping.
   ##
   ## Each image becomes `xl/media/imageN.ext`, related from
   ## `xl/drawings/drawing1.xml` and listed in one schema-ordered `<drawing>`
   ## element. Two-cell, one-cell and absolute anchors are supported; extents
-  ## come from `XlImageAnchor` or, when absent, from `imageSize(data)` at 96
+  ## come from `XlsxImageAnchor` or, when absent, from `imageSize(data)` at 96
   ## DPI. Cell anchors without explicit EMU offsets use default Excel column
   ## and row sizes. The caller does not control part names. Call this before
   ## `close`; relationship ids are shared with `setTables` and `setComments`.
@@ -2229,7 +2217,7 @@ proc setImages*(writer: XlStreamingWriter,
 
   if writer.images.len == 0 and writer.charts.len == 0:
     let drawingId = writer.allocRelId()
-    writer.rels.add XlSheetRelationship(
+    writer.rels.add XlsxSheetRelationship(
       id: drawingId, kind: DocumentRelationships & "/drawing",
       target: "../drawings/drawing1.xml")
     writer.writeSheetElement(sekDrawing,
@@ -2240,14 +2228,14 @@ proc setImages*(writer: XlStreamingWriter,
     writer.imageExtensions.add extensions[i]
     writer.imageMediaTypes.add mediaTypes[i]
 
-proc addChartTitle(result: var string, chart: readerTypes.XlChart) =
+proc addChartTitle(result: var string, chart: readerTypes.XlsxChart) =
   result.add("<c:title><c:tx><c:rich><a:bodyPr/><a:lstStyle/><a:p>" &
              "<a:pPr><a:defRPr/></a:pPr><a:r><a:rPr lang=\"en-US\"/><a:t>")
   addEscapedText(result, chart.title)
   result.add("</a:t></a:r></a:p></c:rich></c:tx><c:layout/>" &
              "<c:overlay val=\"0\"/></c:title><c:autoTitleDeleted val=\"0\"/>")
 
-proc addChartSeries(result: var string, series: readerTypes.XlChartSeries,
+proc addChartSeries(result: var string, series: readerTypes.XlsxChartSeries,
                     index: int) =
   result.add("<c:ser><c:idx val=\"" & $index & "\"/><c:order val=\"" &
              $index & "\"/>")
@@ -2266,7 +2254,7 @@ proc addChartSeries(result: var string, series: readerTypes.XlChartSeries,
   addEscapedText(result, series.valueRef)
   result.add("</c:f></c:numRef></c:val></c:ser>")
 
-proc chartXml(chart: readerTypes.XlChart): string =
+proc chartXml(chart: readerTypes.XlsxChart): string =
   ## Serialize one chart with the schema-ordered elements Excel expects.
   let chartElement =
     case chart.chartType
@@ -2316,8 +2304,8 @@ proc chartXml(chart: readerTypes.XlChart): string =
              "<c:plotVisOnly val=\"1\"/><c:dispBlanksAs val=\"gap\"/>" &
              "</c:chart></c:chartSpace>")
 
-proc chartDrawingXml(charts: openArray[readerTypes.XlChart],
-                     images: openArray[readerTypes.XlImage]): string =
+proc chartDrawingXml(charts: openArray[readerTypes.XlsxChart],
+                     images: openArray[readerTypes.XlsxImage]): string =
   ## Serialize pictures and chart frames into one schema-ordered drawing part.
   result = newStringOfCap(512 + 1024 * (charts.len + images.len))
   result.add(XmlHeader & "<xdr:wsDr xmlns:xdr=\"" & DrawingNamespace &
@@ -2414,7 +2402,7 @@ proc chartDrawingXml(charts: openArray[readerTypes.XlChart],
     else: discard
   result.add("</xdr:wsDr>")
 
-proc chartDrawingRelsXml(images: openArray[readerTypes.XlImage],
+proc chartDrawingRelsXml(images: openArray[readerTypes.XlsxImage],
                          extensions: openArray[string],
                          chartCount: int): string =
   result = newStringOfCap(128 + 160 * (images.len + chartCount))
@@ -2430,8 +2418,8 @@ proc chartDrawingRelsXml(images: openArray[readerTypes.XlImage],
                "Target=\"../charts/chart" & $(i + 1) & ".xml\"/>")
   result.add("</Relationships>")
 
-proc setCharts*(writer: XlStreamingWriter,
-                charts: openArray[readerTypes.XlChart]) =
+proc setCharts*(writer: XlsxStreamingWriter,
+                charts: openArray[readerTypes.XlsxChart]) =
   ## Write bar/column, line, pie and scatter charts with their drawing part.
   ##
   ## Charts and images share `xl/drawings/drawing1.xml` and one schema-ordered
@@ -2458,7 +2446,7 @@ proc setCharts*(writer: XlStreamingWriter,
 
   if writer.images.len == 0 and writer.charts.len == 0:
     let drawingId = writer.allocRelId()
-    writer.rels.add XlSheetRelationship(
+    writer.rels.add XlsxSheetRelationship(
       id: drawingId, kind: DocumentRelationships & "/drawing",
       target: "../drawings/drawing1.xml")
     writer.writeSheetElement(sekDrawing,
@@ -2467,30 +2455,30 @@ proc setCharts*(writer: XlStreamingWriter,
   for chart in charts:
     writer.charts.add chart
 
-proc writeSheetChunk(writer: XlStreamingWriter, chunk: string) =
+proc writeSheetChunk(writer: XlsxStreamingWriter, chunk: string) =
   if writer.options.compression:
     writer.deflatedSheet.writeChunk(chunk)
   else:
     writer.sheet.writeChunk(chunk)
 
-proc finishSheetEntry(writer: XlStreamingWriter) =
+proc finishSheetEntry(writer: XlsxStreamingWriter) =
   if writer.options.compression:
     writer.deflatedSheet.finishEntry()
   else:
     writer.sheet.finishEntry()
 
-proc flushBuffer(writer: XlStreamingWriter) =
+proc flushBuffer(writer: XlsxStreamingWriter) =
   if writer.buffer.len > 0:
     writer.writeSheetChunk(writer.buffer)
     writer.buffer.setLen(0)
 
-proc appendBuffer(writer: XlStreamingWriter, chunk: string) =
+proc appendBuffer(writer: XlsxStreamingWriter, chunk: string) =
   writer.buffer.add(chunk)
   if writer.buffer.len >= writer.options.chunkSize:
     writer.flushBuffer()
 
 proc openStreamingWriter*(path: string, sheetName = "Sheet1",
-                          options = defaultWriteOptions()): XlStreamingWriter =
+                          options = defaultWriteOptions()): XlsxStreamingWriter =
   ## Create a new workbook at `path` and start its only worksheet.
   ##
   ## Rows must be written with increasing numbers. Call `close` to finish the
@@ -2498,7 +2486,7 @@ proc openStreamingWriter*(path: string, sheetName = "Sheet1",
   if options.chunkSize <= 0:
     failWrite("chunkSize must be positive")
   validateSheetName(sheetName)
-  result = XlStreamingWriter(
+  result = XlsxStreamingWriter(
     zip: openZipWriter(path),
     options: options,
     sheetName: sheetName,
@@ -2518,18 +2506,18 @@ proc openStreamingWriter*(path: string, sheetName = "Sheet1",
     except IOError as ex:
       failWrite("cannot create shared strings file: " & ex.msg)
 
-proc registerStyle*(writer: XlStreamingWriter, style: XlStyle): int =
-  ## Register `style` and return the `cellXfs` id to put in `XlWriteCell.style`.
+proc registerStyle*(writer: XlsxStreamingWriter, style: Style): int =
+  ## Register `style` and return the `cellXfs` id to put in `XlsxWriteCell.style`.
   ##
-  ## With `XlWriteOptions.stylesDocument` this reuses an equal existing record
+  ## With `XlsxWriteOptions.stylesDocument` this reuses an equal existing record
   ## and appends to that document; otherwise it uses the local format registry.
   if writer.options.stylesDocument != nil:
     writer.options.stylesDocument.registerStyle(style)
   else:
     writer.registry.registerFormat(style)
 
-proc beginRow*(writer: XlStreamingWriter, row: int,
-               options: XlWriteRowOptions) =
+proc beginRow*(writer: XlsxStreamingWriter, row: int,
+               options: XlsxWriteRowOptions) =
   ## Start row `row` with presentation `options`.
   ##
   ## The row must be greater than every previous row. A positive height is
@@ -2567,12 +2555,12 @@ proc beginRow*(writer: XlStreamingWriter, row: int,
   writer.activeRow = row
   writer.lastColumn = 0
 
-proc beginRow*(writer: XlStreamingWriter, row: int, height = 0.0) =
+proc beginRow*(writer: XlsxStreamingWriter, row: int, height = 0.0) =
   ## Start row `row` with an optional height in points.
-  ## Use the `XlWriteRowOptions` overload for hidden or outlined rows.
-  writer.beginRow(row, XlWriteRowOptions(height: height))
+  ## Use the `XlsxWriteRowOptions` overload for hidden or outlined rows.
+  writer.beginRow(row, XlsxWriteRowOptions(height: height))
 
-proc endRow*(writer: XlStreamingWriter) =
+proc endRow*(writer: XlsxStreamingWriter) =
   ## Finish the row started by `beginRow`.
   if writer.closed or writer.activeRow == 0:
     failWrite("no row is open")
@@ -2581,7 +2569,7 @@ proc endRow*(writer: XlStreamingWriter) =
   writer.activeRow = 0
   writer.lastColumn = 0
 
-proc appendSharedString(writer: XlStreamingWriter, value: string): int =
+proc appendSharedString(writer: XlsxStreamingWriter, value: string): int =
   var fragment = newStringOfCap(value.len + 64)
   fragment.add("<si><t")
   if needsPreserve(value):
@@ -2596,7 +2584,7 @@ proc appendSharedString(writer: XlStreamingWriter, value: string): int =
   result = writer.stringCount
   inc writer.stringCount
 
-proc appendSharedString(writer: XlStreamingWriter, runs: XlRiches): int =
+proc appendSharedString(writer: XlsxStreamingWriter, runs: RichTexts): int =
   var fragment = serializeRichText(runs, "si")
   try:
     writer.stringFile.write(fragment)
@@ -2624,7 +2612,7 @@ proc isValidA1Ref(value: string): bool =
     if not parseOne(): return false
   result = i == value.len
 
-proc isLargeInteger(cell: XlWriteCell): bool {.inline.} =
+proc isLargeInteger(cell: XlsxWriteCell): bool {.inline.} =
   if not cell.hasInteger:
     return false
   if cell.integerText.len > 0:
@@ -2632,16 +2620,16 @@ proc isLargeInteger(cell: XlWriteCell): bool {.inline.} =
   else:
     exceedsExactInteger(cell.integer)
 
-proc integerDigits(cell: XlWriteCell): string {.inline.} =
+proc integerDigits(cell: XlsxWriteCell): string {.inline.} =
   if cell.integerText.len > 0:
     cell.integerText
   else:
     formatInteger(cell.integer)
 
-proc cellLocation(writer: XlStreamingWriter, column: int): string =
+proc cellLocation(writer: XlsxStreamingWriter, column: int): string =
   "cell " & columnName(column) & $writer.activeRow
 
-proc writeCell*(writer: XlStreamingWriter, column: int, cell: XlWriteCell) =
+proc writeCell*(writer: XlsxStreamingWriter, column: int, cell: XlsxWriteCell) =
   ## Write `cell` at `column` in the currently open row.
   ##
   ## Columns are one-based and must be written in ascending order, so gaps are
@@ -2800,22 +2788,22 @@ proc writeCell*(writer: XlStreamingWriter, column: int, cell: XlWriteCell) =
   writer.appendBuffer(xml)
   writer.lastColumn = column
 
-proc writeRow*(writer: XlStreamingWriter, row: int,
-               cells: openArray[XlWriteCell], options: XlWriteRowOptions) =
+proc writeRow*(writer: XlsxStreamingWriter, row: int,
+               cells: openArray[XlsxWriteCell], options: XlsxWriteRowOptions) =
   ## Write a complete row with cells starting at column A and `options`.
   writer.beginRow(row, options)
   for i, cell in cells:
     writer.writeCell(i + 1, cell)
   writer.endRow()
 
-proc writeRow*(writer: XlStreamingWriter, row: int,
-               cells: openArray[XlWriteCell], height = 0.0) =
+proc writeRow*(writer: XlsxStreamingWriter, row: int,
+               cells: openArray[XlsxWriteCell], height = 0.0) =
   ## Write a complete row with cells starting at column A.
   ## An optional positive `height` is emitted in points. Use the
-  ## `XlWriteRowOptions` overload for hidden or outlined rows.
-  writer.writeRow(row, cells, XlWriteRowOptions(height: height))
+  ## `XlsxWriteRowOptions` overload for hidden or outlined rows.
+  writer.writeRow(row, cells, XlsxWriteRowOptions(height: height))
 
-proc writeSharedStringsPart(writer: XlStreamingWriter) =
+proc writeSharedStringsPart(writer: XlsxStreamingWriter) =
   if writer.options.compression:
     var entry = writer.zip.beginDeflatedEntry(
       "xl/sharedStrings.xml", writer.options.compressionLevel,
@@ -2955,40 +2943,35 @@ proc packageRelsXml(hasCustomProperties: bool): string =
       "\" Target=\"docProps/custom.xml\"/>" else: "") &
     "</Relationships>"
 
-proc workbookProtectionXml(p: readerTypes.XlStreamWorkbookProtection): string =
+proc workbookProtectionXml(p: readerTypes.XlsxStreamWorkbookProtection): string =
   result = "<workbookProtection"
-  template addOptBool(name: string, v: Option[bool]) =
-    if v.isSome:
-      result.add(' ')
-      result.add(name)
-      result.add(if v.get: "=\"1\"" else: "=\"0\"")
-  addOptBool("lockStructure", p.lockStructure)
-  addOptBool("lockWindows", p.lockWindows)
-  if p.workbookPassword.isSome and p.workbookPassword.get.len > 0:
+  if p.lockStructure: result.add " lockStructure=\"1\""
+  if p.lockWindows: result.add " lockWindows=\"1\""
+  if p.password.len > 0:
     result.add(" workbookPassword=\"")
-    addEscapedAttr(result, p.workbookPassword.get)
+    addEscapedAttr(result, p.password)
     result.add('"')
-  if p.workbookAlgorithmName.isSome and p.workbookAlgorithmName.get.len > 0:
+  if p.algorithmName.len > 0:
     result.add(" workbookAlgorithmName=\"")
-    addEscapedAttr(result, p.workbookAlgorithmName.get)
+    addEscapedAttr(result, p.algorithmName)
     result.add('"')
-  if p.workbookHashValue.isSome and p.workbookHashValue.get.len > 0:
+  if p.hashValue.len > 0:
     result.add(" workbookHashValue=\"")
-    addEscapedAttr(result, p.workbookHashValue.get)
+    addEscapedAttr(result, p.hashValue)
     result.add('"')
-  if p.workbookSaltValue.isSome and p.workbookSaltValue.get.len > 0:
+  if p.saltValue.len > 0:
     result.add(" workbookSaltValue=\"")
-    addEscapedAttr(result, p.workbookSaltValue.get)
+    addEscapedAttr(result, p.saltValue)
     result.add('"')
-  if p.workbookSpinCount.isSome:
+  if p.spinCount > 0:
     result.add(" workbookSpinCount=\"")
-    result.add($p.workbookSpinCount.get)
+    result.add($p.spinCount)
     result.add('"')
   result.add("/>")
 
 proc workbookXml(sheetName: string,
-                 names: seq[readerTypes.XlDefinedName],
-                 protection: Option[readerTypes.XlStreamWorkbookProtection],
+                 names: seq[readerTypes.XlsxDefinedName],
+                 protection: Option[readerTypes.XlsxStreamWorkbookProtection],
                  fullCalcOnLoad: bool): string =
   result = newStringOfCap(512)
   result.add(XmlHeader)
@@ -3078,17 +3061,18 @@ proc addCoreField(result: var string, tag, value: string) =
   result.add(tag)
   result.add(">")
 
-proc addCoreDateField(result: var string, tag, value: string) =
-  if value.len == 0: return
+proc addCoreDateField(result: var string, tag: string, value: DateTime,
+                     present: bool) =
+  if not present: return
   result.add("<dcterms:")
   result.add(tag)
   result.add(" xsi:type=\"dcterms:W3CDTF\">")
-  addEscapedText(result, value)
+  addEscapedText(result, value.utc.format("yyyy-MM-dd'T'HH:mm:ss'Z'"))
   result.add("</dcterms:")
   result.add(tag)
   result.add(">")
 
-proc corePropertiesXml(properties: readerTypes.XlDocumentProperties): string =
+proc corePropertiesXml(properties: readerTypes.XlsxDocumentProperties): string =
   result = newStringOfCap(512)
   result.add(XmlHeader)
   result.add("<cp:coreProperties xmlns:cp=\"")
@@ -3106,8 +3090,8 @@ proc corePropertiesXml(properties: readerTypes.XlDocumentProperties): string =
   result.addCoreField("cp:keywords", properties.keywords)
   result.addCoreField("dc:description", properties.description)
   result.addCoreField("cp:lastModifiedBy", properties.lastModifiedBy)
-  result.addCoreDateField("created", properties.created)
-  result.addCoreDateField("modified", properties.modified)
+  result.addCoreDateField("created", properties.created, properties.hasCreated)
+  result.addCoreDateField("modified", properties.modified, properties.hasModified)
   result.addCoreField("cp:category", properties.category)
   result.addCoreField("cp:contentStatus", properties.contentStatus)
   result.add("</cp:coreProperties>")
@@ -3116,10 +3100,10 @@ proc defaultCorePropertiesXml(): string =
   XmlHeader & "<cp:coreProperties xmlns:cp=\"" & CoreNamespace &
     "\" xmlns:dc=\"" & DublinCoreNamespace & "\" xmlns:dcterms=\"" &
     DublinTermsNamespace & "\" xmlns:xsi=\"" & SchemaInstanceNamespace &
-    "\"><dc:creator>xl</dc:creator><cp:lastModifiedBy>xl</cp:lastModifiedBy>" &
+    "\"><dc:creator>xlsx</dc:creator><cp:lastModifiedBy>xlsx</cp:lastModifiedBy>" &
     "</cp:coreProperties>"
 
-proc appPropertiesXml(properties: readerTypes.XlDocumentProperties): string =
+proc appPropertiesXml(properties: readerTypes.XlsxDocumentProperties): string =
   result = newStringOfCap(256)
   result.add(XmlHeader)
   result.add("<Properties xmlns=\"")
@@ -3141,9 +3125,9 @@ proc appPropertiesXml(properties: readerTypes.XlDocumentProperties): string =
 
 proc defaultAppPropertiesXml(): string =
   XmlHeader & "<Properties xmlns=\"" & ExtendedPropertiesNamespace &
-    "\"><Application>xl</Application></Properties>"
+    "\"><Application>xlsx</Application></Properties>"
 
-proc customPropertiesXml(properties: readerTypes.XlDocumentProperties): string =
+proc customPropertiesXml(properties: readerTypes.XlsxDocumentProperties): string =
   result = newStringOfCap(512)
   result.add(XmlHeader)
   result.add("<Properties xmlns=\"")
@@ -3153,11 +3137,10 @@ proc customPropertiesXml(properties: readerTypes.XlDocumentProperties): string =
   result.add("\">")
   for i, item in properties.custom:
     let tag = case item.kind
-      of readerTypes.xcptText: "lpwstr"
-      of readerTypes.xcptNumber: "r8"
-      of readerTypes.xcptBoolean: "bool"
-      of readerTypes.xcptDate: "date"
-      else: failWrite("unsupported custom property kind: " & item.name)
+      of readerTypes.dpText: "lpwstr"
+      of readerTypes.dpNumber: "r8"
+      of readerTypes.dpBoolean: "bool"
+      of readerTypes.dpDate: "date"
     result.add("<property fmtid=\"")
     result.add(CustomPropertyFormatId)
     result.add("\" pid=\"")
@@ -3167,13 +3150,13 @@ proc customPropertiesXml(properties: readerTypes.XlDocumentProperties): string =
     result.add("\"><vt:")
     result.add(tag)
     result.add(">")
-    addEscapedText(result, item.value)
+    addEscapedText(result, item.text)
     result.add("</vt:")
     result.add(tag)
     result.add("></property>")
   result.add("</Properties>")
 
-proc writePackageParts(writer: XlStreamingWriter, theme: bool) =
+proc writePackageParts(writer: XlsxStreamingWriter, theme: bool) =
   let shared = writer.options.stringMode == wsmSharedTemp
   let hasCustom = writer.hasProperties and writer.properties.custom.len > 0
   writer.zip.addEntry("[Content_Types].xml",
@@ -3220,7 +3203,7 @@ proc writePackageParts(writer: XlStreamingWriter, theme: bool) =
     writer.zip.addEntry("docProps/core.xml", defaultCorePropertiesXml())
     writer.zip.addEntry("docProps/app.xml", defaultAppPropertiesXml())
 
-proc close*(writer: XlStreamingWriter) =
+proc close*(writer: XlsxStreamingWriter) =
   ## Finish all parts and close the generated workbook.
   ##
   ## An optional `stylesDocument` is serialized but not closed; its owner must
@@ -3239,7 +3222,7 @@ proc close*(writer: XlStreamingWriter) =
       writer.writeSheetChunk("<sheetData></sheetData>")
       writer.sheetDataStarted = true
     writer.flushWorksheetExtensions()
-    for kind in succ(sekSheetData) .. high(XlSheetElementKind):
+    for kind in succ(sekSheetData) .. high(XlsxSheetElementKind):
       for fragment in writer.sheetElements[kind]:
         writer.writeSheetChunk(fragment)
     writer.writeSheetChunk("</worksheet>")

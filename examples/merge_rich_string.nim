@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -11,15 +11,19 @@
 # centred cell rather than per-run rich text.
 
 import xlsx/book/bookapi
-import xlsx/core/style
+import xlsx/core/styles
 
 var workbook = newWorkbook("Merge Rich String")
 let sheet = workbook.active
 
-sheet.range("B2:E5").merge()
+sheet.range("B2:E5").merge()  # one merged cell
 sheet["B2"] = "This is red and this is blue"
-sheet["B2"].style = Style(raw: XlStyle(alignment: XlAlignment(
-  horizontal: some("center"), vertical: some("center"))))
+var align = Alignment()
+align.hasHorizontal = true
+align.horizontal = haCenter
+align.hasVertical = true
+align.vertical = vcCenter
+sheet["B2"].style = cellStyle(Style(alignment: align))
 
-workbook.save("merge_rich_string.xlsx")
+workbook.save("merge_rich_string.xlsx")  # persisted example
 workbook.close()

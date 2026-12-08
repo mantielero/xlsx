@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -19,13 +19,13 @@ const
   offcryptoMaxPackageSize = 512 * 1024 * 1024'i64
 
 type
-  XlCryptoError* = object of CatchableError
+  XlsxCryptoError* = object of CatchableError
     ## Base error for encryption/decryption failures.
 
-  XlCryptoFormatError* = object of XlCryptoError
+  XlsxCryptoFormatError* = object of XlsxCryptoError
     ## The encryption metadata is malformed or unsupported.
 
-  XlCryptoPasswordError* = object of XlCryptoError
+  XlsxCryptoPasswordError* = object of XlsxCryptoError
     ## The password is missing or incorrect.
 
   AgileKeyData = object
@@ -61,13 +61,13 @@ type
     keyEncryptor: AgileEncryptedKey
 
 proc failCrypto(msg: string) {.noreturn.} =
-  raise newException(XlCryptoFormatError, msg)
+  raise newException(XlsxCryptoFormatError, msg)
 
 proc failPassword(msg: string) {.noreturn.} =
-  raise newException(XlCryptoPasswordError, msg)
+  raise newException(XlsxCryptoPasswordError, msg)
 
 proc failLimit(msg: string) {.noreturn.} =
-  raise newException(XlCryptoFormatError, msg)
+  raise newException(XlsxCryptoFormatError, msg)
 
 proc u16le(bytes: openArray[byte], off: int): uint16 =
   var v: uint16

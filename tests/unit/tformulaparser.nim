@@ -2,7 +2,7 @@
 
 import ../../src/xlsx/formula/parser
 
-proc kinds(formula: string): seq[XlFormulaTokenKind] =
+proc kinds(formula: string): seq[XlsxFormulaTokenKind] =
   for token in tokenizeFormula(formula):
     result.add token.kind
 
@@ -166,7 +166,7 @@ block: # errors carry a position
   var raised = false
   try:
     discard tokenizeFormula("\"unterminated")
-  except XlFormulaError as e:
+  except XlsxFormulaError as e:
     raised = true
     doAssert e.position == 0
   doAssert raised
@@ -174,21 +174,21 @@ block: # errors carry a position
   raised = false
   try:
     discard parseFormula("1+")
-  except XlFormulaError:
+  except XlsxFormulaError:
     raised = true
   doAssert raised
 
   raised = false
   try:
     discard parseFormula("(1+2")
-  except XlFormulaError:
+  except XlsxFormulaError:
     raised = true
   doAssert raised
 
   raised = false
   try:
     discard parseFormula("SUM(1,2")
-  except XlFormulaError:
+  except XlsxFormulaError:
     raised = true
   doAssert raised
 

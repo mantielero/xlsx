@@ -9,8 +9,8 @@ import ../../tools/xmlcmp
 proc requireError(body: proc()) =
   try:
     body()
-    doAssert false, "expected XlWriteError"
-  except XlWriteError:
+    doAssert false, "expected XlsxWriteError"
+  except XlsxWriteError:
     discard
 
 proc childNames(xml: string): seq[string] =

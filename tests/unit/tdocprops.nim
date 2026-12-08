@@ -4,7 +4,7 @@
 ## byte, including fields outside the legacy 13-field typed view. The streaming
 ## reader and writer expose typed values with XML parity against licensed parts.
 
-import std/[os, strutils]
+import std/[os, strutils, times]
 import ../../src/xlsx
 import ../../src/xlsx/book/bookapi
 import ../../src/xlsx/opc
@@ -125,8 +125,12 @@ proc testTypedReading(root: string) =
   doAssert transitional.properties.creator == "xl-fixture"
   doAssert transitional.properties.application == "Microsoft Macintosh Excel"
   doAssert transitional.properties.company == "None"
-  doAssert transitional.properties.created == "2017-05-02T15:02:26Z"
-  doAssert transitional.properties.modified == "2017-05-02T15:21:36Z"
+  doAssert transitional.properties.hasCreated
+  doAssert transitional.properties.created.utc ==
+    parse("2017-05-02T15:02:26Z", "yyyy-MM-dd'T'HH:mm:ss'Z'", utc())
+  doAssert transitional.properties.hasModified
+  doAssert transitional.properties.modified.utc ==
+    parse("2017-05-02T15:21:36Z", "yyyy-MM-dd'T'HH:mm:ss'Z'", utc())
   doAssert transitional.properties.custom.len == 0
   transitional.close()
 
@@ -144,15 +148,15 @@ proc testTypedReading(root: string) =
   let reader = openReader(source)
   doAssert reader.properties.custom.len == 2
   doAssert reader.properties.custom[0].name == "Reviewer"
-  doAssert reader.properties.custom[0].value == "Alice & Bob"
-  doAssert reader.properties.custom[0].kind == xcptText
+  doAssert reader.properties.custom[0].text == "Alice & Bob"
+  doAssert reader.properties.custom[0].kind == dpText
   doAssert reader.properties.custom[1].name == "Score"
-  doAssert reader.properties.custom[1].value == "4.5"
-  doAssert reader.properties.custom[1].kind == xcptNumber
+  doAssert reader.properties.custom[1].text == "4.5"
+  doAssert reader.properties.custom[1].kind == dpNumber
   reader.close()
 
   let minimal = openReader(source,
-    XlReaderOptions(readDocumentProperties: false))
+    XlsxReaderOptions(readDocumentProperties: false))
   doAssert minimal.properties.title == ""
   doAssert minimal.properties.custom.len == 0
   minimal.close()
@@ -175,31 +179,33 @@ proc testChangedProperties(root: string) =
 
 proc testTypedWriting(root: string) =
   let path = tempPath("written.xlsx")
-  var props = XlDocumentProperties(
+  var props = XlsxDocumentProperties(
     title: "Quarterly & Costs <Q3>",
     subject: "Sample \"subject\"",
     creator: "Alice & Bob",
     keywords: "alpha, beta",
     description: "Line 1\nLine 2",
     lastModifiedBy: "Carol",
-    created: "2020-01-02T03:04:05Z",
-    modified: "2021-06-07T08:09:10Z",
+    created: parse("2020-01-02T03:04:05Z", "yyyy-MM-dd'T'HH:mm:ss'Z'", utc()),
+    hasCreated: true,
+    modified: parse("2021-06-07T08:09:10Z", "yyyy-MM-dd'T'HH:mm:ss'Z'", utc()),
+    hasModified: true,
     category: "Reports",
     contentStatus: "Draft",
     application: "xl",
     manager: "Dana",
     company: "Example Ltd")
-  props.custom.add XlCustomProperty(name: "Reviewer",
-    value: "Alice & Bob", kind: xcptText)
-  props.custom.add XlCustomProperty(name: "Score", value: "4.5",
-    kind: xcptNumber)
-  props.custom.add XlCustomProperty(name: "Approved", value: "true",
-    kind: xcptBoolean)
-  props.custom.add XlCustomProperty(name: "Due", value: "2026-01-31T00:00:00Z",
-    kind: xcptDate)
+  props.custom.add XlsxCustomProperty(name: "Reviewer",
+    text: "Alice & Bob", kind: dpText)
+  props.custom.add XlsxCustomProperty(name: "Score", text: "4.5",
+    kind: dpNumber, number: 4.5)
+  props.custom.add XlsxCustomProperty(name: "Approved", text: "true",
+    kind: dpBoolean, boolean: true)
+  props.custom.add XlsxCustomProperty(name: "Due", text: "2026-01-31T00:00:00Z",
+    kind: dpDate)
 
   var writer = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   writer.setProperties(props)
   writer.writeRow(1, @[numberCell(1)])
   writer.close()
@@ -248,17 +254,17 @@ proc testTypedWriting(root: string) =
   doAssert reader.properties.application == "xl"
   doAssert reader.properties.company == "Example Ltd"
   doAssert reader.properties.custom.len == 4
-  doAssert reader.properties.custom[2].kind == xcptBoolean
-  doAssert reader.properties.custom[3].kind == xcptDate
+  doAssert reader.properties.custom[2].kind == dpBoolean
+  doAssert reader.properties.custom[3].kind == dpDate
   reader.close()
   removeFile(path)
 
   let defaultPath = tempPath("default-props.xlsx")
   var defaultWriter = openStreamingWriter(defaultPath, "Sheet1",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   defaultWriter.writeRow(1, @[numberCell(1)])
   defaultWriter.close()
-  doAssert "<dc:creator>xl</dc:creator>" in
+  doAssert "<dc:creator>xlsx</dc:creator>" in
     partText(defaultPath, "docProps/core.xml")
   doAssert not hasPart(defaultPath, "docProps/custom.xml")
   removeFile(defaultPath)
@@ -266,23 +272,19 @@ proc testTypedWriting(root: string) =
 proc testPropertyValidation() =
   let path = tempPath("bad-props.xlsx")
   var writer = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(compression: false))
-  var props = XlDocumentProperties()
-  props.custom.add XlCustomProperty(name: "", value: "x", kind: xcptText)
+    XlsxWriteOptions(compression: false))
+  var props = XlsxDocumentProperties()
+  props.custom.add XlsxCustomProperty(name: "", text: "x", kind: dpText)
   var raised = false
   try:
     writer.setProperties(props)
   except CatchableError:
     raised = true
   doAssert raised
+  # No dark "unknown" kind any more; an empty name is the validation error.
   props.custom[0].name = "valid"
-  props.custom[0].kind = xcptUnknown
-  raised = false
-  try:
-    writer.setProperties(props)
-  except CatchableError:
-    raised = true
-  doAssert raised
+  writer.setProperties(props)
+  doAssert true
   writer.close()
   removeFile(path)
 

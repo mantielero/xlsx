@@ -1,13 +1,13 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
 ## Typed mapping between Nim values and worksheets.
 ##
-## `toSheet` converts a sequence of objects or tuples into an `XlSheetData`
+## `toSheet` converts a sequence of objects or tuples into an `XlsxSheetData`
 ## value; `writeSheet` streams that value through the constant-memory writer.
 ## `fromSheet` consumes a worksheet from the streaming reader and rebuilds the
 ## sequence. Header names default to field names and can be overridden with
@@ -18,7 +18,7 @@
 ## `DateTime`/`Time` values use a date-formatted Excel serial number.
 
 import std/[macros, math, options, strutils, times]
-import ./core/style
+import ./core/styles
 import ./reader/stream as readstream
 import ./util/autofit
 import ./writer/styles
@@ -58,21 +58,21 @@ const
     ## Number format used for `DateTime` and `Time` fields.
 
 type
-  XlTypeMapError* = object of CatchableError
+  XlsxTypeMapError* = object of CatchableError
     ## Raised for unsupported fields, missing columns and invalid cell values.
 
-  XlSheetCell* = object
+  XlsxSheetCell* = object
     ## A write cell plus the style it needs before being handed to the writer.
-    value*: XlWriteCell
+    value*: XlsxWriteCell
       ## Typed value produced by `toSheet`.
-    format*: Option[XlStyle] = none(XlStyle)
-      ## Style to register with `XlFormatRegistry` when the sheet is written.
+    format*: Option[Style] = none(Style)
+      ## Style to register with `XlsxFormatRegistry` when the sheet is written.
 
-  XlSheetData* = object
+  XlsxSheetData* = object
     ## In-memory sheet produced by `toSheet`.
     header*: seq[string] = @[]
       ## Column labels. Empty when headers are disabled.
-    rows*: seq[seq[XlSheetCell]] = @[]
+    rows*: seq[seq[XlsxSheetCell]] = @[]
       ## Data rows in declaration order.
 
 proc xlColumnName*(T: typedesc, field: string): string =
@@ -80,10 +80,10 @@ proc xlColumnName*(T: typedesc, field: string): string =
   field
 
 proc failMap(message: string) {.noreturn.} =
-  raise newException(XlTypeMapError, message)
+  raise newException(XlsxTypeMapError, message)
 
-proc dateStyle(): XlStyle =
-  XlStyle(numFmt: XlNumFmt(code: some(DateTimeFormat)))
+proc dateStyle(): Style =
+  Style(numFmt: NumFmt(code: DateTimeFormat))
 
 proc excelSerial(value: DateTime): float =
   let
@@ -128,52 +128,52 @@ proc parseDateText(value: string): DateTime =
   except CatchableError as exc:
     failMap("invalid date value: " & value & " (" & exc.msg & ")")
 
-proc xlToCell*(value: string): XlSheetCell =
+proc xlToCell*(value: string): XlsxSheetCell =
   ## Map a string field to a text cell.
-  XlSheetCell(value: textCell(value))
+  XlsxSheetCell(value: textCell(value))
 
-proc xlToCell*(value: char): XlSheetCell =
+proc xlToCell*(value: char): XlsxSheetCell =
   ## Map a character field to a text cell.
-  XlSheetCell(value: textCell($value))
+  XlsxSheetCell(value: textCell($value))
 
-proc xlToCell*(value: bool): XlSheetCell =
+proc xlToCell*(value: bool): XlsxSheetCell =
   ## Map a boolean field to a boolean cell.
-  XlSheetCell(value: boolCell(value))
+  XlsxSheetCell(value: boolCell(value))
 
-proc xlToCell*[T: SomeNumber](value: T): XlSheetCell =
+proc xlToCell*[T: SomeNumber](value: T): XlsxSheetCell =
   ## Map an integer or float field to a numeric cell.
-  XlSheetCell(value: numberCell(value))
+  XlsxSheetCell(value: numberCell(value))
 
-proc xlToCell*[T: enum](value: T): XlSheetCell =
+proc xlToCell*[T: enum](value: T): XlsxSheetCell =
   ## Map an enum field to its identifier text.
-  XlSheetCell(value: textCell($value))
+  XlsxSheetCell(value: textCell($value))
 
-proc xlToCell*(value: DateTime): XlSheetCell =
+proc xlToCell*(value: DateTime): XlsxSheetCell =
   ## Map a `DateTime` to a UTC Excel serial with a date number format.
-  XlSheetCell(value: numberCell(excelSerial(value)), format: some(dateStyle()))
+  XlsxSheetCell(value: numberCell(excelSerial(value)), format: some(dateStyle()))
 
-proc xlToCell*(value: Time): XlSheetCell =
+proc xlToCell*(value: Time): XlsxSheetCell =
   ## Map a `Time` instant to a UTC Excel serial with a date number format.
   xlToCell(utc(value))
 
-proc xlToCell*(value: XlWriteCell): XlSheetCell =
+proc xlToCell*(value: XlsxWriteCell): XlsxSheetCell =
   ## Use an already typed write cell unchanged.
-  XlSheetCell(value: value)
+  XlsxSheetCell(value: value)
 
-proc xlToCell*(value: XlSheetCell): XlSheetCell =
+proc xlToCell*(value: XlsxSheetCell): XlsxSheetCell =
   ## Use an already mapped sheet cell unchanged.
   value
 
-proc xlToCell*[T](value: Option[T]): XlSheetCell =
+proc xlToCell*[T](value: Option[T]): XlsxSheetCell =
   ## Map `none` to an empty cell and `some` to the contained value.
-  if value.isNone: XlSheetCell(value: emptyCell()) else: xlToCell(value.get)
+  if value.isNone: XlsxSheetCell(value: emptyCell()) else: xlToCell(value.get)
 
-proc cellAt(row: XlStreamRow, column: int): XlStreamCell {.used.} =
+proc cellAt(row: XlsxStreamRow, column: int): XlsxStreamCell {.used.} =
   ## Return a cell for `column`, synthesising an empty cell past the row end.
   if column >= 0 and column < row.cells.len:
     row.cells[column]
   else:
-    XlStreamCell(col: column, kind: sctEmpty)
+    XlsxStreamCell(col: column, kind: sctEmpty)
 
 proc findColumn(header: seq[string], name: string): int =
   ## Find a header label, ignoring case; return -1 when absent.
@@ -182,19 +182,19 @@ proc findColumn(header: seq[string], name: string): int =
       return index
   -1
 
-proc xlFromCell*(cell: XlStreamCell, dest: string): string =
+proc xlFromCell*(cell: XlsxStreamCell, dest: string): string =
   ## Read a text value; empty cells become empty strings.
   discard dest
   if cell.kind == sctEmpty: "" else: cell.value
 
-proc xlFromCell*(cell: XlStreamCell, dest: char): char =
+proc xlFromCell*(cell: XlsxStreamCell, dest: char): char =
   ## Read a single character; empty cells become the null character.
   discard dest
   if cell.kind == sctEmpty: '\0' else:
     if cell.value.len == 0: failMap("empty character in cell " & cell.reference)
     cell.value[0]
 
-proc xlFromCell*(cell: XlStreamCell, dest: bool): bool =
+proc xlFromCell*(cell: XlsxStreamCell, dest: bool): bool =
   ## Read a boolean cell.
   discard dest
   if cell.kind == sctEmpty:
@@ -208,7 +208,7 @@ proc xlFromCell*(cell: XlStreamCell, dest: bool): bool =
     else:
       failMap("invalid boolean in cell " & cell.reference & ": " & cell.value)
 
-proc xlFromCell*[T: SomeNumber](cell: XlStreamCell, dest: T): T =
+proc xlFromCell*[T: SomeNumber](cell: XlsxStreamCell, dest: T): T =
   ## Read a numeric cell into any integer or float field.
   discard dest
   if cell.kind == sctEmpty:
@@ -224,7 +224,7 @@ proc xlFromCell*[T: SomeNumber](cell: XlStreamCell, dest: T): T =
     failMap("invalid number in cell " & cell.reference & ": " & cell.value &
             " (" & exc.msg & ")")
 
-proc xlFromCell*[T: enum](cell: XlStreamCell, dest: T): T =
+proc xlFromCell*[T: enum](cell: XlsxStreamCell, dest: T): T =
   ## Read an enum field from its identifier text.
   discard dest
   if cell.kind == sctEmpty:
@@ -235,7 +235,7 @@ proc xlFromCell*[T: enum](cell: XlStreamCell, dest: T): T =
     failMap("invalid " & $T & " in cell " & cell.reference & ": " & cell.value &
             " (" & exc.msg & ")")
 
-proc xlFromCell*(cell: XlStreamCell, dest: DateTime): DateTime =
+proc xlFromCell*(cell: XlsxStreamCell, dest: DateTime): DateTime =
   ## Read a date cell; styled serials, `t="d"` values and serial text are accepted.
   discard dest
   if cell.kind == sctEmpty:
@@ -245,17 +245,17 @@ proc xlFromCell*(cell: XlStreamCell, dest: DateTime): DateTime =
   else:
     parseDateText(cell.value)
 
-proc xlFromCell*(cell: XlStreamCell, dest: Time): Time =
+proc xlFromCell*(cell: XlsxStreamCell, dest: Time): Time =
   ## Read a date cell as a UTC instant.
   discard dest
   xlFromCell(cell, default(DateTime)).toTime()
 
-proc xlFromCell*[T](cell: XlStreamCell, dest: Option[T]): Option[T] =
+proc xlFromCell*[T](cell: XlsxStreamCell, dest: Option[T]): Option[T] =
   ## Read an empty cell as `none` and any other value as `some`.
   discard dest
   if cell.kind == sctEmpty: none(T) else: some(xlFromCell(cell, default(T)))
 
-proc writeSheet*(writer: XlStreamingWriter, data: XlSheetData, firstRow = 1,
+proc writeSheet*(writer: XlsxStreamingWriter, data: XlsxSheetData, firstRow = 1,
                  fit = defaultAutofitOptions()) =
   ## Stream `data` into `writer`, registering pending styles before each row.
   ##
@@ -265,11 +265,11 @@ proc writeSheet*(writer: XlStreamingWriter, data: XlSheetData, firstRow = 1,
   var
     rowNumber = firstRow
     heights: seq[float] = @[]
-    prepared: seq[seq[XlWriteCell]] = @[]
+    prepared: seq[seq[XlsxWriteCell]] = @[]
   if fit.enabled:
-    prepared = newSeq[seq[XlWriteCell]](data.rows.len)
+    prepared = newSeq[seq[XlsxWriteCell]](data.rows.len)
     for r, row in data.rows:
-      prepared[r] = newSeq[XlWriteCell](row.len)
+      prepared[r] = newSeq[XlsxWriteCell](row.len)
       for c, item in row:
         prepared[r][c] = item.value
         if item.format.isSome:
@@ -277,7 +277,7 @@ proc writeSheet*(writer: XlStreamingWriter, data: XlSheetData, firstRow = 1,
     writer.setColumnWidths(autoFitColumnWidths(data.header, prepared, fit))
     heights = autoFitRowHeights(prepared, fit)
   if data.header.len > 0:
-    var header = newSeq[XlWriteCell](data.header.len)
+    var header = newSeq[XlsxWriteCell](data.header.len)
     for index, label in data.header:
       header[index] = textCell(label)
     let headerHeight =
@@ -288,7 +288,7 @@ proc writeSheet*(writer: XlStreamingWriter, data: XlSheetData, firstRow = 1,
     if fit.enabled:
       writer.writeRow(rowNumber, prepared[r], heights[r])
     else:
-      var cells = newSeq[XlWriteCell](row.len)
+      var cells = newSeq[XlsxWriteCell](row.len)
       for index, item in row:
         var value = item.value
         if item.format.isSome:
@@ -390,7 +390,7 @@ macro xlType*(body: untyped): untyped =
     result.add overloads
 
 macro toSheetImpl*(items: typed, includeHeader: bool): untyped =
-  ## Build an `XlSheetData` value from a sequence of objects or tuples.
+  ## Build an `XlsxSheetData` value from a sequence of objects or tuples.
   let T = items.getTypeInst[1]
   let fields = collectFields(T.getImpl)
   if fields.len == 0:
@@ -422,20 +422,20 @@ macro toSheetImpl*(items: typed, includeHeader: bool): untyped =
       newCall(ident"xlToCell", access))
   let headerExpr = nnkPrefix.newTree(ident"@", nnkBracket.newTree(headerItems))
   result = quote do:
-    var `dataVar` = XlSheetData()
+    var `dataVar` = XlsxSheetData()
     if `includeHeader`:
       `dataVar`.header = `headerExpr`
     for `itemVar` in `items`:
-      var `rowVar` = newSeq[XlSheetCell](`fieldCount`)
+      var `rowVar` = newSeq[XlsxSheetCell](`fieldCount`)
       `rowItems`
       `dataVar`.rows.add `rowVar`
     `dataVar`
 
 template toSheet*[T](items: seq[T], includeHeader = true): untyped =
-  ## Convert `items` to an `XlSheetData` value with one header row by default.
+  ## Convert `items` to an `XlsxSheetData` value with one header row by default.
   toSheetImpl(items, includeHeader)
 
-macro fromSheetImpl*(sample: typed, sheet: XlStreamSheet,
+macro fromSheetImpl*(sample: typed, sheet: XlsxStreamSheet,
                      hasHeader: bool): untyped =
   ## Rebuild a `seq[T]` from a streamed worksheet.
   let T = sample.getTypeInst[1]
@@ -509,6 +509,6 @@ macro fromSheetImpl*(sample: typed, sheet: XlStreamSheet,
       `resultVar`.add `valueVar`
     `resultVar`
 
-template fromSheet*[T](sheet: XlStreamSheet, hasHeader = true): untyped =
+template fromSheet*[T](sheet: XlsxStreamSheet, hasHeader = true): untyped =
   ## Read a worksheet into a `seq[T]`, using its first row as headers by default.
   fromSheetImpl(newSeq[T](), sheet, hasHeader)

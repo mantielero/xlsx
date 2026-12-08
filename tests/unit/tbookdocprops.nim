@@ -18,12 +18,12 @@ block: # core, app and custom document properties
   wb.setTitle("Quarterly Report")
   wb.setCreator("Alice")
   wb.addCustomProperty("Department", "Finance")
-  wb.addCustomProperty("Reviewed", "true", xdpBoolean)
+  wb.addCustomProperty("Reviewed", "true", dpBoolean)
   wb.save(path)
   wb.close()
   doAssert "<dc:title>Quarterly Report</dc:title>" in partXml(path, "docProps/core.xml")
   doAssert "<dc:creator>Alice</dc:creator>" in partXml(path, "docProps/core.xml")
-  doAssert "<Application>xl</Application>" in partXml(path, "docProps/app.xml")
+  doAssert "<Application>xlsx</Application>" in partXml(path, "docProps/app.xml")
   let custom = partXml(path, "docProps/custom.xml")
   doAssert "name=\"Department\"><vt:lpwstr>Finance</vt:lpwstr>" in custom
   doAssert "name=\"Reviewed\"><vt:bool>true</vt:bool>" in custom
@@ -33,7 +33,7 @@ block: # setProperties applies several fields at once
   let path = getTempDir() / "xl-props-set.xlsx"
   var wb = newWorkbook()
   wb.active["A1"] = 1
-  wb.setProperties(XlDocProperties(title: "T", subject: "S", company: "ACME"))
+  wb.setProperties(DocProperties(title: "T", subject: "S", company: "ACME"))
   wb.save(path)
   wb.close()
   doAssert "<dc:title>T</dc:title>" in partXml(path, "docProps/core.xml")
@@ -51,9 +51,9 @@ block: # sheet protection stores a verifiable legacy hash
   let sheet = partXml(path, "xl/worksheets/sheet1.xml")
   doAssert "<sheetProtection sheet=\"1\"" in sheet
   doAssert "sort=\"0\"" in sheet
-  let hash = legacySheetPasswordHash("secret")
+  let hash = legacyPasswordHash("secret")
   doAssert ("password=\"" & hash & "\"") in sheet
-  doAssert verifyLegacySheetPassword("secret", hash)
+  doAssert verifyLegacyPassword("secret", hash)
   removeFile(path)
 
 block: # workbook protection locks the structure
@@ -65,7 +65,7 @@ block: # workbook protection locks the structure
   wb.close()
   let wx = partXml(path, "xl/workbook.xml")
   doAssert "<workbookProtection lockStructure=\"1\"" in wx
-  doAssert ("workbookPassword=\"" & legacySheetPasswordHash("boss") & "\"") in wx
+  doAssert ("workbookPassword=\"" & legacyPasswordHash("boss") & "\"") in wx
   removeFile(path)
 
 block: # unprotect removes sheet protection

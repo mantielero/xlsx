@@ -58,11 +58,11 @@
   <details open>
     <summary><a class="reference reference-toplevel" href="#7" id="57">Types</a></summary>
     <ul class="simple simple-toc-section">
-      <li><a class="reference" href="#XlError" title="XlError = object of CatchableError">XlError</a></li>
-<li><a class="reference" href="#XlFormatError" title="XlFormatError = object of XlError">XlFormatError</a></li>
-<li><a class="reference" href="#XlIoError" title="XlIoError = object of XlError">XlIoError</a></li>
-<li><a class="reference" href="#XlLimitError" title="XlLimitError = object of XlError">XlLimitError</a></li>
-<li><a class="reference" href="#XlPasswordError" title="XlPasswordError = object of XlError">XlPasswordError</a></li>
+      <li><a class="reference" href="#XlsxError" title="XlsxError = object of CatchableError">XlsxError</a></li>
+<li><a class="reference" href="#XlsxFormatError" title="XlsxFormatError = object of XlsxError">XlsxFormatError</a></li>
+<li><a class="reference" href="#XlsxIoError" title="XlsxIoError = object of XlsxError">XlsxIoError</a></li>
+<li><a class="reference" href="#XlsxLimitError" title="XlsxLimitError = object of XlsxError">XlsxLimitError</a></li>
+<li><a class="reference" href="#XlsxPasswordError" title="XlsxPasswordError = object of XlsxError">XlsxPasswordError</a></li>
 
     </ul>
   </details>
@@ -76,45 +76,45 @@
     <div id="tocRoot"></div>
     
     <p class="module-desc"><p>Error hierarchy shared by every part of the library.</p>
-<p><tt class="docutils literal"><span class="pre"><span class="Identifier">XlError</span></span></tt> is the common base. The v2 API raises the more specific subtypes so callers can distinguish format problems, limit violations, password failures and I/O failures.</p>
+<p><tt class="docutils literal"><span class="pre"><span class="Identifier">XlsxError</span></span></tt> is the common base. The v2 API raises the more specific subtypes so callers can distinguish format problems, limit violations, password failures and I/O failures.</p>
 </p>
     <div class="section" id="7">
   <h1><a class="toc-backref" href="#7">Types</a></h1>
   <dl class="item">
-    <div id="XlError">
-  <dt><pre><a href="#XlError"><span class="Identifier">XlError</span></a> <span class="Other">=</span> <span class="Keyword">object</span> <span class="Keyword">of</span> <span class="Identifier">CatchableError</span></pre></dt>
+    <div id="XlsxError">
+  <dt><pre><a href="#XlsxError"><span class="Identifier">XlsxError</span></a> <span class="Other">=</span> <span class="Keyword">object</span> <span class="Keyword">of</span> <span class="Identifier">CatchableError</span></pre></dt>
   <dd>
     
     Base error for the library.
     
   </dd>
 </div>
-<div id="XlFormatError">
-  <dt><pre><a href="#XlFormatError"><span class="Identifier">XlFormatError</span></a> <span class="Other">=</span> <span class="Keyword">object</span> <span class="Keyword">of</span> <a href="#XlError"><span class="Identifier">XlError</span></a></pre></dt>
+<div id="XlsxFormatError">
+  <dt><pre><a href="#XlsxFormatError"><span class="Identifier">XlsxFormatError</span></a> <span class="Other">=</span> <span class="Keyword">object</span> <span class="Keyword">of</span> <a href="#XlsxError"><span class="Identifier">XlsxError</span></a></pre></dt>
   <dd>
     
     The input is not valid OOXML or is structurally inconsistent.
     
   </dd>
 </div>
-<div id="XlIoError">
-  <dt><pre><a href="#XlIoError"><span class="Identifier">XlIoError</span></a> <span class="Other">=</span> <span class="Keyword">object</span> <span class="Keyword">of</span> <a href="#XlError"><span class="Identifier">XlError</span></a></pre></dt>
+<div id="XlsxIoError">
+  <dt><pre><a href="#XlsxIoError"><span class="Identifier">XlsxIoError</span></a> <span class="Other">=</span> <span class="Keyword">object</span> <span class="Keyword">of</span> <a href="#XlsxError"><span class="Identifier">XlsxError</span></a></pre></dt>
   <dd>
     
     A file could not be read, written or renamed.
     
   </dd>
 </div>
-<div id="XlLimitError">
-  <dt><pre><a href="#XlLimitError"><span class="Identifier">XlLimitError</span></a> <span class="Other">=</span> <span class="Keyword">object</span> <span class="Keyword">of</span> <a href="#XlError"><span class="Identifier">XlError</span></a></pre></dt>
+<div id="XlsxLimitError">
+  <dt><pre><a href="#XlsxLimitError"><span class="Identifier">XlsxLimitError</span></a> <span class="Other">=</span> <span class="Keyword">object</span> <span class="Keyword">of</span> <a href="#XlsxError"><span class="Identifier">XlsxError</span></a></pre></dt>
   <dd>
     
     A configured limit (size, depth, entry count, ...) was exceeded.
     
   </dd>
 </div>
-<div id="XlPasswordError">
-  <dt><pre><a href="#XlPasswordError"><span class="Identifier">XlPasswordError</span></a> <span class="Other">=</span> <span class="Keyword">object</span> <span class="Keyword">of</span> <a href="#XlError"><span class="Identifier">XlError</span></a></pre></dt>
+<div id="XlsxPasswordError">
+  <dt><pre><a href="#XlsxPasswordError"><span class="Identifier">XlsxPasswordError</span></a> <span class="Other">=</span> <span class="Keyword">object</span> <span class="Keyword">of</span> <a href="#XlsxError"><span class="Identifier">XlsxError</span></a></pre></dt>
   <dd>
     
     The password is missing, wrong or the encryption is unsupported.
@@ -131,7 +131,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-05 18:03:00 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-08 13:22:08 UTC</small>
       </div>
     </div>
   </div>

@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -19,7 +19,7 @@
 import std/[sets, strutils]
 
 type
-  XlFunctionNamespace* = enum
+  XlsxFunctionNamespace* = enum
     ## Prefix family used when storing a function.
     xfnNone
       ## No prefix needed.
@@ -88,7 +88,7 @@ proc containsName(table: openArray[string], name: string): bool =
     if item == name:
       return true
 
-proc functionNamespace*(name: string): XlFunctionNamespace =
+proc functionNamespace*(name: string): XlsxFunctionNamespace =
   ## Prefix family a function name belongs to, or `xfnNone`.
   let upper = name.toUpperAscii
   if containsName(XlwsFunctions, upper): xfnXlws
@@ -96,7 +96,7 @@ proc functionNamespace*(name: string): XlFunctionNamespace =
   elif containsName(FutureFunctions, upper): xfnFuture
   else: xfnNone
 
-proc prefixFor*(kind: XlFunctionNamespace): string =
+proc prefixFor*(kind: XlsxFunctionNamespace): string =
   ## Literal prefix written before a function name.
   case kind
   of xfnNone: ""

@@ -63,15 +63,15 @@ proc partContentType(path, part: string): string =
 proc expectReadError(body: proc()) =
   try:
     body()
-    doAssert false, "expected XlXmlFormatError"
-  except XlXmlFormatError:
+    doAssert false, "expected XlsxXmlFormatError"
+  except XlsxXmlFormatError:
     discard
 
 proc expectWriteError(body: proc()) =
   try:
     body()
-    doAssert false, "expected XlWriteError"
-  except XlWriteError:
+    doAssert false, "expected XlsxWriteError"
+  except XlsxWriteError:
     discard
 
 proc relationshipIds(path, sourcePart: string): seq[string] =
@@ -80,8 +80,8 @@ proc relationshipIds(path, sourcePart: string): seq[string] =
   for rel in pkg.relationships(sourcePart):
     result.add rel.id
 
-proc imagesFromFixture(path: string): seq[XlImage] =
-  let reader = openReader(path, XlReaderOptions(readImageData: true))
+proc imagesFromFixture(path: string): seq[XlsxImage] =
+  let reader = openReader(path, XlsxReaderOptions(readImageData: true))
   try:
     result = reader.sheet(0).images
   finally:
@@ -147,7 +147,7 @@ proc testEmptyDrawingPreservation(root: string) =
 
 proc testTypedImages(root: string) =
   let path = root / ImageFixture
-  let reader = openReader(path, XlReaderOptions(readImageData: true))
+  let reader = openReader(path, XlsxReaderOptions(readImageData: true))
   try:
     let sheet = reader.sheet(0)
     doAssert sheet.images.len == 1
@@ -188,7 +188,7 @@ proc testImageReaderOptions(root: string) =
     defaultReader.close()
 
   let noMetadata = openReader(path,
-    XlReaderOptions(readSheetMetadata: false, readImageData: true))
+    XlsxReaderOptions(readSheetMetadata: false, readImageData: true))
   try:
     doAssert noMetadata.sheet(0).images.len == 0
   finally:
@@ -283,7 +283,7 @@ proc testSyntheticAnchorPreservation(root: string) =
 
 proc testSyntheticImageReading(root: string) =
   let source = makeSyntheticImageSource(root)
-  let reader = openReader(source, XlReaderOptions(readImageData: true))
+  let reader = openReader(source, XlsxReaderOptions(readImageData: true))
   try:
     let images = reader.sheet(0).images
     doAssert images.len == 4
@@ -317,7 +317,7 @@ proc testImageWriterParity(root: string) =
   let expectedImages = imagesFromFixture(source)
   let path = tempPath("written-parity")
   var writer = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   writer.setImages(expectedImages)
   writer.close()
 
@@ -356,7 +356,7 @@ proc testSyntheticImageWriterRoundTrip(root: string) =
   let expectedImages = imagesFromFixture(source)
   let path = tempPath("written-synthetic")
   var writer = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   writer.setImages(expectedImages)
   writer.close()
 
@@ -393,13 +393,13 @@ proc testImageWriterExtentFallback(root: string) =
   let zip = openZip(root / ImageFixture)
   defer: zip.close()
   let data = zip.readEntry("xl/media/image1.bmp")
-  var image = XlImage(
-    anchor: XlImageAnchor(kind: xiakOneCell, fromCol: 1, fromRow: 2,
+  var image = XlsxImage(
+    anchor: XlsxImageAnchor(kind: xiakOneCell, fromCol: 1, fromRow: 2,
                           fromColOffset: 0, fromRowOffset: 0),
     mediaType: "image/bmp", data: data)
   let path = tempPath("written-fallback")
   var writer = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   writer.setImages(@[image])
   writer.close()
 
@@ -414,14 +414,14 @@ proc testImageWriterExtentFallback(root: string) =
 
 proc testImageWriterCoexistence(root: string) =
   let images = imagesFromFixture(root / ImageFixture)
-  let table = XlTable(id: 1, name: "Items", displayName: "Items",
-    reference: "A1:B2", columns: @[XlTableColumn(id: 1, name: "A"),
-                                   XlTableColumn(id: 2, name: "B")])
-  let comment = XlComment(reference: "D1", author: "Reviewer", authorId: 0,
+  let table = XlsxTable(id: 1, name: "Items", displayName: "Items",
+    reference: "A1:B2", columns: @[XlsxTableColumn(id: 1, name: "A"),
+                                   XlsxTableColumn(id: 2, name: "B")])
+  let comment = XlsxComment(reference: "D1", author: "Reviewer", authorId: 0,
                           text: "Note")
   let path = tempPath("written-coexistence")
   var writer = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   writer.setImages(images)
   writer.setTables(@[table])
   writer.setComments(@[comment])
@@ -455,7 +455,7 @@ proc testImageWriterValidation(root: string) =
   let images = imagesFromFixture(root / ImageFixture)
   let path = tempPath("written-validation")
   var writer = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   try:
     expectWriteError(proc() = writer.setImages(@[]))
     var bad = images[0]
@@ -506,7 +506,7 @@ proc testSheetCopyDropsDrawings(root: string) =
   doAssert partContentType(path, "xl/drawings/drawing1.xml") ==
     partContentType(source, "xl/drawings/drawing1.xml")
 
-  let reader = openReader(path, XlReaderOptions(readImageData: true))
+  let reader = openReader(path, XlsxReaderOptions(readImageData: true))
   try:
     doAssert reader.sheet(0).images.len == 1
     doAssert reader.sheet(1).images.len == 0

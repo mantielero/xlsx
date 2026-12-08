@@ -61,17 +61,17 @@
   <details open>
     <summary><a class="reference reference-toplevel" href="#7" id="57">Types</a></summary>
     <ul class="simple simple-toc-section">
-      <li><a class="reference" href="#XlParallelError" title="XlParallelError = object of CatchableError">XlParallelError</a></li>
-<li><a class="reference" href="#XlParallelRowProc" title="XlParallelRowProc = proc (sheetIndex: int; row: XlStreamRow; context: pointer) {.
-    gcsafe, nimcall.}">XlParallelRowProc</a></li>
-<li><a class="reference" href="#XlSheetSummary" title="XlSheetSummary = object
+      <li><a class="reference" href="#XlsxParallelError" title="XlsxParallelError = object of CatchableError">XlsxParallelError</a></li>
+<li><a class="reference" href="#XlsxParallelRowProc" title="XlsxParallelRowProc = proc (sheetIndex: int; row: XlsxStreamRow;
+                            context: pointer) {.gcsafe, nimcall.}">XlsxParallelRowProc</a></li>
+<li><a class="reference" href="#XlsxSheetSummary" title="XlsxSheetSummary = object
   sheetIndex*: int           ## Zero-based position in workbook order.
   name*: string              ## Worksheet name.
   rows*: int                 ## Number of streamed rows, including gaps.
   cells*: int                ## Number of streamed cells, including empty placeholders.
   nonEmpty*: int             ## Number of cells with a value.
   textLength*: int           ## Total length of decoded cell values.
-  checksum*: uint64          ## FNV-1a checksum of decoded cell values.">XlSheetSummary</a></li>
+  checksum*: uint64          ## FNV-1a checksum of decoded cell values.">XlsxSheetSummary</a></li>
 
     </ul>
   </details>
@@ -81,17 +81,17 @@
     <summary><a class="reference reference-toplevel" href="#12" id="62">Procs</a></summary>
     <ul class="simple simple-toc-section">
       <ul class="simple nested-toc-section">readSheetsParallel
-  <li><a class="reference" href="#readSheetsParallel%2Cstring%2CXlParallelRowProc%2Cpointer%2Cint" title="readSheetsParallel(path: string; onRow: XlParallelRowProc;
+  <li><a class="reference" href="#readSheetsParallel%2Cstring%2CXlsxParallelRowProc%2Cpointer%2Cint" title="readSheetsParallel(path: string; onRow: XlsxParallelRowProc;
                    context: pointer = nil; options = defaultReaderOptions();
-                   threadCount = 0)">readSheetsParallel(path: string; onRow: XlParallelRowProc;
+                   threadCount = 0)">readSheetsParallel(path: string; onRow: XlsxParallelRowProc;
                    context: pointer = nil; options = defaultReaderOptions();
                    threadCount = 0)</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">summarizeSheetsParallel
   <li><a class="reference" href="#summarizeSheetsParallel%2Cstring%2Cint" title="summarizeSheetsParallel(path: string; options = defaultReaderOptions();
-                        threadCount = 0): seq[XlSheetSummary]">summarizeSheetsParallel(path: string; options = defaultReaderOptions();
-                        threadCount = 0): seq[XlSheetSummary]</a></li>
+                        threadCount = 0): seq[XlsxSheetSummary]">summarizeSheetsParallel(path: string; options = defaultReaderOptions();
+                        threadCount = 0): seq[XlsxSheetSummary]</a></li>
 
 </ul>
 
@@ -107,7 +107,7 @@
     <div id="tocRoot"></div>
     
     <p class="module-desc"><p>Parallel per-sheet streaming reads.</p>
-<p><tt class="docutils literal"><span class="pre"><span class="Identifier">readSheetsParallel</span></span></tt> distributes whole worksheets among workers. Every worker opens its own <tt class="docutils literal"><span class="pre"><span class="Identifier">XlReader</span></span></tt>, so no reader, tokenizer or shared-string cache is shared between threads. The callback is a <tt class="docutils literal"><span class="pre"><span class="Identifier">nimcall</span></span></tt> proc that receives an opaque <tt class="docutils literal"><span class="pre"><span class="Identifier">context</span></span></tt> pointer; it must be <tt class="docutils literal"><span class="pre"><span class="Identifier">gcsafe</span></span></tt> and must write only to distinct slots when several workers share a result buffer. No GC-managed reference is passed to workers: the path is copied into a shared C string and rebuilt inside each worker, accumulators use <tt class="docutils literal"><span class="pre"><span class="Identifier">allocShared</span></span></tt> memory and are copied back after <tt class="docutils literal"><span class="pre"><span class="Identifier">joinThreads</span></span></tt>. Worker errors are written into fixed-size slots owned by the caller, so a worker never allocates memory that the caller later frees. <tt class="docutils literal"><span class="pre"><span class="Identifier">summarizeSheetsParallel</span></span></tt> implements that pattern.</p>
+<p><tt class="docutils literal"><span class="pre"><span class="Identifier">readSheetsParallel</span></span></tt> distributes whole worksheets among workers. Every worker opens its own <tt class="docutils literal"><span class="pre"><span class="Identifier">XlsxReader</span></span></tt>, so no reader, tokenizer or shared-string cache is shared between threads. The callback is a <tt class="docutils literal"><span class="pre"><span class="Identifier">nimcall</span></span></tt> proc that receives an opaque <tt class="docutils literal"><span class="pre"><span class="Identifier">context</span></span></tt> pointer; it must be <tt class="docutils literal"><span class="pre"><span class="Identifier">gcsafe</span></span></tt> and must write only to distinct slots when several workers share a result buffer. No GC-managed reference is passed to workers: the path is copied into a shared C string and rebuilt inside each worker, accumulators use <tt class="docutils literal"><span class="pre"><span class="Identifier">allocShared</span></span></tt> memory and are copied back after <tt class="docutils literal"><span class="pre"><span class="Identifier">joinThreads</span></span></tt>. Worker errors are written into fixed-size slots owned by the caller, so a worker never allocates memory that the caller later frees. <tt class="docutils literal"><span class="pre"><span class="Identifier">summarizeSheetsParallel</span></span></tt> implements that pattern.</p>
 <p>Parallel callbacks receive rows only, so these helpers disable the initial worksheet metadata pass in their readers. Compile with <tt class="docutils literal"><span class="pre"><span class="Operator">--</span><span class="Identifier">threads</span><span class="Punctuation">:</span><span class="Identifier">on</span></span></tt> to use real workers. Without thread support the same API processes the sheets sequentially, which keeps the library usable in single-threaded builds.</p>
 
 <p><strong class="examples_text">Example:</strong></p>
@@ -125,25 +125,25 @@
 <div class="section" id="7">
   <h1><a class="toc-backref" href="#7">Types</a></h1>
   <dl class="item">
-    <div id="XlParallelError">
-  <dt><pre><a href="#XlParallelError"><span class="Identifier">XlParallelError</span></a> <span class="Other">=</span> <span class="Keyword">object</span> <span class="Keyword">of</span> <span class="Identifier">CatchableError</span></pre></dt>
+    <div id="XlsxParallelError">
+  <dt><pre><a href="#XlsxParallelError"><span class="Identifier">XlsxParallelError</span></a> <span class="Other">=</span> <span class="Keyword">object</span> <span class="Keyword">of</span> <span class="Identifier">CatchableError</span></pre></dt>
   <dd>
     
     Raised when a worker fails while reading sheets in parallel.
     
   </dd>
 </div>
-<div id="XlParallelRowProc">
-  <dt><pre><a href="#XlParallelRowProc"><span class="Identifier">XlParallelRowProc</span></a> <span class="Other">=</span> <span class="Keyword">proc</span> <span class="Other">(</span><span class="Identifier">sheetIndex</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">;</span> <span class="Identifier">row</span><span class="Other">:</span> <a href="stream.html#XlStreamRow"><span class="Identifier">XlStreamRow</span></a><span class="Other">;</span> <span class="Identifier">context</span><span class="Other">:</span> <span class="Identifier">pointer</span><span class="Other">)</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">gcsafe</span><span class="Other">,</span> </span><span class="Identifier">nimcall</span>.}</pre></dt>
+<div id="XlsxParallelRowProc">
+  <dt><pre><a href="#XlsxParallelRowProc"><span class="Identifier">XlsxParallelRowProc</span></a> <span class="Other">=</span> <span class="Keyword">proc</span> <span class="Other">(</span><span class="Identifier">sheetIndex</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">;</span> <span class="Identifier">row</span><span class="Other">:</span> <a href="stream.html#XlsxStreamRow"><span class="Identifier">XlsxStreamRow</span></a><span class="Other">;</span>
+                            <span class="Identifier">context</span><span class="Other">:</span> <span class="Identifier">pointer</span><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">gcsafe</span><span class="Other">,</span> </span><span class="Identifier">nimcall</span>.}</pre></dt>
   <dd>
     
     Callback invoked for every streamed row. <tt class="docutils literal"><span class="pre"><span class="Identifier">context</span></span></tt> is the opaque pointer supplied to <tt class="docutils literal"><span class="pre"><span class="Identifier">readSheetsParallel</span></span></tt>; use it for thread-safe accumulators.
     
   </dd>
 </div>
-<div id="XlSheetSummary">
-  <dt><pre><a href="#XlSheetSummary"><span class="Identifier">XlSheetSummary</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
+<div id="XlsxSheetSummary">
+  <dt><pre><a href="#XlsxSheetSummary"><span class="Identifier">XlsxSheetSummary</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
   <span class="Identifier">sheetIndex</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span>           <span class="Comment">## Zero-based position in workbook order.</span>
   <span class="Identifier">name</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>              <span class="Comment">## Worksheet name.</span>
   <span class="Identifier">rows</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span>                 <span class="Comment">## Number of streamed rows, including gaps.</span>
@@ -164,18 +164,19 @@
   <h1><a class="toc-backref" href="#12">Procs</a></h1>
   <dl class="item">
     <div id="readSheetsParallel-procs-all">
-  <div id="readSheetsParallel,string,XlParallelRowProc,pointer,int">
-  <dt><pre><span class="Keyword">proc</span> <a href="#readSheetsParallel%2Cstring%2CXlParallelRowProc%2Cpointer%2Cint"><span class="Identifier">readSheetsParallel</span></a><span class="Other">(</span><span class="Identifier">path</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span> <span class="Identifier">onRow</span><span class="Other">:</span> <a href="#XlParallelRowProc"><span class="Identifier">XlParallelRowProc</span></a><span class="Other">;</span>
+  <div id="readSheetsParallel,string,XlsxParallelRowProc,pointer,int">
+  <dt><pre><span class="Keyword">proc</span> <a href="#readSheetsParallel%2Cstring%2CXlsxParallelRowProc%2Cpointer%2Cint"><span class="Identifier">readSheetsParallel</span></a><span class="Other">(</span><span class="Identifier">path</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span> <span class="Identifier">onRow</span><span class="Other">:</span> <a href="#XlsxParallelRowProc"><span class="Identifier">XlsxParallelRowProc</span></a><span class="Other">;</span>
                         <span class="Identifier">context</span><span class="Other">:</span> <span class="Identifier">pointer</span> <span class="Other">=</span> <span class="Keyword">nil</span><span class="Other">;</span>
                         <span class="Identifier">options</span> <span class="Other">=</span> <span class="Identifier">defaultReaderOptions</span><span class="Other">(</span><span class="Other">)</span><span class="Other">;</span> <span class="Identifier">threadCount</span> <span class="Other">=</span> <span class="DecNumber">0</span><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span>
-    <span class="Identifier">OSError</span><span class="Other">,</span> <span class="Identifier">XlCryptoPasswordError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">,</span> <span class="Identifier">CatchableError</span><span class="Other">,</span>
-    <span class="Identifier">XlCryptoFormatError</span><span class="Other">,</span> <span class="Identifier">XlCfbFormatError</span><span class="Other">,</span> <span class="Identifier">KeyError</span><span class="Other">,</span> <span class="Identifier">ValueError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">,</span>
-    <span class="Identifier">XmlError</span><span class="Other">,</span> <span class="Identifier">ResourceExhaustedError</span><span class="Other">,</span> <span class="Identifier">XlParallelError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">ReadIOEffect</span><span class="Other">,</span>
-    <span class="Identifier">RootEffect</span><span class="Other">,</span> <span class="Identifier">WriteIOEffect</span><span class="Other">,</span> <span class="Identifier">ReadEnvEffect</span><span class="Other">,</span> <span class="Identifier">WriteDirEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+    <span class="Identifier">OSError</span><span class="Other">,</span> <span class="Identifier">XlsxCryptoPasswordError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">,</span> <span class="Identifier">CatchableError</span><span class="Other">,</span>
+    <span class="Identifier">XlsxCryptoFormatError</span><span class="Other">,</span> <span class="Identifier">XlsxCfbFormatError</span><span class="Other">,</span> <span class="Identifier">KeyError</span><span class="Other">,</span> <span class="Identifier">ValueError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">,</span>
+    <span class="Identifier">XmlError</span><span class="Other">,</span> <span class="Identifier">ResourceExhaustedError</span><span class="Other">,</span> <span class="Identifier">XlsxParallelError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">ReadIOEffect</span><span class="Other">,</span>
+    <span class="Identifier">RootEffect</span><span class="Other">,</span> <span class="Identifier">WriteIOEffect</span><span class="Other">,</span> <span class="Identifier">ReadEnvEffect</span><span class="Other">,</span> <span class="Identifier">WriteDirEffect</span><span class="Other">,</span> <span class="Identifier">TimeEffect</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     <p>Stream every worksheet, distributing whole sheets among <tt class="docutils literal"><span class="pre"><span class="Identifier">threadCount</span></span></tt> workers. A non-positive <tt class="docutils literal"><span class="pre"><span class="Identifier">threadCount</span></span></tt> uses the number of processors.</p>
-<p>Each worker owns its <tt class="docutils literal"><span class="pre"><span class="Identifier">XlReader</span></span></tt>. <tt class="docutils literal"><span class="pre"><span class="Identifier">onRow</span></span></tt> receives the same <tt class="docutils literal"><span class="pre"><span class="Identifier">context</span></span></tt> pointer in every worker and must not mutate shared state without synchronization; use <tt class="docutils literal"><span class="pre"><span class="Identifier">allocShared</span></span></tt> storage with one slot per sheet. Worker failures are joined before <tt class="docutils literal"><span class="pre"><span class="Identifier">XlParallelError</span></span></tt> is raised in the caller's thread.</p>
+<p>Each worker owns its <tt class="docutils literal"><span class="pre"><span class="Identifier">XlsxReader</span></span></tt>. <tt class="docutils literal"><span class="pre"><span class="Identifier">onRow</span></span></tt> receives the same <tt class="docutils literal"><span class="pre"><span class="Identifier">context</span></span></tt> pointer in every worker and must not mutate shared state without synchronization; use <tt class="docutils literal"><span class="pre"><span class="Identifier">allocShared</span></span></tt> storage with one slot per sheet. Worker failures are joined before <tt class="docutils literal"><span class="pre"><span class="Identifier">XlsxParallelError</span></span></tt> is raised in the caller's thread.</p>
 
     
   </dd>
@@ -185,16 +186,17 @@
 <div id="summarizeSheetsParallel-procs-all">
   <div id="summarizeSheetsParallel,string,int">
   <dt><pre><span class="Keyword">proc</span> <a href="#summarizeSheetsParallel%2Cstring%2Cint"><span class="Identifier">summarizeSheetsParallel</span></a><span class="Other">(</span><span class="Identifier">path</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span> <span class="Identifier">options</span> <span class="Other">=</span> <span class="Identifier">defaultReaderOptions</span><span class="Other">(</span><span class="Other">)</span><span class="Other">;</span>
-                             <span class="Identifier">threadCount</span> <span class="Other">=</span> <span class="DecNumber">0</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#XlSheetSummary"><span class="Identifier">XlSheetSummary</span></a><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span>
-    <span class="Identifier">OSError</span><span class="Other">,</span> <span class="Identifier">XlCryptoPasswordError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">,</span> <span class="Identifier">CatchableError</span><span class="Other">,</span>
-    <span class="Identifier">XlCryptoFormatError</span><span class="Other">,</span> <span class="Identifier">XlCfbFormatError</span><span class="Other">,</span> <span class="Identifier">KeyError</span><span class="Other">,</span> <span class="Identifier">ValueError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">,</span>
-    <span class="Identifier">XmlError</span><span class="Other">,</span> <span class="Identifier">OSError</span><span class="Other">,</span> <span class="Identifier">XlCryptoPasswordError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">,</span> <span class="Identifier">CatchableError</span><span class="Other">,</span>
-    <span class="Identifier">XlCryptoFormatError</span><span class="Other">,</span> <span class="Identifier">XlCfbFormatError</span><span class="Other">,</span> <span class="Identifier">KeyError</span><span class="Other">,</span> <span class="Identifier">ValueError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">,</span>
-    <span class="Identifier">XmlError</span><span class="Other">,</span> <span class="Identifier">ResourceExhaustedError</span><span class="Other">,</span> <span class="Identifier">XlParallelError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">ReadIOEffect</span><span class="Other">,</span>
-    <span class="Identifier">RootEffect</span><span class="Other">,</span> <span class="Identifier">WriteIOEffect</span><span class="Other">,</span> <span class="Identifier">ReadEnvEffect</span><span class="Other">,</span> <span class="Identifier">WriteDirEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+                             <span class="Identifier">threadCount</span> <span class="Other">=</span> <span class="DecNumber">0</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#XlsxSheetSummary"><span class="Identifier">XlsxSheetSummary</span></a><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span>
+    <span class="Identifier">OSError</span><span class="Other">,</span> <span class="Identifier">XlsxCryptoPasswordError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">,</span> <span class="Identifier">CatchableError</span><span class="Other">,</span>
+    <span class="Identifier">XlsxCryptoFormatError</span><span class="Other">,</span> <span class="Identifier">XlsxCfbFormatError</span><span class="Other">,</span> <span class="Identifier">KeyError</span><span class="Other">,</span> <span class="Identifier">ValueError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">,</span>
+    <span class="Identifier">XmlError</span><span class="Other">,</span> <span class="Identifier">OSError</span><span class="Other">,</span> <span class="Identifier">XlsxCryptoPasswordError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">,</span> <span class="Identifier">CatchableError</span><span class="Other">,</span>
+    <span class="Identifier">XlsxCryptoFormatError</span><span class="Other">,</span> <span class="Identifier">XlsxCfbFormatError</span><span class="Other">,</span> <span class="Identifier">KeyError</span><span class="Other">,</span> <span class="Identifier">ValueError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">,</span>
+    <span class="Identifier">XmlError</span><span class="Other">,</span> <span class="Identifier">ResourceExhaustedError</span><span class="Other">,</span> <span class="Identifier">XlsxParallelError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">ReadIOEffect</span><span class="Other">,</span>
+    <span class="Identifier">RootEffect</span><span class="Other">,</span> <span class="Identifier">WriteIOEffect</span><span class="Other">,</span> <span class="Identifier">ReadEnvEffect</span><span class="Other">,</span> <span class="Identifier">WriteDirEffect</span><span class="Other">,</span> <span class="Identifier">TimeEffect</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
-    <p>Return one bounded <tt class="docutils literal"><span class="pre"><span class="Identifier">XlSheetSummary</span></span></tt> per worksheet, read in parallel.</p>
+    <p>Return one bounded <tt class="docutils literal"><span class="pre"><span class="Identifier">XlsxSheetSummary</span></span></tt> per worksheet, read in parallel.</p>
 <p>The summaries are returned in workbook order. Workers update only numeric counters in shared memory; names are collected in the caller after join.</p>
 
     
@@ -212,7 +214,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-05 18:03:22 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-08 13:22:29 UTC</small>
       </div>
     </div>
   </div>

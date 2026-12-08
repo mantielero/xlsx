@@ -3,7 +3,7 @@
 import std/[os, strutils]
 import ../../src/xlsx/opc
 
-proc rawBytes(archive: XlZipArchive, name: string): string =
+proc rawBytes(archive: XlsxZipArchive, name: string): string =
   let raw = archive.rawEntryData(name)
   result = newString(raw.len)
   if raw.len > 0:

@@ -342,7 +342,7 @@ block:
   writeBytesFile(encPath, enc)
 
   # Reader stream
-  let r = openReader(encPath, XlReaderOptions(password: "password"))
+  let r = openReader(encPath, XlsxReaderOptions(password: "password"))
   doAssert r.count == 1
   let sheet = r.sheet("Sheet1")
   var rows: seq[seq[string]] = @[]
@@ -365,8 +365,8 @@ block:
   # Wrong password
   var wrongPw = false
   try:
-    discard openReader(encPath, XlReaderOptions(password: "wrong"))
-  except XlCryptoPasswordError:
+    discard openReader(encPath, XlsxReaderOptions(password: "wrong"))
+  except XlsxCryptoPasswordError:
     wrongPw = true
   doAssert wrongPw
 
@@ -374,7 +374,7 @@ block:
   var missingPw = false
   try:
     discard openReader(encPath)
-  except XlCryptoPasswordError:
+  except XlsxCryptoPasswordError:
     missingPw = true
   doAssert missingPw
 
@@ -400,8 +400,8 @@ block:
       var gotFormatErr = false
       var msg = ""
       try:
-        discard openReader(path, XlReaderOptions(password: "password"))
-      except XlCryptoFormatError as e:
+        discard openReader(path, XlsxReaderOptions(password: "password"))
+      except XlsxCryptoFormatError as e:
         gotFormatErr = true
         msg = e.msg
       doAssert gotFormatErr
@@ -415,7 +415,7 @@ block:
     writeFile(path, "not a zip or cfb")
     var bad = false
     try:
-      discard openReader(path, XlReaderOptions(password: "password"))
+      discard openReader(path, XlsxReaderOptions(password: "password"))
     except CatchableError:
       bad = true
     doAssert bad
@@ -425,8 +425,8 @@ block:
     writeBytesFile(path, missing)
     var missingErr = false
     try:
-      discard openReader(path, XlReaderOptions(password: "password"))
-    except XlCryptoFormatError:
+      discard openReader(path, XlsxReaderOptions(password: "password"))
+    except XlsxCryptoFormatError:
       missingErr = true
     doAssert missingErr
 

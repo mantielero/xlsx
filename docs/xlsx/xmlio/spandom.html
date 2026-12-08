@@ -61,21 +61,21 @@
   <details open>
     <summary><a class="reference reference-toplevel" href="#7" id="57">Types</a></summary>
     <ul class="simple simple-toc-section">
-      <li><a class="reference" href="#XlSpandomNode" title="XlSpandomNode = ref object
+      <li><a class="reference" href="#XlsxSpandomNode" title="XlsxSpandomNode = ref object
   name*: string
   localName*: string
-  attrs*: seq[XlXmlAttrValue]
-  children*: seq[XlSpandomNode]
+  attrs*: seq[XlsxXmlAttrValue]
+  children*: seq[XlsxSpandomNode]
   text*: string
   rawStart*: int
   rawEnd*: int
   selfClosing*: bool
-  dirty*: bool">XlSpandomNode</a></li>
-<li><a class="reference" href="#XlXmlAttrValue" title="XlXmlAttrValue = object
+  dirty*: bool">XlsxSpandomNode</a></li>
+<li><a class="reference" href="#XlsxXmlAttrValue" title="XlsxXmlAttrValue = object
   name*: string
   localName*: string
-  value*: string">XlXmlAttrValue</a></li>
-<li><a class="reference" href="#XlXmlSpanDom" title="XlXmlSpanDom = ref object">XlXmlSpanDom</a></li>
+  value*: string">XlsxXmlAttrValue</a></li>
+<li><a class="reference" href="#XlsxXmlSpanDom" title="XlsxXmlSpanDom = ref object">XlsxXmlSpanDom</a></li>
 
     </ul>
   </details>
@@ -85,47 +85,47 @@
     <summary><a class="reference reference-toplevel" href="#12" id="62">Procs</a></summary>
     <ul class="simple simple-toc-section">
       <ul class="simple nested-toc-section">addChild
-  <li><a class="reference" href="#addChild%2CXlSpandomNode%2CXlSpandomNode" title="addChild(node: XlSpandomNode; child: XlSpandomNode)">addChild(node: XlSpandomNode; child: XlSpandomNode)</a></li>
+  <li><a class="reference" href="#addChild%2CXlsxSpandomNode%2CXlsxSpandomNode" title="addChild(node: XlsxSpandomNode; child: XlsxSpandomNode)">addChild(node: XlsxSpandomNode; child: XlsxSpandomNode)</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">attrValue
-  <li><a class="reference" href="#attrValue%2CXlSpandomNode%2Cstring" title="attrValue(node: XlSpandomNode; name: string): string">attrValue(node: XlSpandomNode; name: string): string</a></li>
+  <li><a class="reference" href="#attrValue%2CXlsxSpandomNode%2Cstring" title="attrValue(node: XlsxSpandomNode; name: string): string">attrValue(node: XlsxSpandomNode; name: string): string</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">children
-  <li><a class="reference" href="#children%2CXlSpandomNode" title="children(node: XlSpandomNode): seq[XlSpandomNode]">children(node: XlSpandomNode): seq[XlSpandomNode]</a></li>
+  <li><a class="reference" href="#children%2CXlsxSpandomNode" title="children(node: XlsxSpandomNode): seq[XlsxSpandomNode]">children(node: XlsxSpandomNode): seq[XlsxSpandomNode]</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">findChild
-  <li><a class="reference" href="#findChild%2CXlSpandomNode%2Cstring" title="findChild(node: XlSpandomNode; localName: string): XlSpandomNode">findChild(node: XlSpandomNode; localName: string): XlSpandomNode</a></li>
+  <li><a class="reference" href="#findChild%2CXlsxSpandomNode%2Cstring" title="findChild(node: XlsxSpandomNode; localName: string): XlsxSpandomNode">findChild(node: XlsxSpandomNode; localName: string): XlsxSpandomNode</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">newSpandomElement
-  <li><a class="reference" href="#newSpandomElement%2Cstring" title="newSpandomElement(name: string): XlSpandomNode">newSpandomElement(name: string): XlSpandomNode</a></li>
+  <li><a class="reference" href="#newSpandomElement%2Cstring" title="newSpandomElement(name: string): XlsxSpandomNode">newSpandomElement(name: string): XlsxSpandomNode</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">parseSpandom
-  <li><a class="reference" href="#parseSpandom%2Cstring" title="parseSpandom(source: string): XlXmlSpanDom">parseSpandom(source: string): XlXmlSpanDom</a></li>
+  <li><a class="reference" href="#parseSpandom%2Cstring" title="parseSpandom(source: string): XlsxXmlSpanDom">parseSpandom(source: string): XlsxXmlSpanDom</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">root
-  <li><a class="reference" href="#root%2CXlXmlSpanDom" title="root(doc: XlXmlSpanDom): XlSpandomNode">root(doc: XlXmlSpanDom): XlSpandomNode</a></li>
+  <li><a class="reference" href="#root%2CXlsxXmlSpanDom" title="root(doc: XlsxXmlSpanDom): XlsxSpandomNode">root(doc: XlsxXmlSpanDom): XlsxSpandomNode</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">serialize
-  <li><a class="reference" href="#serialize%2CXlXmlSpanDom" title="serialize(doc: XlXmlSpanDom): string">serialize(doc: XlXmlSpanDom): string</a></li>
+  <li><a class="reference" href="#serialize%2CXlsxXmlSpanDom" title="serialize(doc: XlsxXmlSpanDom): string">serialize(doc: XlsxXmlSpanDom): string</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">serializeNode
-  <li><a class="reference" href="#serializeNode%2CXlXmlSpanDom%2CXlSpandomNode" title="serializeNode(doc: XlXmlSpanDom; node: XlSpandomNode): string">serializeNode(doc: XlXmlSpanDom; node: XlSpandomNode): string</a></li>
+  <li><a class="reference" href="#serializeNode%2CXlsxXmlSpanDom%2CXlsxSpandomNode" title="serializeNode(doc: XlsxXmlSpanDom; node: XlsxSpandomNode): string">serializeNode(doc: XlsxXmlSpanDom; node: XlsxSpandomNode): string</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">setAttr
-  <li><a class="reference" href="#setAttr%2CXlSpandomNode%2Cstring%2Cstring" title="setAttr(node: XlSpandomNode; name, value: string)">setAttr(node: XlSpandomNode; name, value: string)</a></li>
+  <li><a class="reference" href="#setAttr%2CXlsxSpandomNode%2Cstring%2Cstring" title="setAttr(node: XlsxSpandomNode; name, value: string)">setAttr(node: XlsxSpandomNode; name, value: string)</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">setText
-  <li><a class="reference" href="#setText%2CXlSpandomNode%2Cstring" title="setText(node: XlSpandomNode; value: string)">setText(node: XlSpandomNode; value: string)</a></li>
+  <li><a class="reference" href="#setText%2CXlsxSpandomNode%2Cstring" title="setText(node: XlsxSpandomNode; value: string)">setText(node: XlsxSpandomNode; value: string)</a></li>
 
 </ul>
 
@@ -164,12 +164,12 @@
 <div class="section" id="7">
   <h1><a class="toc-backref" href="#7">Types</a></h1>
   <dl class="item">
-    <div id="XlSpandomNode">
-  <dt><pre><a href="#XlSpandomNode"><span class="Identifier">XlSpandomNode</span></a> <span class="Other">=</span> <span class="Keyword">ref</span> <span class="Keyword">object</span>
+    <div id="XlsxSpandomNode">
+  <dt><pre><a href="#XlsxSpandomNode"><span class="Identifier">XlsxSpandomNode</span></a> <span class="Other">=</span> <span class="Keyword">ref</span> <span class="Keyword">object</span>
   <span class="Identifier">name</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
   <span class="Identifier">localName</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
-  <span class="Identifier">attrs</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#XlXmlAttrValue"><span class="Identifier">XlXmlAttrValue</span></a><span class="Other">]</span>
-  <span class="Identifier">children</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#XlSpandomNode"><span class="Identifier">XlSpandomNode</span></a><span class="Other">]</span>
+  <span class="Identifier">attrs</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#XlsxXmlAttrValue"><span class="Identifier">XlsxXmlAttrValue</span></a><span class="Other">]</span>
+  <span class="Identifier">children</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#XlsxSpandomNode"><span class="Identifier">XlsxSpandomNode</span></a><span class="Other">]</span>
   <span class="Identifier">text</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
   <span class="Identifier">rawStart</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span>
   <span class="Identifier">rawEnd</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span>
@@ -181,8 +181,8 @@
     
   </dd>
 </div>
-<div id="XlXmlAttrValue">
-  <dt><pre><a href="#XlXmlAttrValue"><span class="Identifier">XlXmlAttrValue</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
+<div id="XlsxXmlAttrValue">
+  <dt><pre><a href="#XlsxXmlAttrValue"><span class="Identifier">XlsxXmlAttrValue</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
   <span class="Identifier">name</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
   <span class="Identifier">localName</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
   <span class="Identifier">value</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span></pre></dt>
@@ -192,8 +192,8 @@
     
   </dd>
 </div>
-<div id="XlXmlSpanDom">
-  <dt><pre><a href="#XlXmlSpanDom"><span class="Identifier">XlXmlSpanDom</span></a> <span class="Other">=</span> <span class="Keyword">ref</span> <span class="Keyword">object</span></pre></dt>
+<div id="XlsxXmlSpanDom">
+  <dt><pre><a href="#XlsxXmlSpanDom"><span class="Identifier">XlsxXmlSpanDom</span></a> <span class="Other">=</span> <span class="Keyword">ref</span> <span class="Keyword">object</span></pre></dt>
   <dd>
     
     
@@ -207,9 +207,9 @@
   <h1><a class="toc-backref" href="#12">Procs</a></h1>
   <dl class="item">
     <div id="addChild-procs-all">
-  <div id="addChild,XlSpandomNode,XlSpandomNode">
-  <dt><pre><span class="Keyword">proc</span> <a href="#addChild%2CXlSpandomNode%2CXlSpandomNode"><span class="Identifier">addChild</span></a><span class="Other">(</span><span class="Identifier">node</span><span class="Other">:</span> <a href="#XlSpandomNode"><span class="Identifier">XlSpandomNode</span></a><span class="Other">;</span> <span class="Identifier">child</span><span class="Other">:</span> <a href="#XlSpandomNode"><span class="Identifier">XlSpandomNode</span></a><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
-    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="addChild,XlsxSpandomNode,XlsxSpandomNode">
+  <dt><pre><span class="Keyword">proc</span> <a href="#addChild%2CXlsxSpandomNode%2CXlsxSpandomNode"><span class="Identifier">addChild</span></a><span class="Other">(</span><span class="Identifier">node</span><span class="Other">:</span> <a href="#XlsxSpandomNode"><span class="Identifier">XlsxSpandomNode</span></a><span class="Other">;</span> <span class="Identifier">child</span><span class="Other">:</span> <a href="#XlsxSpandomNode"><span class="Identifier">XlsxSpandomNode</span></a><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Append a child element, marking the parent dirty.
@@ -219,8 +219,8 @@
 
 </div>
 <div id="attrValue-procs-all">
-  <div id="attrValue,XlSpandomNode,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#attrValue%2CXlSpandomNode%2Cstring"><span class="Identifier">attrValue</span></a><span class="Other">(</span><span class="Identifier">node</span><span class="Other">:</span> <a href="#XlSpandomNode"><span class="Identifier">XlSpandomNode</span></a><span class="Other">;</span> <span class="Identifier">name</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="attrValue,XlsxSpandomNode,string">
+  <dt><pre><span class="Keyword">proc</span> <a href="#attrValue%2CXlsxSpandomNode%2Cstring"><span class="Identifier">attrValue</span></a><span class="Other">(</span><span class="Identifier">node</span><span class="Other">:</span> <a href="#XlsxSpandomNode"><span class="Identifier">XlsxSpandomNode</span></a><span class="Other">;</span> <span class="Identifier">name</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -231,8 +231,8 @@
 
 </div>
 <div id="children-procs-all">
-  <div id="children,XlSpandomNode">
-  <dt><pre><span class="Keyword">proc</span> <a href="#children%2CXlSpandomNode"><span class="Identifier">children</span></a><span class="Other">(</span><span class="Identifier">node</span><span class="Other">:</span> <a href="#XlSpandomNode"><span class="Identifier">XlSpandomNode</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#XlSpandomNode"><span class="Identifier">XlSpandomNode</span></a><span class="Other">]</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="children,XlsxSpandomNode">
+  <dt><pre><span class="Keyword">proc</span> <a href="#children%2CXlsxSpandomNode"><span class="Identifier">children</span></a><span class="Other">(</span><span class="Identifier">node</span><span class="Other">:</span> <a href="#XlsxSpandomNode"><span class="Identifier">XlsxSpandomNode</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#XlsxSpandomNode"><span class="Identifier">XlsxSpandomNode</span></a><span class="Other">]</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -243,8 +243,8 @@
 
 </div>
 <div id="findChild-procs-all">
-  <div id="findChild,XlSpandomNode,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#findChild%2CXlSpandomNode%2Cstring"><span class="Identifier">findChild</span></a><span class="Other">(</span><span class="Identifier">node</span><span class="Other">:</span> <a href="#XlSpandomNode"><span class="Identifier">XlSpandomNode</span></a><span class="Other">;</span> <span class="Identifier">localName</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlSpandomNode"><span class="Identifier">XlSpandomNode</span></a> {.
+  <div id="findChild,XlsxSpandomNode,string">
+  <dt><pre><span class="Keyword">proc</span> <a href="#findChild%2CXlsxSpandomNode%2Cstring"><span class="Identifier">findChild</span></a><span class="Other">(</span><span class="Identifier">node</span><span class="Other">:</span> <a href="#XlsxSpandomNode"><span class="Identifier">XlsxSpandomNode</span></a><span class="Other">;</span> <span class="Identifier">localName</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlsxSpandomNode"><span class="Identifier">XlsxSpandomNode</span></a> {.
     <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -256,7 +256,7 @@
 </div>
 <div id="newSpandomElement-procs-all">
   <div id="newSpandomElement,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#newSpandomElement%2Cstring"><span class="Identifier">newSpandomElement</span></a><span class="Other">(</span><span class="Identifier">name</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlSpandomNode"><span class="Identifier">XlSpandomNode</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <dt><pre><span class="Keyword">proc</span> <a href="#newSpandomElement%2Cstring"><span class="Identifier">newSpandomElement</span></a><span class="Other">(</span><span class="Identifier">name</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlsxSpandomNode"><span class="Identifier">XlsxSpandomNode</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -268,8 +268,8 @@
 </div>
 <div id="parseSpandom-procs-all">
   <div id="parseSpandom,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#parseSpandom%2Cstring"><span class="Identifier">parseSpandom</span></a><span class="Other">(</span><span class="Identifier">source</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlXmlSpanDom"><span class="Identifier">XlXmlSpanDom</span></a> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlXmlFormatError</span><span class="Other">,</span> <span class="Identifier">XlXmlLimitError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#parseSpandom%2Cstring"><span class="Identifier">parseSpandom</span></a><span class="Other">(</span><span class="Identifier">source</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlsxXmlSpanDom"><span class="Identifier">XlsxXmlSpanDom</span></a> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxXmlFormatError</span><span class="Other">,</span> <span class="Identifier">XlsxXmlLimitError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Parse a small XML document into a span-based DOM.
@@ -279,8 +279,8 @@
 
 </div>
 <div id="root-procs-all">
-  <div id="root,XlXmlSpanDom">
-  <dt><pre><span class="Keyword">proc</span> <a href="#root%2CXlXmlSpanDom"><span class="Identifier">root</span></a><span class="Other">(</span><span class="Identifier">doc</span><span class="Other">:</span> <a href="#XlXmlSpanDom"><span class="Identifier">XlXmlSpanDom</span></a><span class="Other">)</span><span class="Other">:</span> <a href="#XlSpandomNode"><span class="Identifier">XlSpandomNode</span></a> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="root,XlsxXmlSpanDom">
+  <dt><pre><span class="Keyword">proc</span> <a href="#root%2CXlsxXmlSpanDom"><span class="Identifier">root</span></a><span class="Other">(</span><span class="Identifier">doc</span><span class="Other">:</span> <a href="#XlsxXmlSpanDom"><span class="Identifier">XlsxXmlSpanDom</span></a><span class="Other">)</span><span class="Other">:</span> <a href="#XlsxSpandomNode"><span class="Identifier">XlsxSpandomNode</span></a> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -291,8 +291,8 @@
 
 </div>
 <div id="serialize-procs-all">
-  <div id="serialize,XlXmlSpanDom">
-  <dt><pre><span class="Keyword">proc</span> <a href="#serialize%2CXlXmlSpanDom"><span class="Identifier">serialize</span></a><span class="Other">(</span><span class="Identifier">doc</span><span class="Other">:</span> <a href="#XlXmlSpanDom"><span class="Identifier">XlXmlSpanDom</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="serialize,XlsxXmlSpanDom">
+  <dt><pre><span class="Keyword">proc</span> <a href="#serialize%2CXlsxXmlSpanDom"><span class="Identifier">serialize</span></a><span class="Other">(</span><span class="Identifier">doc</span><span class="Other">:</span> <a href="#XlsxXmlSpanDom"><span class="Identifier">XlsxXmlSpanDom</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Serialize the document, copying unmodified subtrees verbatim.
@@ -302,9 +302,9 @@
 
 </div>
 <div id="serializeNode-procs-all">
-  <div id="serializeNode,XlXmlSpanDom,XlSpandomNode">
-  <dt><pre><span class="Keyword">proc</span> <a href="#serializeNode%2CXlXmlSpanDom%2CXlSpandomNode"><span class="Identifier">serializeNode</span></a><span class="Other">(</span><span class="Identifier">doc</span><span class="Other">:</span> <a href="#XlXmlSpanDom"><span class="Identifier">XlXmlSpanDom</span></a><span class="Other">;</span> <span class="Identifier">node</span><span class="Other">:</span> <a href="#XlSpandomNode"><span class="Identifier">XlSpandomNode</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
-    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="serializeNode,XlsxXmlSpanDom,XlsxSpandomNode">
+  <dt><pre><span class="Keyword">proc</span> <a href="#serializeNode%2CXlsxXmlSpanDom%2CXlsxSpandomNode"><span class="Identifier">serializeNode</span></a><span class="Other">(</span><span class="Identifier">doc</span><span class="Other">:</span> <a href="#XlsxXmlSpanDom"><span class="Identifier">XlsxXmlSpanDom</span></a><span class="Other">;</span> <span class="Identifier">node</span><span class="Other">:</span> <a href="#XlsxSpandomNode"><span class="Identifier">XlsxSpandomNode</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     <p>Serialize one node, copying unmodified subtrees verbatim.</p>
@@ -316,8 +316,8 @@
 
 </div>
 <div id="setAttr-procs-all">
-  <div id="setAttr,XlSpandomNode,string,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#setAttr%2CXlSpandomNode%2Cstring%2Cstring"><span class="Identifier">setAttr</span></a><span class="Other">(</span><span class="Identifier">node</span><span class="Other">:</span> <a href="#XlSpandomNode"><span class="Identifier">XlSpandomNode</span></a><span class="Other">;</span> <span class="Identifier">name</span><span class="Other">,</span> <span class="Identifier">value</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="setAttr,XlsxSpandomNode,string,string">
+  <dt><pre><span class="Keyword">proc</span> <a href="#setAttr%2CXlsxSpandomNode%2Cstring%2Cstring"><span class="Identifier">setAttr</span></a><span class="Other">(</span><span class="Identifier">node</span><span class="Other">:</span> <a href="#XlsxSpandomNode"><span class="Identifier">XlsxSpandomNode</span></a><span class="Other">;</span> <span class="Identifier">name</span><span class="Other">,</span> <span class="Identifier">value</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -328,8 +328,8 @@
 
 </div>
 <div id="setText-procs-all">
-  <div id="setText,XlSpandomNode,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#setText%2CXlSpandomNode%2Cstring"><span class="Identifier">setText</span></a><span class="Other">(</span><span class="Identifier">node</span><span class="Other">:</span> <a href="#XlSpandomNode"><span class="Identifier">XlSpandomNode</span></a><span class="Other">;</span> <span class="Identifier">value</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="setText,XlsxSpandomNode,string">
+  <dt><pre><span class="Keyword">proc</span> <a href="#setText%2CXlsxSpandomNode%2Cstring"><span class="Identifier">setText</span></a><span class="Other">(</span><span class="Identifier">node</span><span class="Other">:</span> <a href="#XlsxSpandomNode"><span class="Identifier">XlsxSpandomNode</span></a><span class="Other">;</span> <span class="Identifier">value</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -345,7 +345,7 @@
 <div class="section" id="19">
   <h1><a class="toc-backref" href="#19">Exports</a></h1>
   <dl class="item">
-    <a href="tokenizer.html#XlXmlTokenizer"><span class="Identifier">XlXmlTokenizer</span></a>, <a href="tokenizer.html#addChunk,XlXmlTokenizer,openArray[byte]"><span class="Identifier">addChunk</span></a>, <a href="tokenizer.html#position,XlXmlTokenizer"><span class="Identifier">position</span></a>, <a href="tokenizer.html#XlXmlLimitError"><span class="Identifier">XlXmlLimitError</span></a>, <a href="tokenizer.html#next,XlXmlTokenizer"><span class="Identifier">next</span></a>, <a href="tokenizer.html#absolutePosition,XlXmlTokenizer"><span class="Identifier">absolutePosition</span></a>, <a href="tokenizer.html#XlXmlFormatError"><span class="Identifier">XlXmlFormatError</span></a>, <a href="tokenizer.html#addChunk,XlXmlTokenizer,string"><span class="Identifier">addChunk</span></a>, <a href="tokenizer.html#XlXmlToken"><span class="Identifier">XlXmlToken</span></a>, <a href="tokenizer.html#XlXmlTokenKind"><span class="Identifier">XlXmlTokenKind</span></a>, <a href="tokenizer.html#defaultXmlLimits"><span class="Identifier">defaultXmlLimits</span></a>, <a href="tokenizer.html#tagStartOffset,XlXmlTokenizer,XlSlice"><span class="Identifier">tagStartOffset</span></a>, <a href="tokenizer.html#sliceString,XlSlice"><span class="Identifier">sliceString</span></a>, <a href="tokenizer.html#newXmlTokenizer"><span class="Identifier">newXmlTokenizer</span></a>, <a href="tokenizer.html#sliceOffset,XlXmlTokenizer,XlSlice"><span class="Identifier">sliceOffset</span></a>, <a href="tokenizer.html#sliceAbsoluteOffset,XlXmlTokenizer,XlSlice"><span class="Identifier">sliceAbsoluteOffset</span></a>, <a href="tokenizer.html#XlSlice"><span class="Identifier">XlSlice</span></a>, <a href="tokenizer.html#XlXmlAttr"><span class="Identifier">XlXmlAttr</span></a>, <a href="tokenizer.html#XlXmlError"><span class="Identifier">XlXmlError</span></a>, <a href="tokenizer.html#XlXmlLimits"><span class="Identifier">XlXmlLimits</span></a>
+    <a href="tokenizer.html#XlsxXmlError"><span class="Identifier">XlsxXmlError</span></a>, <a href="tokenizer.html#sliceAbsoluteOffset,XlsxXmlTokenizer,XlsxSlice"><span class="Identifier">sliceAbsoluteOffset</span></a>, <a href="tokenizer.html#position,XlsxXmlTokenizer"><span class="Identifier">position</span></a>, <a href="tokenizer.html#XlsxXmlFormatError"><span class="Identifier">XlsxXmlFormatError</span></a>, <a href="tokenizer.html#XlsxXmlToken"><span class="Identifier">XlsxXmlToken</span></a>, <a href="tokenizer.html#absolutePosition,XlsxXmlTokenizer"><span class="Identifier">absolutePosition</span></a>, <a href="tokenizer.html#addChunk,XlsxXmlTokenizer,openArray[byte]"><span class="Identifier">addChunk</span></a>, <a href="tokenizer.html#defaultXmlLimits"><span class="Identifier">defaultXmlLimits</span></a>, <a href="tokenizer.html#tagStartOffset,XlsxXmlTokenizer,XlsxSlice"><span class="Identifier">tagStartOffset</span></a>, <a href="tokenizer.html#newXmlTokenizer"><span class="Identifier">newXmlTokenizer</span></a>, <a href="tokenizer.html#XlsxXmlAttr"><span class="Identifier">XlsxXmlAttr</span></a>, <a href="tokenizer.html#sliceOffset,XlsxXmlTokenizer,XlsxSlice"><span class="Identifier">sliceOffset</span></a>, <a href="tokenizer.html#XlsxXmlLimitError"><span class="Identifier">XlsxXmlLimitError</span></a>, <a href="tokenizer.html#addChunk,XlsxXmlTokenizer,string"><span class="Identifier">addChunk</span></a>, <a href="tokenizer.html#XlsxXmlLimits"><span class="Identifier">XlsxXmlLimits</span></a>, <a href="tokenizer.html#XlsxXmlTokenizer"><span class="Identifier">XlsxXmlTokenizer</span></a>, <a href="tokenizer.html#XlsxXmlTokenKind"><span class="Identifier">XlsxXmlTokenKind</span></a>, <a href="tokenizer.html#XlsxSlice"><span class="Identifier">XlsxSlice</span></a>, <a href="tokenizer.html#next,XlsxXmlTokenizer"><span class="Identifier">next</span></a>, <a href="tokenizer.html#sliceString,XlsxSlice"><span class="Identifier">sliceString</span></a>
   </dl>
 </div>
 
@@ -355,7 +355,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-05 18:03:18 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-08 13:22:24 UTC</small>
       </div>
     </div>
   </div>

@@ -1,0 +1,125 @@
+{{ define "main" }}
+<section class="hero">
+  <div class="container hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">Pure Nim · Open XML Spreadsheets</p>
+      <h1>Work with Excel files,<br><span class="accent">the Nim way.</span></h1>
+      <p class="lead">`xlsx` is a pure Nim library to read, write and edit <code>.xlsx</code>, <code>.xlsm</code>, <code>.xltx</code> and <code>.xltm</code> files — from ergonomic 1-based editing to constant-memory streaming for large datasets.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="{{ "tutorial/" | relURL }}">Get started</a>
+        <a class="btn btn-secondary" href="{{ "api/" | relURL }}">Browse the API</a>
+      </div>
+      <div class="install-line">
+        <span class="prompt">$</span> <code>nimble install xlsx</code>
+      </div>
+    </div>
+    <div class="hero-code">
+      <div class="code-window">
+        <div class="code-window-bar">
+          <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+          <span class="code-window-title">hello.nim</span>
+        </div>
+        <pre><code class="language-nim"><span class="kw">import</span> xlsx/book/bookapi
+
+<span class="kw">var</span> workbook = newWorkbook(<span class="str">"Hello"</span>)
+<span class="kw">let</span> sheet = workbook.active
+
+sheet[<span class="str">"A1"</span>] = <span class="str">"Name"</span>
+sheet[<span class="str">"B1"</span>] = <span class="str">"Score"</span>
+sheet[<span class="str">"A2"</span>] = <span class="str">"Ada"</span>
+sheet[<span class="str">"B2"</span>] = <span class="num">42</span>
+
+<span class="c"># Style with immutable, composable values</span>
+sheet[<span class="str">"A1"</span>].style = style(bold = <span class="kw">true</span>, fill = <span class="str">"#DDEEFF"</span>)
+
+workbook.save(<span class="str">"hello.xlsx"</span>)
+workbook.close()</code></pre>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="features">
+  <div class="container">
+    <div class="section-head">
+      <p class="eyebrow">Why xlsx</p>
+      <h2>Everything you need, in pure Nim.</h2>
+      <p class="lead">No C bindings in the core. Just Nim, <a href="https://github.com/guzba/zippy">zippy</a> and <a href="https://github.com/cheatfate/nimcrypto">nimcrypto</a>.</p>
+    </div>
+    <div class="feature-grid">
+      <div class="feature">
+        <div class="feature-icon">✦</div>
+        <h3>Ergonomic editor</h3>
+        <p>1-based indices that match Excel. Read, write and edit cells by A1 reference or <code>(row, col)</code>, with atomic saves and lossless round-trips.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">⚡</div>
+        <h3>Streaming I/O</h3>
+        <p>A bounded-memory row iterator for reading and a constant-memory writer for generating huge workbooks without loading them whole.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">◈</div>
+        <h3>Rich features</h3>
+        <p>Styles, formulas, merges, freeze panes, validation, conditional formatting, tables, images, charts, comments and more.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">⟳</div>
+        <h3>Lossless editing</h3>
+        <p>Open a file, change one cell, save it — untouched parts are preserved byte-for-byte, including charts, pivots and macros.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">ƒ</div>
+        <h3>Formula tooling</h3>
+        <p>Tokenize and parse A1/R1C1 formulas, rewrite references after structural edits, and qualify Excel 2010+ function names automatically.</p>
+      </div>
+      <div class="feature">
+        <div class="feature-icon">🔒</div>
+        <h3>Encrypted workbooks</h3>
+        <p>Read password-protected files (MS-OFFCRYPTO Agile 4.4) and apply sheet/workbook protection with legacy or SHA-512 hashes.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="code-showcase">
+  <div class="container split">
+    <div>
+      <p class="eyebrow">Streaming</p>
+      <h2>Handle millions of rows.</h2>
+      <p>The streaming reader and writer keep memory bounded, so large exports and imports stay fast and predictable.</p>
+      <a class="text-link" href="{{ "tutorial/#streaming-reader-and-writer" | relURL }}">See the streaming tutorial →</a>
+    </div>
+    <div class="code-window">
+      <div class="code-window-bar">
+        <span class="dot red"></span><span class="dot yellow"></span><span class="dot green"></span>
+        <span class="code-window-title">stream.nim</span>
+      </div>
+      <pre><code class="language-nim"><span class="kw">import</span> xlsx
+
+<span class="c"># Constant-memory writer</span>
+<span class="kw">var</span> w = openStreamingWriter(<span class="str">"big.xlsx"</span>)
+w.writeRow(<span class="num">1</span>, @[textCell(<span class="str">"Name"</span>), textCell(<span class="str">"Score"</span>)])
+w.writeRow(<span class="num">2</span>, @[textCell(<span class="str">"Ada"</span>), numberCell(<span class="num">42</span>)])
+w.close()
+
+<span class="c"># Bounded-memory reader</span>
+<span class="kw">var</span> r = openReader(<span class="str">"big.xlsx"</span>)
+<span class="kw">for</span> row <span class="kw">in</span> r.sheet(<span class="num">0</span>).rows:
+  <span class="kw">for</span> cell <span class="kw">in</span> row.cells:
+    <span class="kw">discard</span> cell.value
+r.close()</code></pre>
+    </div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="container cta-inner">
+    <h2>Ready to build?</h2>
+    <p>Start with the tutorial, then dive into the full API reference generated from the source.</p>
+    <div class="hero-actions">
+      <a class="btn btn-primary" href="{{ "tutorial/" | relURL }}">Read the tutorial</a>
+      <a class="btn btn-secondary ghost" href="{{ "api/" | relURL }}">API reference</a>
+    </div>
+  </div>
+</section>
+{{ end }}

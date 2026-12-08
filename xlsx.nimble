@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -9,10 +9,10 @@ import std/os
 
 # Package
 version       = "2.0.0"
-author        = "Jose Maria Garcia"
+author        = "mantielero"
 description   = "xlsx - a pure Nim library to read, write and edit .xlsx/.xlsm/.xltx/.xltm files"
 license       = "MIT"
-skipDirs      = @["examples", "docs", "xlsx_calc"]
+skipDirs      = @["examples", "docs", "site", "xlsx_calc"]
 srcDir        = "src"
 
 # Dependencies
@@ -121,27 +121,21 @@ task testCompat, "Run OS-compatibility smoke tests (macOS/Windows CI)":
 
 # Examples
 task example, "Build all the examples":
+  ## Compile and run every example program.
+  let names = [
+    "cell_referencing", "compat", "demo", "doc_properties", "hello_world",
+    "hyperlink", "merge_rich_string", "protection", "skyscrapers", "styles",
+    "template", "tutorial1", "tutorial2", "tutorial3"
+  ]
   withDir "examples":
-    exec "nim r cell_referencing.nim"
-    exec "nim r compat.nim"
-    exec "nim r demo.nim"
-    exec "nim r doc_properties.nim"
-    exec "nim r hello_world.nim"
-    exec "nim r hyperlink.nim"
-    exec "nim r merge_rich_string.nim"
-    exec "nim r protection.nim"
-    exec "nim r skyscrapers.nim"
-    exec "nim r styles.nim"
-    exec "nim r template.nim"
-    exec "nim r tutorial1.nim"
-    exec "nim r tutorial2.nim"
-    exec "nim r tutorial3.nim"
+    for name in names:
+      exec "nim r " & name & ".nim"
 
 # Documentation
-task docs, "Generate the HTML API documentation into docs/ (GitHub Pages root)":
+task docs, "Generate the API docs and build the Hugo site into docs/ (GitHub Pages root)":
   exec "nim doc --project --index:on --path:src --outdir:docs src/xlsx.nim"
-  # GitHub Pages entry point and Jekyll opt-out (docgen clears the outdir).
-  writeFile("docs/index.html", "<meta http-equiv=\"refresh\" content=\"0; url=xlsx.html\" />\n")
+  # Rebuild the Hugo site (keeps nimdoc files in docs/; provides the home/tutorial pages).
+  exec "hugo --source site --destination ../docs"
   writeFile("docs/.nojekyll", "")
 
 # Local v2 migration levels (PLAN-V2, section 5.2). CI stays disabled until

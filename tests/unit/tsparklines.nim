@@ -72,8 +72,8 @@ proc extensionByUri(path, uri: string): string =
 proc expectWriteError(body: proc()) =
   try:
     body()
-    doAssert false, "expected XlWriteError"
-  except XlWriteError:
+    doAssert false, "expected XlsxWriteError"
+  except XlsxWriteError:
     discard
 
 proc makeSparklineSource(root: string): string =
@@ -179,11 +179,11 @@ proc testTypedSparklineReading(root: string) =
   doAssert stacked.sparklines[0].formula == "Sheet1!D1:D4"
   doAssert stacked.sparklines[0].location == "D1"
 
-  let noMetadata = openReader(source, XlReaderOptions(readSheetMetadata: false))
+  let noMetadata = openReader(source, XlsxReaderOptions(readSheetMetadata: false))
   defer: noMetadata.close()
   doAssert noMetadata.sheet(0).sparklines.len == 0
 
-proc readSparklineGroups(path: string): seq[XlSparklineGroup] =
+proc readSparklineGroups(path: string): seq[XlsxSparklineGroup] =
   let reader = openReader(path)
   defer: reader.close()
   result = reader.sheet(0).sparklines
@@ -195,7 +195,7 @@ proc testTypedSparklineWriting(root: string) =
   let groups = readSparklineGroups(source)
   let path = tempPath("written.xlsx")
   var writer = openStreamingWriter(path, "Sheet1",
-                                   XlWriteOptions(compression: false))
+                                   XlsxWriteOptions(compression: false))
   writer.setSparklines(groups)
   writer.writeRow(1, @[numberCell(1)])
   writer.close()
@@ -207,7 +207,7 @@ proc testTypedSparklineWriting(root: string) =
 
 proc testSparklineMerge(root: string) =
   ## A raw x14 formatting extension and typed sparklines share one extLst.
-  var groups: seq[XlSparklineGroup]
+  var groups: seq[XlsxSparklineGroup]
   block:
     let sparkSource = makeSparklineSource(root)
     groups = readSparklineGroups(sparkSource)
@@ -217,7 +217,7 @@ proc testSparklineMerge(root: string) =
   doAssert formatting.len > 0
   let path = tempPath("merged.xlsx")
   var writer = openStreamingWriter(path, "Sheet1",
-                                   XlWriteOptions(compression: false))
+                                   XlsxWriteOptions(compression: false))
   writer.setWorksheetExtensions(extensionFragment(source))
   writer.setSparklines(groups)
   writer.writeRow(1, @[numberCell(1)])
@@ -233,20 +233,20 @@ proc testSparklineMerge(root: string) =
 proc testSparklineValidation() =
   let path = tempPath("invalid.xlsx")
   var writer = openStreamingWriter(path, "Sheet1",
-                                   XlWriteOptions(compression: false))
+                                   XlsxWriteOptions(compression: false))
   try:
-    expectWriteError(proc() = writer.setSparklines(@[XlSparklineGroup()]))
-    expectWriteError(proc() = writer.setSparklines(@[XlSparklineGroup(
+    expectWriteError(proc() = writer.setSparklines(@[XlsxSparklineGroup()]))
+    expectWriteError(proc() = writer.setSparklines(@[XlsxSparklineGroup(
       kind: xskUnknown,
-      sparklines: @[XlSparkline(formula: "Sheet1!A1:A2", location: "B1")])]))
-    expectWriteError(proc() = writer.setSparklines(@[XlSparklineGroup(
-      sparklines: @[XlSparkline(formula: "Sheet1!A1:A2", location: "")])]))
-    expectWriteError(proc() = writer.setSparklines(@[XlSparklineGroup(
-      colors: @[XlSparklineColor(kind: xsckSeries)],
-      sparklines: @[XlSparkline(formula: "Sheet1!A1:A2", location: "B1")])]))
-    writer.setSparklines(@[XlSparklineGroup(
+      sparklines: @[XlsxSparkline(formula: "Sheet1!A1:A2", location: "B1")])]))
+    expectWriteError(proc() = writer.setSparklines(@[XlsxSparklineGroup(
+      sparklines: @[XlsxSparkline(formula: "Sheet1!A1:A2", location: "")])]))
+    expectWriteError(proc() = writer.setSparklines(@[XlsxSparklineGroup(
+      colors: @[XlsxSparklineColor(kind: xsckSeries)],
+      sparklines: @[XlsxSparkline(formula: "Sheet1!A1:A2", location: "B1")])]))
+    writer.setSparklines(@[XlsxSparklineGroup(
       kind: xskUnknown, kindText: "future",
-      sparklines: @[XlSparkline(formula: "Sheet1!A1:A2", location: "B1")])])
+      sparklines: @[XlsxSparkline(formula: "Sheet1!A1:A2", location: "B1")])])
     writer.writeRow(1, @[numberCell(1)])
   finally:
     writer.close()
