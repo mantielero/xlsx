@@ -58,25 +58,25 @@
   <details open>
     <summary><a class="reference reference-toplevel" href="#7" id="57">Types</a></summary>
     <ul class="simple simple-toc-section">
-      <li><a class="reference" href="#XlFormulaError" title="XlFormulaError = object of CatchableError
-  position*: int             ## Zero-based offset in the formula where the error was detected.">XlFormulaError</a></li>
-<li><a class="reference" href="#XlFormulaNode" title="XlFormulaNode = ref object
-  kind*: XlFormulaNodeKind
+      <li><a class="reference" href="#XlsxFormulaError" title="XlsxFormulaError = object of CatchableError
+  position*: int             ## Zero-based offset in the formula where the error was detected.">XlsxFormulaError</a></li>
+<li><a class="reference" href="#XlsxFormulaNode" title="XlsxFormulaNode = ref object
+  kind*: XlsxFormulaNodeKind
   position*: int
   number*: float             ## Value of an `xfnNumber` node.
   text*: string              ## Text of a string, error or name node, or the function name.
   boolean*: bool             ## Value of an `xfnBool` node.
-  reference*: XlFormulaReference ## Reference of an `xfnReference` node.
+  reference*: XlsxFormulaReference ## Reference of an `xfnReference` node.
   operator*: string          ## Operator of `xfnUnary`/`xfnPostfix`/`xfnBinary`.
-  operand*: XlFormulaNode    ## Operand of a unary/postfix node or the body of a parenthesized node.
-  left*, right*: XlFormulaNode ## Operands of a binary node.
-  args*: seq[XlFormulaNode]  ## Arguments of an `xfnFunction` node.
-  rows*: seq[seq[XlFormulaNode]] ## Rows of an `xfnArray` node.">XlFormulaNode</a></li>
-<li><a class="reference" href="#XlFormulaNodeKind" title="XlFormulaNodeKind = enum
+  operand*: XlsxFormulaNode  ## Operand of a unary/postfix node or the body of a parenthesized node.
+  left*, right*: XlsxFormulaNode ## Operands of a binary node.
+  args*: seq[XlsxFormulaNode] ## Arguments of an `xfnFunction` node.
+  rows*: seq[seq[XlsxFormulaNode]] ## Rows of an `xfnArray` node.">XlsxFormulaNode</a></li>
+<li><a class="reference" href="#XlsxFormulaNodeKind" title="XlsxFormulaNodeKind = enum
   xfnNumber, xfnString, xfnBool, xfnError, xfnReference, xfnName, xfnFunction,
-  xfnUnary, xfnPostfix, xfnBinary, xfnParenthesized, xfnArray">XlFormulaNodeKind</a></li>
-<li><a class="reference" href="#XlFormulaReference" title="XlFormulaReference = object
-  kind*: XlFormulaRefKind
+  xfnUnary, xfnPostfix, xfnBinary, xfnParenthesized, xfnArray">XlsxFormulaNodeKind</a></li>
+<li><a class="reference" href="#XlsxFormulaReference" title="XlsxFormulaReference = object
+  kind*: XlsxFormulaRefKind
   text*: string              ## Exact source text of the reference.
   externalBook*: string      ## External workbook name or index (`Book.xlsx`, `1`), or `&quot;&quot;`.
   sheet*: string             ## Single sheet qualifier, or `&quot;&quot;`.
@@ -90,28 +90,28 @@
   absFirstCol*: bool
   absLastRow*: bool
   absLastCol*: bool
-  r1c1Row*: XlR1C1Part
-  r1c1Col*: XlR1C1Part
+  r1c1Row*: XlsxR1C1Part
+  r1c1Col*: XlsxR1C1Part
   table*: string             ## Table name of a structured reference, or `&quot;&quot;`.
-  columns*: seq[string]      ## Interpreted column specifiers of a structured reference.">XlFormulaReference</a></li>
-<li><a class="reference" href="#XlFormulaRefKind" title="XlFormulaRefKind = enum
+  columns*: seq[string]      ## Interpreted column specifiers of a structured reference.">XlsxFormulaReference</a></li>
+<li><a class="reference" href="#XlsxFormulaRefKind" title="XlsxFormulaRefKind = enum
   xfrCell, xfrCellRange, xfrColRange, ## Whole columns, e.g. `A:C`.
   xfrRowRange,              ## Whole rows, e.g. `1:3`.
-  xfrR1C1, xfrStructured     ## Structured table reference, e.g. `Table1[Column]`.">XlFormulaRefKind</a></li>
-<li><a class="reference" href="#XlFormulaToken" title="XlFormulaToken = object
-  kind*: XlFormulaTokenKind
+  xfrR1C1, xfrStructured     ## Structured table reference, e.g. `Table1[Column]`.">XlsxFormulaRefKind</a></li>
+<li><a class="reference" href="#XlsxFormulaToken" title="XlsxFormulaToken = object
+  kind*: XlsxFormulaTokenKind
   text*: string              ## Source text of the token.
   position*: int             ## Zero-based offset in the formula.
   number*: float             ## Numeric value when `kind` is `xftkNumber`.
   boolean*: bool             ## Value when `kind` is `xftkBool`.
-  reference*: XlFormulaReference ## Parsed reference when `kind` is `xftkReference`.">XlFormulaToken</a></li>
-<li><a class="reference" href="#XlFormulaTokenKind" title="XlFormulaTokenKind = enum
+  reference*: XlsxFormulaReference ## Parsed reference when `kind` is `xftkReference`.">XlsxFormulaToken</a></li>
+<li><a class="reference" href="#XlsxFormulaTokenKind" title="XlsxFormulaTokenKind = enum
   xftkNumber, xftkString, xftkBool, xftkError, xftkReference, xftkIdentifier, ## Defined name or function name; a function is followed by `(`.
   xftkOperator, xftkOpenParen, xftkCloseParen, xftkComma, xftkSemicolon,
-  xftkOpenBrace, xftkCloseBrace, xftkEnd">XlFormulaTokenKind</a></li>
-<li><a class="reference" href="#XlR1C1Part" title="XlR1C1Part = object
+  xftkOpenBrace, xftkCloseBrace, xftkEnd">XlsxFormulaTokenKind</a></li>
+<li><a class="reference" href="#XlsxR1C1Part" title="XlsxR1C1Part = object
   isAbsolute*: bool          ## True for `R5` (row 5); false for `R[5]` (offset 5).
-  value*: int                ## Row/column number when absolute, or offset when relative.">XlR1C1Part</a></li>
+  value*: int                ## Row/column number when absolute, or offset when relative.">XlsxR1C1Part</a></li>
 
     </ul>
   </details>
@@ -121,11 +121,11 @@
     <summary><a class="reference reference-toplevel" href="#12" id="62">Procs</a></summary>
     <ul class="simple simple-toc-section">
       <ul class="simple nested-toc-section">parseFormula
-  <li><a class="reference" href="#parseFormula%2Cstring" title="parseFormula(formula: string): XlFormulaNode">parseFormula(formula: string): XlFormulaNode</a></li>
+  <li><a class="reference" href="#parseFormula%2Cstring" title="parseFormula(formula: string): XlsxFormulaNode">parseFormula(formula: string): XlsxFormulaNode</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">tokenizeFormula
-  <li><a class="reference" href="#tokenizeFormula%2Cstring" title="tokenizeFormula(formula: string): seq[XlFormulaToken]">tokenizeFormula(formula: string): seq[XlFormulaToken]</a></li>
+  <li><a class="reference" href="#tokenizeFormula%2Cstring" title="tokenizeFormula(formula: string): seq[XlsxFormulaToken]">tokenizeFormula(formula: string): seq[XlsxFormulaToken]</a></li>
 
 </ul>
 
@@ -162,8 +162,8 @@
     <div class="section" id="7">
   <h1><a class="toc-backref" href="#7">Types</a></h1>
   <dl class="item">
-    <div id="XlFormulaError">
-  <dt><pre><a href="#XlFormulaError"><span class="Identifier">XlFormulaError</span></a> <span class="Other">=</span> <span class="Keyword">object</span> <span class="Keyword">of</span> <span class="Identifier">CatchableError</span>
+    <div id="XlsxFormulaError">
+  <dt><pre><a href="#XlsxFormulaError"><span class="Identifier">XlsxFormulaError</span></a> <span class="Other">=</span> <span class="Keyword">object</span> <span class="Keyword">of</span> <span class="Identifier">CatchableError</span>
   <span class="Identifier">position</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span>             <span class="Comment">## Zero-based offset in the formula where the error was detected.</span></pre></dt>
   <dd>
     
@@ -171,27 +171,27 @@
     
   </dd>
 </div>
-<div id="XlFormulaNode">
-  <dt><pre><a href="#XlFormulaNode"><span class="Identifier">XlFormulaNode</span></a> <span class="Other">=</span> <span class="Keyword">ref</span> <span class="Keyword">object</span>
-  <span class="Identifier">kind</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlFormulaNodeKind"><span class="Identifier">XlFormulaNodeKind</span></a>
+<div id="XlsxFormulaNode">
+  <dt><pre><a href="#XlsxFormulaNode"><span class="Identifier">XlsxFormulaNode</span></a> <span class="Other">=</span> <span class="Keyword">ref</span> <span class="Keyword">object</span>
+  <span class="Identifier">kind</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlsxFormulaNodeKind"><span class="Identifier">XlsxFormulaNodeKind</span></a>
   <span class="Identifier">position</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span>
   <span class="Identifier">number</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">float</span>             <span class="Comment">## Value of an `xfnNumber` node.</span>
   <span class="Identifier">text</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>              <span class="Comment">## Text of a string, error or name node, or the function name.</span>
   <span class="Identifier">boolean</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">bool</span>             <span class="Comment">## Value of an `xfnBool` node.</span>
-  <span class="Identifier">reference</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlFormulaReference"><span class="Identifier">XlFormulaReference</span></a> <span class="Comment">## Reference of an `xfnReference` node.</span>
+  <span class="Identifier">reference</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlsxFormulaReference"><span class="Identifier">XlsxFormulaReference</span></a> <span class="Comment">## Reference of an `xfnReference` node.</span>
   <span class="Identifier">operator</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>          <span class="Comment">## Operator of `xfnUnary`/`xfnPostfix`/`xfnBinary`.</span>
-  <span class="Identifier">operand</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlFormulaNode"><span class="Identifier">XlFormulaNode</span></a>    <span class="Comment">## Operand of a unary/postfix node or the body of a parenthesized node.</span>
-  <span class="Identifier">left</span><span class="Operator">*</span><span class="Other">,</span> <span class="Identifier">right</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlFormulaNode"><span class="Identifier">XlFormulaNode</span></a> <span class="Comment">## Operands of a binary node.</span>
-  <span class="Identifier">args</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#XlFormulaNode"><span class="Identifier">XlFormulaNode</span></a><span class="Other">]</span>  <span class="Comment">## Arguments of an `xfnFunction` node.</span>
-  <span class="Identifier">rows</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">seq</span><span class="Other">[</span><a href="#XlFormulaNode"><span class="Identifier">XlFormulaNode</span></a><span class="Other">]</span><span class="Other">]</span> <span class="Comment">## Rows of an `xfnArray` node.</span></pre></dt>
+  <span class="Identifier">operand</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlsxFormulaNode"><span class="Identifier">XlsxFormulaNode</span></a>  <span class="Comment">## Operand of a unary/postfix node or the body of a parenthesized node.</span>
+  <span class="Identifier">left</span><span class="Operator">*</span><span class="Other">,</span> <span class="Identifier">right</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlsxFormulaNode"><span class="Identifier">XlsxFormulaNode</span></a> <span class="Comment">## Operands of a binary node.</span>
+  <span class="Identifier">args</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#XlsxFormulaNode"><span class="Identifier">XlsxFormulaNode</span></a><span class="Other">]</span> <span class="Comment">## Arguments of an `xfnFunction` node.</span>
+  <span class="Identifier">rows</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">seq</span><span class="Other">[</span><a href="#XlsxFormulaNode"><span class="Identifier">XlsxFormulaNode</span></a><span class="Other">]</span><span class="Other">]</span> <span class="Comment">## Rows of an `xfnArray` node.</span></pre></dt>
   <dd>
     
     One node of a parsed formula.
     
   </dd>
 </div>
-<div id="XlFormulaNodeKind">
-  <dt><pre><a href="#XlFormulaNodeKind"><span class="Identifier">XlFormulaNodeKind</span></a> <span class="Other">=</span> <span class="Keyword">enum</span>
+<div id="XlsxFormulaNodeKind">
+  <dt><pre><a href="#XlsxFormulaNodeKind"><span class="Identifier">XlsxFormulaNodeKind</span></a> <span class="Other">=</span> <span class="Keyword">enum</span>
   <span class="Identifier">xfnNumber</span><span class="Other">,</span> <span class="Identifier">xfnString</span><span class="Other">,</span> <span class="Identifier">xfnBool</span><span class="Other">,</span> <span class="Identifier">xfnError</span><span class="Other">,</span> <span class="Identifier">xfnReference</span><span class="Other">,</span> <span class="Identifier">xfnName</span><span class="Other">,</span> <span class="Identifier">xfnFunction</span><span class="Other">,</span>
   <span class="Identifier">xfnUnary</span><span class="Other">,</span> <span class="Identifier">xfnPostfix</span><span class="Other">,</span> <span class="Identifier">xfnBinary</span><span class="Other">,</span> <span class="Identifier">xfnParenthesized</span><span class="Other">,</span> <span class="Identifier">xfnArray</span></pre></dt>
   <dd>
@@ -200,9 +200,9 @@
     
   </dd>
 </div>
-<div id="XlFormulaReference">
-  <dt><pre><a href="#XlFormulaReference"><span class="Identifier">XlFormulaReference</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
-  <span class="Identifier">kind</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlFormulaRefKind"><span class="Identifier">XlFormulaRefKind</span></a>
+<div id="XlsxFormulaReference">
+  <dt><pre><a href="#XlsxFormulaReference"><span class="Identifier">XlsxFormulaReference</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
+  <span class="Identifier">kind</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlsxFormulaRefKind"><span class="Identifier">XlsxFormulaRefKind</span></a>
   <span class="Identifier">text</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>              <span class="Comment">## Exact source text of the reference.</span>
   <span class="Identifier">externalBook</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>      <span class="Comment">## External workbook name or index (`Book.xlsx`, `1`), or `&quot;&quot;`.</span>
   <span class="Identifier">sheet</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>             <span class="Comment">## Single sheet qualifier, or `&quot;&quot;`.</span>
@@ -216,8 +216,8 @@
   <span class="Identifier">absFirstCol</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">bool</span>
   <span class="Identifier">absLastRow</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">bool</span>
   <span class="Identifier">absLastCol</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">bool</span>
-  <span class="Identifier">r1c1Row</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlR1C1Part"><span class="Identifier">XlR1C1Part</span></a>
-  <span class="Identifier">r1c1Col</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlR1C1Part"><span class="Identifier">XlR1C1Part</span></a>
+  <span class="Identifier">r1c1Row</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlsxR1C1Part"><span class="Identifier">XlsxR1C1Part</span></a>
+  <span class="Identifier">r1c1Col</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlsxR1C1Part"><span class="Identifier">XlsxR1C1Part</span></a>
   <span class="Identifier">table</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>             <span class="Comment">## Table name of a structured reference, or `&quot;&quot;`.</span>
   <span class="Identifier">columns</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">string</span><span class="Other">]</span>      <span class="Comment">## Interpreted column specifiers of a structured reference.</span></pre></dt>
   <dd>
@@ -226,8 +226,8 @@
     
   </dd>
 </div>
-<div id="XlFormulaRefKind">
-  <dt><pre><a href="#XlFormulaRefKind"><span class="Identifier">XlFormulaRefKind</span></a> <span class="Other">=</span> <span class="Keyword">enum</span>
+<div id="XlsxFormulaRefKind">
+  <dt><pre><a href="#XlsxFormulaRefKind"><span class="Identifier">XlsxFormulaRefKind</span></a> <span class="Other">=</span> <span class="Keyword">enum</span>
   <span class="Identifier">xfrCell</span><span class="Other">,</span> <span class="Identifier">xfrCellRange</span><span class="Other">,</span> <span class="Identifier">xfrColRange</span><span class="Other">,</span> <span class="Comment">## Whole columns, e.g. `A:C`.</span>
   <span class="Identifier">xfrRowRange</span><span class="Other">,</span>              <span class="Comment">## Whole rows, e.g. `1:3`.</span>
   <span class="Identifier">xfrR1C1</span><span class="Other">,</span> <span class="Identifier">xfrStructured</span>     <span class="Comment">## Structured table reference, e.g. `Table1[Column]`.</span></pre></dt>
@@ -237,22 +237,22 @@
     
   </dd>
 </div>
-<div id="XlFormulaToken">
-  <dt><pre><a href="#XlFormulaToken"><span class="Identifier">XlFormulaToken</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
-  <span class="Identifier">kind</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlFormulaTokenKind"><span class="Identifier">XlFormulaTokenKind</span></a>
+<div id="XlsxFormulaToken">
+  <dt><pre><a href="#XlsxFormulaToken"><span class="Identifier">XlsxFormulaToken</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
+  <span class="Identifier">kind</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlsxFormulaTokenKind"><span class="Identifier">XlsxFormulaTokenKind</span></a>
   <span class="Identifier">text</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>              <span class="Comment">## Source text of the token.</span>
   <span class="Identifier">position</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span>             <span class="Comment">## Zero-based offset in the formula.</span>
   <span class="Identifier">number</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">float</span>             <span class="Comment">## Numeric value when `kind` is `xftkNumber`.</span>
   <span class="Identifier">boolean</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">bool</span>             <span class="Comment">## Value when `kind` is `xftkBool`.</span>
-  <span class="Identifier">reference</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlFormulaReference"><span class="Identifier">XlFormulaReference</span></a> <span class="Comment">## Parsed reference when `kind` is `xftkReference`.</span></pre></dt>
+  <span class="Identifier">reference</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlsxFormulaReference"><span class="Identifier">XlsxFormulaReference</span></a> <span class="Comment">## Parsed reference when `kind` is `xftkReference`.</span></pre></dt>
   <dd>
     
     One token produced by <tt class="docutils literal"><span class="pre"><span class="Identifier">tokenizeFormula</span></span></tt>.
     
   </dd>
 </div>
-<div id="XlFormulaTokenKind">
-  <dt><pre><a href="#XlFormulaTokenKind"><span class="Identifier">XlFormulaTokenKind</span></a> <span class="Other">=</span> <span class="Keyword">enum</span>
+<div id="XlsxFormulaTokenKind">
+  <dt><pre><a href="#XlsxFormulaTokenKind"><span class="Identifier">XlsxFormulaTokenKind</span></a> <span class="Other">=</span> <span class="Keyword">enum</span>
   <span class="Identifier">xftkNumber</span><span class="Other">,</span> <span class="Identifier">xftkString</span><span class="Other">,</span> <span class="Identifier">xftkBool</span><span class="Other">,</span> <span class="Identifier">xftkError</span><span class="Other">,</span> <span class="Identifier">xftkReference</span><span class="Other">,</span> <span class="Identifier">xftkIdentifier</span><span class="Other">,</span> <span class="Comment">## Defined name or function name; a function is followed by `(`.</span>
   <span class="Identifier">xftkOperator</span><span class="Other">,</span> <span class="Identifier">xftkOpenParen</span><span class="Other">,</span> <span class="Identifier">xftkCloseParen</span><span class="Other">,</span> <span class="Identifier">xftkComma</span><span class="Other">,</span> <span class="Identifier">xftkSemicolon</span><span class="Other">,</span>
   <span class="Identifier">xftkOpenBrace</span><span class="Other">,</span> <span class="Identifier">xftkCloseBrace</span><span class="Other">,</span> <span class="Identifier">xftkEnd</span></pre></dt>
@@ -262,8 +262,8 @@
     
   </dd>
 </div>
-<div id="XlR1C1Part">
-  <dt><pre><a href="#XlR1C1Part"><span class="Identifier">XlR1C1Part</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
+<div id="XlsxR1C1Part">
+  <dt><pre><a href="#XlsxR1C1Part"><span class="Identifier">XlsxR1C1Part</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
   <span class="Identifier">isAbsolute</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">bool</span>          <span class="Comment">## True for `R5` (row 5); false for `R[5]` (offset 5).</span>
   <span class="Identifier">value</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span>                <span class="Comment">## Row/column number when absolute, or offset when relative.</span></pre></dt>
   <dd>
@@ -280,12 +280,12 @@
   <dl class="item">
     <div id="parseFormula-procs-all">
   <div id="parseFormula,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#parseFormula%2Cstring"><span class="Identifier">parseFormula</span></a><span class="Other">(</span><span class="Identifier">formula</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlFormulaNode"><span class="Identifier">XlFormulaNode</span></a> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlFormulaError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#parseFormula%2Cstring"><span class="Identifier">parseFormula</span></a><span class="Other">(</span><span class="Identifier">formula</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlsxFormulaNode"><span class="Identifier">XlsxFormulaNode</span></a> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxFormulaError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     <p>Parse <tt class="docutils literal"><span class="pre"><span class="Identifier">formula</span></span></tt> into an expression tree.</p>
-<p>Returns <tt class="docutils literal"><span class="pre"><span class="Keyword">nil</span></span></tt> for an empty formula. Raises <tt class="docutils literal"><span class="pre"><span class="Identifier">XlFormulaError</span></span></tt> on invalid input.</p>
+<p>Returns <tt class="docutils literal"><span class="pre"><span class="Keyword">nil</span></span></tt> for an empty formula. Raises <tt class="docutils literal"><span class="pre"><span class="Identifier">XlsxFormulaError</span></span></tt> on invalid input.</p>
 
     
   </dd>
@@ -294,8 +294,8 @@
 </div>
 <div id="tokenizeFormula-procs-all">
   <div id="tokenizeFormula,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#tokenizeFormula%2Cstring"><span class="Identifier">tokenizeFormula</span></a><span class="Other">(</span><span class="Identifier">formula</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#XlFormulaToken"><span class="Identifier">XlFormulaToken</span></a><span class="Other">]</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlFormulaError</span><span class="Other">,</span> <span class="Identifier">XlFormulaError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#tokenizeFormula%2Cstring"><span class="Identifier">tokenizeFormula</span></a><span class="Other">(</span><span class="Identifier">formula</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#XlsxFormulaToken"><span class="Identifier">XlsxFormulaToken</span></a><span class="Other">]</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxFormulaError</span><span class="Other">,</span> <span class="Identifier">XlsxFormulaError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     <p>Split <tt class="docutils literal"><span class="pre"><span class="Identifier">formula</span></span></tt> into tokens.</p>
@@ -316,7 +316,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-07 21:32:37 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-08 13:22:46 UTC</small>
       </div>
     </div>
   </div>

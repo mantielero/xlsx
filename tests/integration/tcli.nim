@@ -18,7 +18,7 @@ proc requireContains(haystack, needle: string) =
 
 proc writeSample(path: string, first: int, extra: bool) =
   var writer = openStreamingWriter(
-    path, options = XlWriteOptions(compression: false))
+    path, options = XlsxWriteOptions(compression: false))
   writer.writeRow(1, @[numberCell(first), textCell("x")])
   if extra:
     writer.writeRow(2, @[textCell("new")])

@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -26,25 +26,25 @@ runnableExamples:
   doAssert "<sheet name=\"B\"/>" in doc.serialize()
 
 type
-  XlSpandomNode* = ref object
+  XlsxSpandomNode* = ref object
     name*: string
     localName*: string
-    attrs*: seq[XlXmlAttrValue]
-    children*: seq[XlSpandomNode]
+    attrs*: seq[XlsxXmlAttrValue]
+    children*: seq[XlsxSpandomNode]
     text*: string
     rawStart*: int
     rawEnd*: int
     selfClosing*: bool
     dirty*: bool
 
-  XlXmlAttrValue* = object
+  XlsxXmlAttrValue* = object
     name*: string
     localName*: string
     value*: string
 
-  XlXmlSpanDom* = ref object
+  XlsxXmlSpanDom* = ref object
     source: string
-    rootNode: XlSpandomNode
+    rootNode: XlsxSpandomNode
     prefix: string
     suffix: string
 
@@ -59,12 +59,12 @@ proc escapeXml(value: string): string =
     of '\'': result.add "&apos;"
     else: result.add c
 
-proc parseSpandom*(source: string): XlXmlSpanDom =
+proc parseSpandom*(source: string): XlsxXmlSpanDom =
   ## Parse a small XML document into a span-based DOM.
-  result = XlXmlSpanDom(source: source)
+  result = XlsxXmlSpanDom(source: source)
   var tokenizer = newXmlTokenizer()
   tokenizer.addChunk(source, final = true)
-  var stack: seq[XlSpandomNode]
+  var stack: seq[XlsxSpandomNode]
   var rootFound = false
   while true:
     let token = tokenizer.next()
@@ -72,16 +72,16 @@ proc parseSpandom*(source: string): XlXmlSpanDom =
     of xtEof:
       break
     of xtNeedMore:
-      raise newException(XlXmlFormatError, "incomplete XML document")
+      raise newException(XlsxXmlFormatError, "incomplete XML document")
     of xtStart:
-      var node = XlSpandomNode(
+      var node = XlsxSpandomNode(
         name: token.name.sliceString,
         localName: token.localName.sliceString,
         rawStart: tokenizer.sliceOffset(token.name) - 1,
         selfClosing: token.selfClosing
       )
       for attr in token.attrs:
-        node.attrs.add XlXmlAttrValue(
+        node.attrs.add XlsxXmlAttrValue(
           name: attr.name.sliceString,
           localName: attr.localName.sliceString,
           value: attr.value.sliceString
@@ -90,7 +90,7 @@ proc parseSpandom*(source: string): XlXmlSpanDom =
         stack[^1].children.add node
       else:
         if rootFound:
-          raise newException(XlXmlFormatError, "multiple root elements")
+          raise newException(XlsxXmlFormatError, "multiple root elements")
         result.rootNode = node
         rootFound = true
       if not token.selfClosing:
@@ -101,50 +101,50 @@ proc parseSpandom*(source: string): XlXmlSpanDom =
         let node = stack.pop()
         node.rawEnd = tokenizer.position()
     of xtText, xtCData:
-      let node = XlSpandomNode(text: token.text.sliceString)
+      let node = XlsxSpandomNode(text: token.text.sliceString)
       if stack.len > 0:
         stack[^1].children.add node
     else:
       discard
   if not rootFound:
-    raise newException(XlXmlFormatError, "XML document has no root element")
+    raise newException(XlsxXmlFormatError, "XML document has no root element")
   if result.rootNode.rawStart > 0:
     result.prefix = source[0 ..< result.rootNode.rawStart]
   if result.rootNode.rawEnd >= 0 and result.rootNode.rawEnd < source.len:
     result.suffix = source[result.rootNode.rawEnd .. ^1]
 
-proc newSpandomElement*(name: string): XlSpandomNode =
+proc newSpandomElement*(name: string): XlsxSpandomNode =
   ## Create a detached element with no attributes or children.
   let colon = name.find(':')
-  XlSpandomNode(
+  XlsxSpandomNode(
     name: name,
     localName: (if colon >= 0: name[colon + 1 .. ^1] else: name),
     rawStart: -1,
     dirty: true
   )
 
-proc root*(doc: XlXmlSpanDom): XlSpandomNode {.inline.} =
+proc root*(doc: XlsxXmlSpanDom): XlsxSpandomNode {.inline.} =
   ## The document element.
   doc.rootNode
 
-proc findChild*(node: XlSpandomNode, localName: string): XlSpandomNode =
+proc findChild*(node: XlsxSpandomNode, localName: string): XlsxSpandomNode =
   ## First child element with the given local name, or nil.
   for child in node.children:
     if child.name.len > 0 and child.localName == localName:
       return child
   nil
 
-proc children*(node: XlSpandomNode): seq[XlSpandomNode] {.inline.} =
+proc children*(node: XlsxSpandomNode): seq[XlsxSpandomNode] {.inline.} =
   node.children
 
-proc attrValue*(node: XlSpandomNode, name: string): string =
+proc attrValue*(node: XlsxSpandomNode, name: string): string =
   ## Attribute value by qualified or local name; empty string when absent.
   for attr in node.attrs:
     if attr.name == name or attr.localName == name:
       return attr.value
   ""
 
-proc setAttr*(node: XlSpandomNode, name, value: string) =
+proc setAttr*(node: XlsxSpandomNode, name, value: string) =
   ## Set an attribute, marking the node dirty.
   for i in 0 ..< node.attrs.len:
     if node.attrs[i].name == name or node.attrs[i].localName == name:
@@ -152,30 +152,30 @@ proc setAttr*(node: XlSpandomNode, name, value: string) =
       node.dirty = true
       return
   let colon = name.find(':')
-  node.attrs.add XlXmlAttrValue(
+  node.attrs.add XlsxXmlAttrValue(
     name: name,
     localName: (if colon >= 0: name[colon + 1 .. ^1] else: name),
     value: value
   )
   node.dirty = true
 
-proc setText*(node: XlSpandomNode, value: string) =
+proc setText*(node: XlsxSpandomNode, value: string) =
   ## Replace all text children with a single text node.
-  var kept: seq[XlSpandomNode]
+  var kept: seq[XlsxSpandomNode]
   for child in node.children:
     if child.name.len > 0:
       kept.add child
-  kept.add XlSpandomNode(text: value, dirty: true)
+  kept.add XlsxSpandomNode(text: value, dirty: true)
   node.children = kept
   node.dirty = true
 
-proc addChild*(node: XlSpandomNode, child: XlSpandomNode) =
+proc addChild*(node: XlsxSpandomNode, child: XlsxSpandomNode) =
   ## Append a child element, marking the parent dirty.
   child.dirty = true
   node.children.add child
   node.dirty = true
 
-proc modified(node: XlSpandomNode): bool =
+proc modified(node: XlsxSpandomNode): bool =
   ## True when the node or any descendant needs re-serialization.
   if node.dirty:
     return true
@@ -184,7 +184,7 @@ proc modified(node: XlSpandomNode): bool =
       return true
   false
 
-proc serializeNode(doc: XlXmlSpanDom, node: XlSpandomNode, result: var string) =
+proc serializeNode(doc: XlsxXmlSpanDom, node: XlsxSpandomNode, result: var string) =
   if not node.modified() and node.rawStart >= 0 and node.rawEnd > node.rawStart and
      node.rawEnd <= doc.source.len:
     result.add doc.source[node.rawStart ..< node.rawEnd]
@@ -211,14 +211,14 @@ proc serializeNode(doc: XlXmlSpanDom, node: XlSpandomNode, result: var string) =
   result.add node.name
   result.add '>'
 
-proc serializeNode*(doc: XlXmlSpanDom, node: XlSpandomNode): string =
+proc serializeNode*(doc: XlsxXmlSpanDom, node: XlsxSpandomNode): string =
   ## Serialize one node, copying unmodified subtrees verbatim.
   ##
   ## The returned fragment can be inserted into another part, for example a
   ## `<dxf>` record moved between style sheets.
   doc.serializeNode(node, result)
 
-proc serialize*(doc: XlXmlSpanDom): string =
+proc serialize*(doc: XlsxXmlSpanDom): string =
   ## Serialize the document, copying unmodified subtrees verbatim.
   if doc.rootNode == nil:
     return ""

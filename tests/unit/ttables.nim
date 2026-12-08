@@ -48,7 +48,7 @@ proc tableRelationshipTargets(path: string): seq[string] =
     if rel.mode == tmInternal and rel.kind.endsWith("/table"):
       result.add rel.target
 
-proc findName(names: seq[XlDefinedName], name: string): XlDefinedName =
+proc findName(names: seq[XlsxDefinedName], name: string): XlsxDefinedName =
   for item in names:
     if item.name == name: return item
   doAssert false, "defined name not found: " & name
@@ -64,18 +64,18 @@ proc tableContentType(path: string): string =
 proc expectReadError(body: proc()) =
   try:
     body()
-    doAssert false, "expected XlXmlFormatError"
-  except XlXmlFormatError:
+    doAssert false, "expected XlsxXmlFormatError"
+  except XlsxXmlFormatError:
     discard
 
 proc expectWriteError(body: proc()) =
   try:
     body()
-    doAssert false, "expected XlWriteError"
-  except XlWriteError:
+    doAssert false, "expected XlsxWriteError"
+  except XlsxWriteError:
     discard
 
-proc sameTable(a, b: XlTable): bool =
+proc sameTable(a, b: XlsxTable): bool =
   result = a.id == b.id and a.name == b.name and
     a.displayName == b.displayName and a.reference == b.reference and
     a.autoFilterRef == b.autoFilterRef and
@@ -127,13 +127,13 @@ proc testFixtureRead(root: string) =
 
 proc testMetadataOption(root: string) =
   let reader = openReader(root / TableFixture,
-    XlReaderOptions(readSheetMetadata: false))
+    XlsxReaderOptions(readSheetMetadata: false))
   try:
     doAssert reader.sheet(0).tables.len == 0
   finally:
     reader.close()
 
-proc tableFromFixture(root: string): XlTable =
+proc tableFromFixture(root: string): XlsxTable =
   let reader = openReader(root / TableFixture)
   try:
     return reader.sheet(0).tables[0]
@@ -144,7 +144,7 @@ proc testWriterParity(root: string) =
   let expected = tableFromFixture(root)
   let path = tempPath("written")
   var writer = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   writer.setTables(@[expected])
   writer.close()
 
@@ -198,10 +198,10 @@ proc testWriterValidation(root: string) =
 
   let path = tempPath("invalid")
   var writer = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   try:
     expectWriteError(proc() = writer.setTables(@[]))
-    expectWriteError(proc() = writer.setTables(@[XlTable()]))
+    expectWriteError(proc() = writer.setTables(@[XlsxTable()]))
     expectWriteError(proc() = writer.setTables(@[expected, duplicateId]))
     expectWriteError(proc() = writer.setTables(@[expected, duplicateName]))
     expectWriteError(proc() = writer.setTables(@[badReference]))
@@ -221,39 +221,39 @@ proc testWriterValidation(root: string) =
   removeFile(path)
 
 proc testMultipleTablesAndCoexistence() =
-  let sales = XlTable(
+  let sales = XlsxTable(
     id: 1, name: "Sales", displayName: "Sales", reference: "A1:C4",
     autoFilterRef: "A1:C4",
     columns: @[
-      XlTableColumn(id: 1, name: "Product"),
-      XlTableColumn(id: 2, name: "Region"),
-      XlTableColumn(id: 3, name: "Amount")
+      XlsxTableColumn(id: 1, name: "Product"),
+      XlsxTableColumn(id: 2, name: "Region"),
+      XlsxTableColumn(id: 3, name: "Amount")
     ],
-    styleInfo: XlTableStyleInfo(name: "TableStyleMedium9",
+    styleInfo: XlsxTableStyleInfo(name: "TableStyleMedium9",
                                 showRowStripes: true))
-  let totals = XlTable(
+  let totals = XlsxTable(
     id: 2, name: "Totals", displayName: "Totals", reference: "E1:F4",
     columns: @[
-      XlTableColumn(id: 1, name: "Metric"),
-      XlTableColumn(id: 2, name: "Value")
+      XlsxTableColumn(id: 1, name: "Metric"),
+      XlsxTableColumn(id: 2, name: "Value")
     ],
-    styleInfo: XlTableStyleInfo(name: "TableStyleLight1",
+    styleInfo: XlsxTableStyleInfo(name: "TableStyleLight1",
                                 showFirstColumn: true))
 
   let path = tempPath("multiple")
   var writer = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   writer.setTables(@[sales, totals])
-  writer.setAutoFilter(XlAutoFilter(range: XlCellRange(
+  writer.setAutoFilter(XlsxAutoFilter(range: XlsxCellRange(
     reference: "H1:J4", firstRow: 0, firstCol: 7, lastRow: 3, lastCol: 9)))
-  writer.setDataValidations(@[XlDataValidation(
+  writer.setDataValidations(@[XlsxDataValidation(
     sqref: "E1:E4", kind: xdvWhole, operator: xdvoBetween,
     formula1: "1", formula2: "10")])
-  writer.setConditionalFormatting(@[XlConditionalFormatting(
+  writer.setConditionalFormatting(@[XlsxConditionalFormatting(
     sqref: "F1:F4",
-    rules: @[XlCfRule(kind: xcfExpression, priority: 1,
+    rules: @[XlsxCfRule(kind: xcfExpression, priority: 1,
                       formulas: @["F1>0"])])])
-  writer.setDefinedNames(@[XlDefinedName(name: "pi", value: "3.14")])
+  writer.setDefinedNames(@[XlsxDefinedName(name: "pi", value: "3.14")])
   writer.writeRow(1, @[
     textCell("Product"), textCell("Region"),
     numberCell(0, formula = "SUM(Sales[Amount])"),

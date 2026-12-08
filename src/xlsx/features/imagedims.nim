@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -10,23 +10,23 @@
 ## The reader works on bytes and never decodes image data. It recognises PNG,
 ## JPEG, GIF and BMP headers and reports pixel dimensions in pixels. Unknown
 ## formats return `xifUnknown` with zero dimensions; a recognised but truncated
-## or inconsistent header raises `XlImageFormatError`.
+## or inconsistent header raises `XlsxImageFormatError`.
 
 type
-  XlImageError* = object of CatchableError
+  XlsxImageError* = object of CatchableError
     ## Base error for image header parsing.
-  XlImageFormatError* = object of XlImageError
+  XlsxImageFormatError* = object of XlsxImageError
     ## A recognised image header is malformed or truncated.
-  XlImageFormat* = enum
+  XlsxImageFormat* = enum
     ## Image formats understood by the header reader.
     xifUnknown
     xifPng
     xifJpeg
     xifGif
     xifBmp
-  XlImageSize* = object
+  XlsxImageSize* = object
     ## Pixel dimensions decoded from an image header.
-    format*: XlImageFormat
+    format*: XlsxImageFormat
       ## Detected format, or `xifUnknown` when the signature is unrecognised.
     width*: int
       ## Pixel width, or zero when it could not be determined.
@@ -43,7 +43,7 @@ runnableExamples:
   doAssert imageSize(png).height == 3
 
 proc failImage(message: string) {.noreturn.} =
-  raise newException(XlImageFormatError, message)
+  raise newException(XlsxImageFormatError, message)
 
 proc u16BE(data: openArray[byte], offset: int): int {.inline.} =
   (int(data[offset]) shl 8) or int(data[offset + 1])
@@ -63,7 +63,7 @@ proc i32LE(data: openArray[byte], offset: int): int =
   let value = u32LE(data, offset)
   if value >= 0x8000_0000: value - 0x1_0000_0000 else: value
 
-proc pngSize(data: openArray[byte]): XlImageSize =
+proc pngSize(data: openArray[byte]): XlsxImageSize =
   result.format = xifPng
   if data.len < 24:
     failImage("truncated PNG IHDR")
@@ -79,7 +79,7 @@ proc isJpegSof(marker: byte): bool {.inline.} =
   marker in {0xC0'u8 .. 0xC3'u8, 0xC5'u8 .. 0xC7'u8,
              0xC9'u8 .. 0xCB'u8, 0xCD'u8 .. 0xCF'u8}
 
-proc jpegSize(data: openArray[byte]): XlImageSize =
+proc jpegSize(data: openArray[byte]): XlsxImageSize =
   result.format = xifJpeg
   var pos = 2
   while pos < data.len:
@@ -112,7 +112,7 @@ proc jpegSize(data: openArray[byte]): XlImageSize =
     pos += segmentLength
   failImage("JPEG SOF marker not found")
 
-proc gifSize(data: openArray[byte]): XlImageSize =
+proc gifSize(data: openArray[byte]): XlsxImageSize =
   result.format = xifGif
   if data.len < 10:
     failImage("truncated GIF header")
@@ -121,7 +121,7 @@ proc gifSize(data: openArray[byte]): XlImageSize =
   if result.width <= 0 or result.height <= 0:
     failImage("invalid GIF dimensions")
 
-proc bmpSize(data: openArray[byte]): XlImageSize =
+proc bmpSize(data: openArray[byte]): XlsxImageSize =
   result.format = xifBmp
   if data.len < 18:
     failImage("truncated BMP header")
@@ -148,11 +148,11 @@ proc bmpSize(data: openArray[byte]): XlImageSize =
   if result.width <= 0 or result.height <= 0:
     failImage("invalid BMP dimensions")
 
-proc imageSize*(data: openArray[byte]): XlImageSize =
+proc imageSize*(data: openArray[byte]): XlsxImageSize =
   ## Decode dimensions from raw image bytes.
   ##
   ## Unknown signatures produce `xifUnknown` with zero dimensions. Recognised
-  ## but malformed headers raise `XlImageFormatError`. No image decoding is
+  ## but malformed headers raise `XlsxImageFormatError`. No image decoding is
   ## performed.
   if data.len >= 8 and data[0] == 0x89'u8 and data[1] == ord('P') and
      data[2] == ord('N') and data[3] == ord('G') and data[4] == 0x0D'u8 and
@@ -167,8 +167,8 @@ proc imageSize*(data: openArray[byte]): XlImageSize =
   if data.len >= 2 and data[0] == ord('B') and data[1] == ord('M'):
     return bmpSize(data)
 
-proc imageSize*(data: string): XlImageSize =
+proc imageSize*(data: string): XlsxImageSize =
   ## String overload of `imageSize` for bytes read from an OPC part.
-  if data.len == 0: return XlImageSize()
+  if data.len == 0: return XlsxImageSize()
   let bytes = cast[ptr UncheckedArray[byte]](data[0].addr)
   result = imageSize(bytes.toOpenArray(0, data.len - 1))

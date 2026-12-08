@@ -1,15 +1,15 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
 ## Formula evaluator for the `xlsx_calc` package.
 ##
-## `evaluate` walks an `XlFormulaNode` produced by `xl/formula/parser` and
-## returns an `XlValue`. Single-cell references and names are resolved through a
-## caller-supplied `XlCalcContext`, so the evaluator is independent of where the
+## `evaluate` walks an `XlsxFormulaNode` produced by `xl/formula/parser` and
+## returns an `XlsxValue`. Single-cell references and names are resolved through a
+## caller-supplied `XlsxCalcContext`, so the evaluator is independent of where the
 ## values come from (a worksheet model, a table of constants, ...). Ranges and
 ## array constants evaluate to `xvkArray` values.
 ##
@@ -25,32 +25,32 @@ import ./values
 export values
 
 type
-  XlCalcContext* = object
+  XlsxCalcContext* = object
     ## Supplies external values to `evaluate`.
-    resolveCell*: proc(sheet: string, row, col: int): XlValue {.closure.}
+    resolveCell*: proc(sheet: string, row, col: int): XlsxValue {.closure.}
       ## Resolve a single cell reference. `sheet` is empty for the current
       ## sheet. May be `nil`, in which case references evaluate to `#REF!`.
-    resolveName*: proc(name: string): XlValue {.closure.}
+    resolveName*: proc(name: string): XlsxValue {.closure.}
       ## Resolve a defined name. May be `nil`, in which case names evaluate to
       ## `#REF!`.
-    resolveRange*: proc(reference: XlFormulaReference): XlValue {.closure.}
+    resolveRange*: proc(reference: XlsxFormulaReference): XlsxValue {.closure.}
       ## Resolve a range reference to an array value. May be `nil`, in which
       ## case ranges evaluate to `#REF!`.
     currentSheet*: string
       ## Sheet name used when a reference has no qualifier.
 
-  XlEvalError* = object of CatchableError
+  XlsxEvalError* = object of CatchableError
     ## Raised for an internal evaluation failure on a malformed tree.
 
-proc defaultContext*(): XlCalcContext =
+proc defaultContext*(): XlsxCalcContext =
   ## A context in which every reference and name is unresolved (`#REF!`).
-  XlCalcContext()
+  XlsxCalcContext()
 
 # ----------------------------------------------------------------------------
 # Array helpers
 # ----------------------------------------------------------------------------
 
-proc flattenSingle(v: XlValue): XlValue =
+proc flattenSingle(v: XlsxValue): XlsxValue =
   ## Collapse a 1x1 array to its element; leave larger arrays untouched.
   if v.kind == xvkArray:
     if v.rows.len == 1 and v.rows[0].len == 1:
@@ -58,7 +58,7 @@ proc flattenSingle(v: XlValue): XlValue =
     return v
   v
 
-iterator flatValues(v: XlValue): XlValue =
+iterator flatValues(v: XlsxValue): XlsxValue =
   ## Yield every scalar in `v`, flattening arrays.
   if v.kind == xvkArray:
     for row in v.rows:
@@ -67,7 +67,7 @@ iterator flatValues(v: XlValue): XlValue =
   else:
     yield v
 
-proc collectNumbers(v: XlValue, includeText: bool): seq[float] =
+proc collectNumbers(v: XlsxValue, includeText: bool): seq[float] =
   ## Numbers from `v`, applying Excel's rule that text inside ranges is ignored
   ## by `SUM`/`AVERAGE`/`MIN`/`MAX`. `includeText` covers direct scalar args.
   for item in flatValues(v):
@@ -87,22 +87,22 @@ proc collectNumbers(v: XlValue, includeText: bool): seq[float] =
 # Coercion of arguments
 # ----------------------------------------------------------------------------
 
-proc asNumber(v: XlValue): XlValue =
+proc asNumber(v: XlsxValue): XlsxValue =
   if v.isError: return v
   let n = v.toNumber
   if n.isNone: return xlError(xcekValue)
   xlNumber(n.get)
 
-proc asInt(v: XlValue): Option[int] =
+proc asInt(v: XlsxValue): Option[int] =
   let n = asNumber(v)
   if n.isError: return none(int)
   some(int(round(n.number)))
 
-proc asText(v: XlValue): XlValue =
+proc asText(v: XlsxValue): XlsxValue =
   if v.isError: return v
   xlText(v.toText)
 
-proc asBool(v: XlValue): XlValue =
+proc asBool(v: XlsxValue): XlsxValue =
   if v.isError: return v
   let b = v.toBool
   if b.isNone: return xlError(xcekValue)
@@ -112,7 +112,7 @@ proc asBool(v: XlValue): XlValue =
 # Function library
 # ----------------------------------------------------------------------------
 
-proc fnSum(args: seq[XlValue], ctx: XlCalcContext): XlValue =
+proc fnSum(args: seq[XlsxValue], ctx: XlsxCalcContext): XlsxValue =
   var total = 0.0
   for arg in args:
     if arg.isError: return arg
@@ -120,7 +120,7 @@ proc fnSum(args: seq[XlValue], ctx: XlCalcContext): XlValue =
       total += n
   xlNumber(total)
 
-proc fnAverage(args: seq[XlValue], ctx: XlCalcContext): XlValue =
+proc fnAverage(args: seq[XlsxValue], ctx: XlsxCalcContext): XlsxValue =
   var
     total = 0.0
     count = 0
@@ -132,7 +132,7 @@ proc fnAverage(args: seq[XlValue], ctx: XlCalcContext): XlValue =
   if count == 0: return xlError(xcekDiv0)
   xlNumber(total / count.float)
 
-proc fnMin(args: seq[XlValue], ctx: XlCalcContext): XlValue =
+proc fnMin(args: seq[XlsxValue], ctx: XlsxCalcContext): XlsxValue =
   var
     found = false
     best = 0.0
@@ -145,7 +145,7 @@ proc fnMin(args: seq[XlValue], ctx: XlCalcContext): XlValue =
   if not found: return xlNumber(0)
   xlNumber(best)
 
-proc fnMax(args: seq[XlValue], ctx: XlCalcContext): XlValue =
+proc fnMax(args: seq[XlsxValue], ctx: XlsxCalcContext): XlsxValue =
   var
     found = false
     best = 0.0
@@ -158,7 +158,7 @@ proc fnMax(args: seq[XlValue], ctx: XlCalcContext): XlValue =
   if not found: return xlNumber(0)
   xlNumber(best)
 
-proc fnCount(args: seq[XlValue], ctx: XlCalcContext): XlValue =
+proc fnCount(args: seq[XlsxValue], ctx: XlsxCalcContext): XlsxValue =
   var count = 0
   for arg in args:
     if arg.isError: return arg
@@ -169,7 +169,7 @@ proc fnCount(args: seq[XlValue], ctx: XlCalcContext): XlValue =
         inc count
   xlNumber(count.float)
 
-proc fnCountA(args: seq[XlValue], ctx: XlCalcContext): XlValue =
+proc fnCountA(args: seq[XlsxValue], ctx: XlsxCalcContext): XlsxValue =
   var count = 0
   for arg in args:
     if arg.isError: return arg
@@ -177,20 +177,20 @@ proc fnCountA(args: seq[XlValue], ctx: XlCalcContext): XlValue =
       if item.kind != xvkEmpty: inc count
   xlNumber(count.float)
 
-proc fnAbs(args: seq[XlValue], ctx: XlCalcContext): XlValue =
+proc fnAbs(args: seq[XlsxValue], ctx: XlsxCalcContext): XlsxValue =
   if args.len < 1: return xlError(xcekValue)
   let n = asNumber(args[0])
   if n.isError: return n
   xlNumber(abs(n.number))
 
-proc fnSqrt(args: seq[XlValue], ctx: XlCalcContext): XlValue =
+proc fnSqrt(args: seq[XlsxValue], ctx: XlsxCalcContext): XlsxValue =
   if args.len < 1: return xlError(xcekValue)
   let n = asNumber(args[0])
   if n.isError: return n
   if n.number < 0: return xlError(xcekNum)
   xlNumber(sqrt(n.number))
 
-proc fnRound(args: seq[XlValue], ctx: XlCalcContext): XlValue =
+proc fnRound(args: seq[XlsxValue], ctx: XlsxCalcContext): XlsxValue =
   if args.len < 2: return xlError(xcekValue)
   let
     n = asNumber(args[0])
@@ -200,13 +200,13 @@ proc fnRound(args: seq[XlValue], ctx: XlCalcContext): XlValue =
   let factor = pow(10.0, digits.get.float)
   xlNumber(round(n.number * factor) / factor)
 
-proc fnInt(args: seq[XlValue], ctx: XlCalcContext): XlValue =
+proc fnInt(args: seq[XlsxValue], ctx: XlsxCalcContext): XlsxValue =
   if args.len < 1: return xlError(xcekValue)
   let n = asNumber(args[0])
   if n.isError: return n
   xlNumber(floor(n.number))
 
-proc fnMod(args: seq[XlValue], ctx: XlCalcContext): XlValue =
+proc fnMod(args: seq[XlsxValue], ctx: XlsxCalcContext): XlsxValue =
   if args.len < 2: return xlError(xcekValue)
   let
     a = asNumber(args[0])
@@ -217,13 +217,13 @@ proc fnMod(args: seq[XlValue], ctx: XlCalcContext): XlValue =
   # Excel MOD is `a - b*INT(a/b)` and keeps the divisor's sign.
   xlNumber(a.number - b.number * floor(a.number / b.number))
 
-proc fnSign(args: seq[XlValue], ctx: XlCalcContext): XlValue =
+proc fnSign(args: seq[XlsxValue], ctx: XlsxCalcContext): XlsxValue =
   if args.len < 1: return xlError(xcekValue)
   let n = asNumber(args[0])
   if n.isError: return n
   xlNumber(if n.number > 0: 1.0 elif n.number < 0: -1.0 else: 0.0)
 
-proc fnIf(args: seq[XlValue], ctx: XlCalcContext): XlValue =
+proc fnIf(args: seq[XlsxValue], ctx: XlsxCalcContext): XlsxValue =
   if args.len < 2: return xlError(xcekValue)
   let cond = args[0].asBool
   if cond.isError: return cond
@@ -234,7 +234,7 @@ proc fnIf(args: seq[XlValue], ctx: XlCalcContext): XlValue =
   else:
     xlBool(false)
 
-proc fnAnd(args: seq[XlValue], ctx: XlCalcContext): XlValue =
+proc fnAnd(args: seq[XlsxValue], ctx: XlsxCalcContext): XlsxValue =
   var seen = false
   for arg in args:
     if arg.isError: return arg
@@ -247,7 +247,7 @@ proc fnAnd(args: seq[XlValue], ctx: XlCalcContext): XlValue =
   if not seen: return xlError(xcekValue)
   xlBool(true)
 
-proc fnOr(args: seq[XlValue], ctx: XlCalcContext): XlValue =
+proc fnOr(args: seq[XlsxValue], ctx: XlsxCalcContext): XlsxValue =
   var seen = false
   for arg in args:
     if arg.isError: return arg
@@ -260,13 +260,13 @@ proc fnOr(args: seq[XlValue], ctx: XlCalcContext): XlValue =
   if not seen: return xlError(xcekValue)
   xlBool(false)
 
-proc fnNot(args: seq[XlValue], ctx: XlCalcContext): XlValue =
+proc fnNot(args: seq[XlsxValue], ctx: XlsxCalcContext): XlsxValue =
   if args.len < 1: return xlError(xcekValue)
   let b = args[0].asBool
   if b.isError: return b
   xlBool(not b.boolean)
 
-proc fnConcat(args: seq[XlValue], ctx: XlCalcContext): XlValue =
+proc fnConcat(args: seq[XlsxValue], ctx: XlsxCalcContext): XlsxValue =
   var text = ""
   for arg in args:
     if arg.isError: return arg
@@ -274,25 +274,25 @@ proc fnConcat(args: seq[XlValue], ctx: XlCalcContext): XlValue =
       text.add item.toText
   xlText(text)
 
-proc fnLen(args: seq[XlValue], ctx: XlCalcContext): XlValue =
+proc fnLen(args: seq[XlsxValue], ctx: XlsxCalcContext): XlsxValue =
   if args.len < 1: return xlError(xcekValue)
   let t = args[0].asText
   if t.isError: return t
   xlNumber(t.text.len.float)
 
-proc fnUpper(args: seq[XlValue], ctx: XlCalcContext): XlValue =
+proc fnUpper(args: seq[XlsxValue], ctx: XlsxCalcContext): XlsxValue =
   if args.len < 1: return xlError(xcekValue)
   let t = args[0].asText
   if t.isError: return t
   xlText(t.text.toUpperAscii)
 
-proc fnLower(args: seq[XlValue], ctx: XlCalcContext): XlValue =
+proc fnLower(args: seq[XlsxValue], ctx: XlsxCalcContext): XlsxValue =
   if args.len < 1: return xlError(xcekValue)
   let t = args[0].asText
   if t.isError: return t
   xlText(t.text.toLowerAscii)
 
-proc fnTrim(args: seq[XlValue], ctx: XlCalcContext): XlValue =
+proc fnTrim(args: seq[XlsxValue], ctx: XlsxCalcContext): XlsxValue =
   if args.len < 1: return xlError(xcekValue)
   let t = args[0].asText
   if t.isError: return t
@@ -309,31 +309,31 @@ proc fnTrim(args: seq[XlValue], ctx: XlCalcContext): XlValue =
     collapsed.setLen(collapsed.len - 1)
   xlText(collapsed)
 
-proc fnNa(args: seq[XlValue], ctx: XlCalcContext): XlValue =
+proc fnNa(args: seq[XlsxValue], ctx: XlsxCalcContext): XlsxValue =
   xlError(xcekNA)
 
-proc fnIsError(args: seq[XlValue], ctx: XlCalcContext): XlValue =
+proc fnIsError(args: seq[XlsxValue], ctx: XlsxCalcContext): XlsxValue =
   if args.len < 1: return xlError(xcekValue)
   xlBool(args[0].isError)
 
-proc fnIsNumber(args: seq[XlValue], ctx: XlCalcContext): XlValue =
+proc fnIsNumber(args: seq[XlsxValue], ctx: XlsxCalcContext): XlsxValue =
   if args.len < 1: return xlError(xcekValue)
   xlBool(args[0].kind == xvkNumber)
 
-proc fnIsText(args: seq[XlValue], ctx: XlCalcContext): XlValue =
+proc fnIsText(args: seq[XlsxValue], ctx: XlsxCalcContext): XlsxValue =
   if args.len < 1: return xlError(xcekValue)
   xlBool(args[0].kind == xvkString)
 
-proc fnIsBlank(args: seq[XlValue], ctx: XlCalcContext): XlValue =
+proc fnIsBlank(args: seq[XlsxValue], ctx: XlsxCalcContext): XlsxValue =
   if args.len < 1: return xlError(xcekValue)
   xlBool(args[0].kind == xvkEmpty)
 
-proc fnIfError(args: seq[XlValue], ctx: XlCalcContext): XlValue =
+proc fnIfError(args: seq[XlsxValue], ctx: XlsxCalcContext): XlsxValue =
   if args.len < 2: return xlError(xcekValue)
   if args[0].isError: args[1] else: args[0]
 
 type
-  EvalFn = proc(args: seq[XlValue], ctx: XlCalcContext): XlValue {.nimcall.}
+  EvalFn = proc(args: seq[XlsxValue], ctx: XlsxCalcContext): XlsxValue {.nimcall.}
 
 proc functionTable(): seq[(string, EvalFn)] =
   ## The supported function names, uppercased.
@@ -358,9 +358,9 @@ proc lookupFunction(name: string): EvalFn =
 # Tree evaluation
 # ----------------------------------------------------------------------------
 
-proc evaluateNode(node: XlFormulaNode, ctx: XlCalcContext): XlValue
+proc evaluateNode(node: XlsxFormulaNode, ctx: XlsxCalcContext): XlsxValue
 
-proc evalReference(node: XlFormulaNode, ctx: XlCalcContext): XlValue =
+proc evalReference(node: XlsxFormulaNode, ctx: XlsxCalcContext): XlsxValue =
   let r = node.reference
   case r.kind
   of xfrCell, xfrR1C1:
@@ -374,11 +374,11 @@ proc evalReference(node: XlFormulaNode, ctx: XlCalcContext): XlValue =
     else:
       xlError(xcekRef)
 
-proc evaluateArgs(args: seq[XlFormulaNode], ctx: XlCalcContext): seq[XlValue] =
+proc evaluateArgs(args: seq[XlsxFormulaNode], ctx: XlsxCalcContext): seq[XlsxValue] =
   for arg in args:
     result.add evaluateNode(arg, ctx)
 
-proc evaluateNode(node: XlFormulaNode, ctx: XlCalcContext): XlValue =
+proc evaluateNode(node: XlsxFormulaNode, ctx: XlsxCalcContext): XlsxValue =
   case node.kind
   of xfnNumber: xlNumber(node.number)
   of xfnString: xlText(node.text)
@@ -422,9 +422,9 @@ proc evaluateNode(node: XlFormulaNode, ctx: XlCalcContext): XlValue =
     of ">=": xlBool(left.compare(right) >= 0)
     else: xlError(xcekValue)
   of xfnArray:
-    var rows: seq[seq[XlValue]]
+    var rows: seq[seq[XlsxValue]]
     for row in node.rows:
-      var items: seq[XlValue]
+      var items: seq[XlsxValue]
       for item in row:
         items.add evaluateNode(item, ctx).flattenSingle
       rows.add items
@@ -435,7 +435,7 @@ proc evaluateNode(node: XlFormulaNode, ctx: XlCalcContext): XlValue =
       return xlError(xcekName)
     fn(evaluateArgs(node.args, ctx), ctx)
 
-proc evaluate*(node: XlFormulaNode, ctx = defaultContext()): XlValue =
+proc evaluate*(node: XlsxFormulaNode, ctx = defaultContext()): XlsxValue =
   ## Evaluate a parsed formula tree.
   ##
   ## References and names are resolved through `ctx`; arithmetic and the built-in
@@ -443,7 +443,7 @@ proc evaluate*(node: XlFormulaNode, ctx = defaultContext()): XlValue =
   if node == nil: return xlEmpty()
   evaluateNode(node, ctx).flattenSingle
 
-proc evaluateFormula*(formula: string, ctx = defaultContext()): XlValue =
+proc evaluateFormula*(formula: string, ctx = defaultContext()): XlsxValue =
   ## Tokenize, parse and evaluate `formula` in one call.
   ##
   ## Syntax errors are reported as `#VALUE!`; evaluation errors as the matching
@@ -451,5 +451,5 @@ proc evaluateFormula*(formula: string, ctx = defaultContext()): XlValue =
   try:
     let tree = parseFormula(formula)
     evaluate(tree, ctx)
-  except XlFormulaError:
+  except XlsxFormulaError:
     xlError(xcekValue)

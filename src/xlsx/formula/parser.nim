@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -30,12 +30,12 @@
 import std/[strutils]
 
 type
-  XlFormulaError* = object of CatchableError
+  XlsxFormulaError* = object of CatchableError
     ## Raised when formula text cannot be tokenized or parsed.
     position*: int
       ## Zero-based offset in the formula where the error was detected.
 
-  XlFormulaTokenKind* = enum
+  XlsxFormulaTokenKind* = enum
     ## Kind of one token produced by `tokenizeFormula`.
     xftkNumber
     xftkString
@@ -53,14 +53,14 @@ type
     xftkCloseBrace
     xftkEnd
 
-  XlR1C1Part* = object
+  XlsxR1C1Part* = object
     ## One axis of an R1C1 reference.
     isAbsolute*: bool
       ## True for `R5` (row 5); false for `R[5]` (offset 5).
     value*: int
       ## Row/column number when absolute, or offset when relative.
 
-  XlFormulaRefKind* = enum
+  XlsxFormulaRefKind* = enum
     ## Shape of a reference token.
     xfrCell
     xfrCellRange
@@ -72,9 +72,9 @@ type
     xfrStructured
       ## Structured table reference, e.g. `Table1[Column]`.
 
-  XlFormulaReference* = object
+  XlsxFormulaReference* = object
     ## Parsed reference carried by an `xftkReference` token.
-    kind*: XlFormulaRefKind
+    kind*: XlsxFormulaRefKind
     text*: string
       ## Exact source text of the reference.
     externalBook*: string
@@ -97,16 +97,16 @@ type
     absFirstCol*: bool
     absLastRow*: bool
     absLastCol*: bool
-    r1c1Row*: XlR1C1Part
-    r1c1Col*: XlR1C1Part
+    r1c1Row*: XlsxR1C1Part
+    r1c1Col*: XlsxR1C1Part
     table*: string
       ## Table name of a structured reference, or `""`.
     columns*: seq[string]
       ## Interpreted column specifiers of a structured reference.
 
-  XlFormulaToken* = object
+  XlsxFormulaToken* = object
     ## One token produced by `tokenizeFormula`.
-    kind*: XlFormulaTokenKind
+    kind*: XlsxFormulaTokenKind
     text*: string
       ## Source text of the token.
     position*: int
@@ -115,10 +115,10 @@ type
       ## Numeric value when `kind` is `xftkNumber`.
     boolean*: bool
       ## Value when `kind` is `xftkBool`.
-    reference*: XlFormulaReference
+    reference*: XlsxFormulaReference
       ## Parsed reference when `kind` is `xftkReference`.
 
-  XlFormulaNodeKind* = enum
+  XlsxFormulaNodeKind* = enum
     ## Kind of node in the formula AST.
     xfnNumber
     xfnString
@@ -133,9 +133,9 @@ type
     xfnParenthesized
     xfnArray
 
-  XlFormulaNode* = ref object
+  XlsxFormulaNode* = ref object
     ## One node of a parsed formula.
-    kind*: XlFormulaNodeKind
+    kind*: XlsxFormulaNodeKind
     position*: int
     number*: float
       ## Value of an `xfnNumber` node.
@@ -143,17 +143,17 @@ type
       ## Text of a string, error or name node, or the function name.
     boolean*: bool
       ## Value of an `xfnBool` node.
-    reference*: XlFormulaReference
+    reference*: XlsxFormulaReference
       ## Reference of an `xfnReference` node.
     operator*: string
       ## Operator of `xfnUnary`/`xfnPostfix`/`xfnBinary`.
-    operand*: XlFormulaNode
+    operand*: XlsxFormulaNode
       ## Operand of a unary/postfix node or the body of a parenthesized node.
-    left*, right*: XlFormulaNode
+    left*, right*: XlsxFormulaNode
       ## Operands of a binary node.
-    args*: seq[XlFormulaNode]
+    args*: seq[XlsxFormulaNode]
       ## Arguments of an `xfnFunction` node.
-    rows*: seq[seq[XlFormulaNode]]
+    rows*: seq[seq[XlsxFormulaNode]]
       ## Rows of an `xfnArray` node.
 
 const
@@ -169,7 +169,7 @@ runnableExamples:
   doAssert root.operator == "+"
 
 proc failFormula(message: string, position: int) {.noreturn.} =
-  var error = newException(XlFormulaError, message & " at position " & $position)
+  var error = newException(XlsxFormulaError, message & " at position " & $position)
   error.position = position
   raise error
 
@@ -314,55 +314,55 @@ proc refBoundary(s: string, idx: int): bool =
   true
 
 proc parseR1C1(s: string, start: int):
-    tuple[ok: bool, next: int, row, col: XlR1C1Part] =
+    tuple[ok: bool, next: int, row, col: XlsxR1C1Part] =
   var i = start
-  if not (i < s.len and (s[i] == 'R' or s[i] == 'r')): return (false, start, XlR1C1Part(), XlR1C1Part())
+  if not (i < s.len and (s[i] == 'R' or s[i] == 'r')): return (false, start, XlsxR1C1Part(), XlsxR1C1Part())
   inc i
-  var rowPart = XlR1C1Part()
+  var rowPart = XlsxR1C1Part()
   var rowOk = false
   if i < s.len and s[i] == '[':
     let close = s.find(']', i)
-    if close < 0: return (false, start, XlR1C1Part(), XlR1C1Part())
+    if close < 0: return (false, start, XlsxR1C1Part(), XlsxR1C1Part())
     let text = s[i + 1 ..< close]
-    if text.len == 0: return (false, start, XlR1C1Part(), XlR1C1Part())
+    if text.len == 0: return (false, start, XlsxR1C1Part(), XlsxR1C1Part())
     try:
-      rowPart = XlR1C1Part(isAbsolute: false, value: parseInt(text))
+      rowPart = XlsxR1C1Part(isAbsolute: false, value: parseInt(text))
       rowOk = true
     except ValueError:
-      return (false, start, XlR1C1Part(), XlR1C1Part())
+      return (false, start, XlsxR1C1Part(), XlsxR1C1Part())
     i = close + 1
   elif i < s.len and isAsciiDigit(s[i]):
     var value = 0
     while i < s.len and isAsciiDigit(s[i]):
       value = value * 10 + (ord(s[i]) - ord('0'))
       inc i
-    rowPart = XlR1C1Part(isAbsolute: true, value: value)
+    rowPart = XlsxR1C1Part(isAbsolute: true, value: value)
     rowOk = true
   if i < s.len and (s[i] == 'C' or s[i] == 'c'):
-    var colPart = XlR1C1Part()
+    var colPart = XlsxR1C1Part()
     var colOk = false
     inc i
     if i < s.len and s[i] == '[':
       let close = s.find(']', i)
-      if close < 0: return (false, start, XlR1C1Part(), XlR1C1Part())
+      if close < 0: return (false, start, XlsxR1C1Part(), XlsxR1C1Part())
       let text = s[i + 1 ..< close]
-      if text.len == 0: return (false, start, XlR1C1Part(), XlR1C1Part())
+      if text.len == 0: return (false, start, XlsxR1C1Part(), XlsxR1C1Part())
       try:
-        colPart = XlR1C1Part(isAbsolute: false, value: parseInt(text))
+        colPart = XlsxR1C1Part(isAbsolute: false, value: parseInt(text))
         colOk = true
       except ValueError:
-        return (false, start, XlR1C1Part(), XlR1C1Part())
+        return (false, start, XlsxR1C1Part(), XlsxR1C1Part())
       i = close + 1
     elif i < s.len and isAsciiDigit(s[i]):
       var value = 0
       while i < s.len and isAsciiDigit(s[i]):
         value = value * 10 + (ord(s[i]) - ord('0'))
         inc i
-      colPart = XlR1C1Part(isAbsolute: true, value: value)
+      colPart = XlsxR1C1Part(isAbsolute: true, value: value)
       colOk = true
     if rowOk and colOk and refBoundary(s, i):
       return (true, i, rowPart, colPart)
-  (false, start, XlR1C1Part(), XlR1C1Part())
+  (false, start, XlsxR1C1Part(), XlsxR1C1Part())
 
 proc parseStructured(s: string, start: int):
     tuple[ok: bool, next: int, table: string, columns: seq[string]] =
@@ -404,13 +404,13 @@ proc parseStructured(s: string, start: int):
   (false, start, "", @[])
 
 proc tryParseReference(s: string, start: int):
-    tuple[ok: bool, next: int, value: XlFormulaReference] =
+    tuple[ok: bool, next: int, value: XlsxFormulaReference] =
   var i = start
-  var refv = XlFormulaReference()
+  var refv = XlsxFormulaReference()
   # Optional external workbook: leading `[...]`.
   if i < s.len and s[i] == '[':
     let close = s.find(']', i)
-    if close < 0: return (false, start, XlFormulaReference())
+    if close < 0: return (false, start, XlsxFormulaReference())
     refv.externalBook = s[i + 1 ..< close]
     i = close + 1
     # After the book comes a sheet qualifier or the reference itself.
@@ -449,17 +449,17 @@ proc tryParseReference(s: string, start: int):
     refv.table = st.table
     refv.columns = st.columns
     if not refBoundary(s, st.next):
-      return (false, start, XlFormulaReference())
+      return (false, start, XlsxFormulaReference())
     refv.text = s[start ..< st.next]
     return (true, st.next, refv)
   # A1 reference (optionally a range).
   let first = parseEndpoint(s, i)
   if not first.ok:
-    return (false, start, XlFormulaReference())
+    return (false, start, XlsxFormulaReference())
   if first.next < s.len and s[first.next] == ':':
     let second = parseEndpoint(s, first.next + 1)
     if not second.ok:
-      return (false, start, XlFormulaReference())
+      return (false, start, XlsxFormulaReference())
     let
       a = first.ep
       b = second.ep
@@ -470,9 +470,9 @@ proc tryParseReference(s: string, start: int):
     elif a.col < 0 and b.col < 0 and a.row >= 0 and b.row >= 0:
       refv.kind = xfrRowRange
     else:
-      return (false, start, XlFormulaReference())
+      return (false, start, XlsxFormulaReference())
     if not refBoundary(s, second.next):
-      return (false, start, XlFormulaReference())
+      return (false, start, XlsxFormulaReference())
     refv.firstRow = a.row
     refv.firstCol = a.col
     refv.absFirstRow = a.absRow
@@ -484,9 +484,9 @@ proc tryParseReference(s: string, start: int):
     refv.text = s[start ..< second.next]
     return (true, second.next, refv)
   if first.ep.row < 0 or first.ep.col < 0:
-    return (false, start, XlFormulaReference())
+    return (false, start, XlsxFormulaReference())
   if not refBoundary(s, first.next):
-    return (false, start, XlFormulaReference())
+    return (false, start, XlsxFormulaReference())
   refv.kind = xfrCell
   refv.firstRow = first.ep.row
   refv.firstCol = first.ep.col
@@ -503,7 +503,7 @@ proc tryParseReference(s: string, start: int):
 # Tokenizer
 # ----------------------------------------------------------------------------
 
-proc tokenizeFormula*(formula: string): seq[XlFormulaToken] =
+proc tokenizeFormula*(formula: string): seq[XlsxFormulaToken] =
   ## Split `formula` into tokens.
   ##
   ## The result always ends with an `xftkEnd` token. A leading `=` is ignored.
@@ -526,33 +526,33 @@ proc tokenizeFormula*(formula: string): seq[XlFormulaToken] =
       if prevIsRef and nextIsRef:
         let refTry = tryParseReference(formula, j)
         if refTry.ok:
-          result.add XlFormulaToken(kind: xftkOperator, text: " ",
+          result.add XlsxFormulaToken(kind: xftkOperator, text: " ",
                                     position: position)
       i = j
       continue
     let position = i
     if c == '(':
-      result.add XlFormulaToken(kind: xftkOpenParen, text: "(", position: position)
+      result.add XlsxFormulaToken(kind: xftkOpenParen, text: "(", position: position)
       inc i
       continue
     if c == ')':
-      result.add XlFormulaToken(kind: xftkCloseParen, text: ")", position: position)
+      result.add XlsxFormulaToken(kind: xftkCloseParen, text: ")", position: position)
       inc i
       continue
     if c == ',':
-      result.add XlFormulaToken(kind: xftkComma, text: ",", position: position)
+      result.add XlsxFormulaToken(kind: xftkComma, text: ",", position: position)
       inc i
       continue
     if c == ';':
-      result.add XlFormulaToken(kind: xftkSemicolon, text: ";", position: position)
+      result.add XlsxFormulaToken(kind: xftkSemicolon, text: ";", position: position)
       inc i
       continue
     if c == '{':
-      result.add XlFormulaToken(kind: xftkOpenBrace, text: "{", position: position)
+      result.add XlsxFormulaToken(kind: xftkOpenBrace, text: "{", position: position)
       inc i
       continue
     if c == '}':
-      result.add XlFormulaToken(kind: xftkCloseBrace, text: "}", position: position)
+      result.add XlsxFormulaToken(kind: xftkCloseBrace, text: "}", position: position)
       inc i
       continue
     if c == '"':
@@ -572,7 +572,7 @@ proc tokenizeFormula*(formula: string): seq[XlFormulaToken] =
         inc j
       if not closed:
         failFormula("unterminated string literal", position)
-      result.add XlFormulaToken(kind: xftkString, text: text, position: position)
+      result.add XlsxFormulaToken(kind: xftkString, text: text, position: position)
       i = j
       continue
     if c == '#':
@@ -581,7 +581,7 @@ proc tokenizeFormula*(formula: string): seq[XlFormulaToken] =
             (isAsciiLetter(formula[j]) or isAsciiDigit(formula[j]) or
              formula[j] in {'/', '!', '?', '_'}):
         inc j
-      result.add XlFormulaToken(kind: xftkError, text: formula[i ..< j],
+      result.add XlsxFormulaToken(kind: xftkError, text: formula[i ..< j],
                                 position: position)
       i = j
       continue
@@ -592,11 +592,11 @@ proc tokenizeFormula*(formula: string): seq[XlFormulaToken] =
          (formula[i + 1] == '>' or formula[i + 1] == '=' or formula[i + 1] == '<'):
         op.add formula[i + 1]
         inc i
-      result.add XlFormulaToken(kind: xftkOperator, text: op, position: position)
+      result.add XlsxFormulaToken(kind: xftkOperator, text: op, position: position)
       inc i
       continue
     if c == '@':
-      result.add XlFormulaToken(kind: xftkOperator, text: "@", position: position)
+      result.add XlsxFormulaToken(kind: xftkOperator, text: "@", position: position)
       inc i
       continue
     # Boolean literals.
@@ -606,7 +606,7 @@ proc tokenizeFormula*(formula: string): seq[XlFormulaToken] =
         inc j
       let word = formula[i ..< j].toUpperAscii
       if (word == "TRUE" or word == "FALSE") and refBoundary(formula, j):
-        result.add XlFormulaToken(kind: xftkBool, text: formula[i ..< j],
+        result.add XlsxFormulaToken(kind: xftkBool, text: formula[i ..< j],
                                   boolean: word == "TRUE", position: position)
         i = j
         continue
@@ -616,7 +616,7 @@ proc tokenizeFormula*(formula: string): seq[XlFormulaToken] =
       # A leading digit may start a whole-row range (`1:3`).
       let refTry = tryParseReference(formula, i)
       if refTry.ok and refTry.value.kind == xfrRowRange:
-        result.add XlFormulaToken(kind: xftkReference, text: refTry.value.text,
+        result.add XlsxFormulaToken(kind: xftkReference, text: refTry.value.text,
                                   position: position, reference: refTry.value)
         i = refTry.next
         continue
@@ -641,7 +641,7 @@ proc tokenizeFormula*(formula: string): seq[XlFormulaToken] =
         value = parseFloat(text)
       except ValueError:
         failFormula("invalid number: " & text, position)
-      result.add XlFormulaToken(kind: xftkNumber, text: text,
+      result.add XlsxFormulaToken(kind: xftkNumber, text: text,
                                 number: value, position: position)
       i = j
       continue
@@ -649,7 +649,7 @@ proc tokenizeFormula*(formula: string): seq[XlFormulaToken] =
     if c == '\'' or c == '[':
       let refTry = tryParseReference(formula, i)
       if refTry.ok:
-        result.add XlFormulaToken(kind: xftkReference, text: refTry.value.text,
+        result.add XlsxFormulaToken(kind: xftkReference, text: refTry.value.text,
                                   position: position, reference: refTry.value)
         i = refTry.next
         continue
@@ -658,7 +658,7 @@ proc tokenizeFormula*(formula: string): seq[XlFormulaToken] =
     if isNameStart(c) or c == '$':
       let refTry = tryParseReference(formula, i)
       if refTry.ok:
-        result.add XlFormulaToken(kind: xftkReference, text: refTry.value.text,
+        result.add XlsxFormulaToken(kind: xftkReference, text: refTry.value.text,
                                   position: position, reference: refTry.value)
         i = refTry.next
         continue
@@ -669,12 +669,12 @@ proc tokenizeFormula*(formula: string): seq[XlFormulaToken] =
         inc j
       if j == i:
         failFormula("unexpected character '" & $c & "'", position)
-      result.add XlFormulaToken(kind: xftkIdentifier,
+      result.add XlsxFormulaToken(kind: xftkIdentifier,
                                 text: formula[i ..< j], position: position)
       i = j
       continue
     failFormula("unexpected character '" & $c & "'", position)
-  result.add XlFormulaToken(kind: xftkEnd, text: "", position: formula.len)
+  result.add XlsxFormulaToken(kind: xftkEnd, text: "", position: formula.len)
 
 # ----------------------------------------------------------------------------
 # Parser
@@ -682,13 +682,13 @@ proc tokenizeFormula*(formula: string): seq[XlFormulaToken] =
 
 type
   Parser = object
-    tokens: seq[XlFormulaToken]
+    tokens: seq[XlsxFormulaToken]
     pos: int
 
-proc current(p: Parser): XlFormulaToken {.inline.} =
+proc current(p: Parser): XlsxFormulaToken {.inline.} =
   p.tokens[p.pos]
 
-proc advance(p: var Parser): XlFormulaToken {.inline.} =
+proc advance(p: var Parser): XlsxFormulaToken {.inline.} =
   result = p.tokens[p.pos]
   if p.pos < p.tokens.high:
     inc p.pos
@@ -707,13 +707,13 @@ proc precedenceOf(op: string): int =
 proc isRightAssociative(op: string): bool =
   false
 
-proc parseExpression(p: var Parser, minPrec: int): XlFormulaNode
+proc parseExpression(p: var Parser, minPrec: int): XlsxFormulaNode
 
-proc parseArray(p: var Parser): XlFormulaNode =
+proc parseArray(p: var Parser): XlsxFormulaNode =
   ## Parse `{...}` array constant. Rows are separated by `;`, columns by `,`.
   let open = p.advance()
-  result = XlFormulaNode(kind: xfnArray, position: open.position)
-  var row: seq[XlFormulaNode] = @[]
+  result = XlsxFormulaNode(kind: xfnArray, position: open.position)
+  var row: seq[XlsxFormulaNode] = @[]
   while p.current().kind != xftkCloseBrace:
     if p.current().kind == xftkEnd:
       failFormula("unterminated array constant", open.position)
@@ -731,32 +731,32 @@ proc parseArray(p: var Parser): XlFormulaNode =
   discard p.advance() # close brace
   result.rows.add row
 
-proc parsePrimary(p: var Parser): XlFormulaNode =
+proc parsePrimary(p: var Parser): XlsxFormulaNode =
   let token = p.current()
   case token.kind
   of xftkNumber:
     discard p.advance()
-    XlFormulaNode(kind: xfnNumber, position: token.position,
+    XlsxFormulaNode(kind: xfnNumber, position: token.position,
                   number: token.number, text: token.text)
   of xftkString:
     discard p.advance()
-    XlFormulaNode(kind: xfnString, position: token.position, text: token.text)
+    XlsxFormulaNode(kind: xfnString, position: token.position, text: token.text)
   of xftkBool:
     discard p.advance()
-    XlFormulaNode(kind: xfnBool, position: token.position,
+    XlsxFormulaNode(kind: xfnBool, position: token.position,
                   boolean: token.boolean)
   of xftkError:
     discard p.advance()
-    XlFormulaNode(kind: xfnError, position: token.position, text: token.text)
+    XlsxFormulaNode(kind: xfnError, position: token.position, text: token.text)
   of xftkReference:
     discard p.advance()
-    XlFormulaNode(kind: xfnReference, position: token.position,
+    XlsxFormulaNode(kind: xfnReference, position: token.position,
                   reference: token.reference)
   of xftkIdentifier:
     discard p.advance()
     if p.current().kind == xftkOpenParen:
       discard p.advance() # (
-      var node = XlFormulaNode(kind: xfnFunction, position: token.position,
+      var node = XlsxFormulaNode(kind: xfnFunction, position: token.position,
                                text: token.text)
       if p.current().kind != xftkCloseParen:
         while true:
@@ -771,14 +771,14 @@ proc parsePrimary(p: var Parser): XlFormulaNode =
       discard p.advance()
       node
     else:
-      XlFormulaNode(kind: xfnName, position: token.position, text: token.text)
+      XlsxFormulaNode(kind: xfnName, position: token.position, text: token.text)
   of xftkOpenParen:
     discard p.advance()
     let inner = parseExpression(p, 1)
     if p.current().kind != xftkCloseParen:
       failFormula("expected ')'", token.position)
     discard p.advance()
-    XlFormulaNode(kind: xfnParenthesized, position: token.position,
+    XlsxFormulaNode(kind: xfnParenthesized, position: token.position,
                   operand: inner)
   of xftkOpenBrace:
     parseArray(p)
@@ -786,19 +786,19 @@ proc parsePrimary(p: var Parser): XlFormulaNode =
     if token.text == "-" or token.text == "+" or token.text == "@":
       discard p.advance()
       let operand = parseExpression(p, 8)
-      XlFormulaNode(kind: xfnUnary, position: token.position,
+      XlsxFormulaNode(kind: xfnUnary, position: token.position,
                     operator: token.text, operand: operand)
     else:
       failFormula("unexpected operator '" & token.text & "'", token.position)
   else:
     failFormula("unexpected token", token.position)
 
-proc parseExpression(p: var Parser, minPrec: int): XlFormulaNode =
+proc parseExpression(p: var Parser, minPrec: int): XlsxFormulaNode =
   result = parsePrimary(p)
   # Postfix percent binds tighter than binary operators.
   while p.current().kind == xftkOperator and p.current().text == "%":
     let op = p.advance()
-    result = XlFormulaNode(kind: xfnPostfix, position: op.position,
+    result = XlsxFormulaNode(kind: xfnPostfix, position: op.position,
                            operator: "%", operand: result)
   while p.current().kind == xftkOperator:
     let op = p.current()
@@ -808,13 +808,13 @@ proc parseExpression(p: var Parser, minPrec: int): XlFormulaNode =
     discard p.advance()
     let nextMin = if isRightAssociative(op.text): prec else: prec + 1
     let right = parseExpression(p, nextMin)
-    result = XlFormulaNode(kind: xfnBinary, position: op.position,
+    result = XlsxFormulaNode(kind: xfnBinary, position: op.position,
                            operator: op.text, left: result, right: right)
 
-proc parseFormula*(formula: string): XlFormulaNode =
+proc parseFormula*(formula: string): XlsxFormulaNode =
   ## Parse `formula` into an expression tree.
   ##
-  ## Returns `nil` for an empty formula. Raises `XlFormulaError` on invalid
+  ## Returns `nil` for an empty formula. Raises `XlsxFormulaError` on invalid
   ## input.
   let tokens = tokenizeFormula(formula)
   if tokens.len == 1 and tokens[0].kind == xftkEnd:

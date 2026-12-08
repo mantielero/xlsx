@@ -33,7 +33,7 @@ proc sheetFragment(path, name: string): string =
   let node = doc.root.findChild(name)
   if node == nil: "" else: doc.serializeNode(node)
 
-proc findName(names: seq[XlDefinedName], name: string): XlDefinedName =
+proc findName(names: seq[XlsxDefinedName], name: string): XlsxDefinedName =
   for item in names:
     if item.name == name: return item
   doAssert false, "defined name not found: " & name
@@ -50,26 +50,26 @@ proc countName(xml, name: string): int =
 
 proc buildCombinedWorkbook(path: string) =
   var writer = openStreamingWriter(path, SheetName,
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   writer.setDefinedNames(@[
-    XlDefinedName(name: "pi", value: "3.14159"),
-    XlDefinedName(name: "note", value: "old text"),
-    XlDefinedName(name: "localNote", value: "sheet text", sheetIndex: 0)
+    XlsxDefinedName(name: "pi", value: "3.14159"),
+    XlsxDefinedName(name: "note", value: "old text"),
+    XlsxDefinedName(name: "localNote", value: "sheet text", sheetIndex: 0)
   ])
-  writer.setConditionalFormatting(@[XlConditionalFormatting(
+  writer.setConditionalFormatting(@[XlsxConditionalFormatting(
     sqref: "A1:A10",
-    rules: @[XlCfRule(kind: xcfCellIs, operator: xcfopGreaterThan,
+    rules: @[XlsxCfRule(kind: xcfCellIs, operator: xcfopGreaterThan,
                       priority: 1, dxfId: 2, formulas: @["5"])])])
-  writer.setDataValidations(@[XlDataValidation(
+  writer.setDataValidations(@[XlsxDataValidation(
     sqref: "B1:B10", kind: xdvWhole, operator: xdvoBetween,
     formula1: "1", formula2: "10")])
-  writer.setAutoFilter(XlAutoFilter(range: XlCellRange(reference: "A1:C4",
+  writer.setAutoFilter(XlsxAutoFilter(range: XlsxCellRange(reference: "A1:C4",
     firstRow: 0, firstCol: 0, lastRow: 3, lastCol: 2)))
-  writer.setPrintArea(@[XlCellRange(firstRow: 0, firstCol: 0,
+  writer.setPrintArea(@[XlsxCellRange(firstRow: 0, firstCol: 0,
                                      lastRow: 4, lastCol: 1)])
   writer.setPrintTitles("$1:$1", "")
   # Repeating a name replaces it in place instead of appending a duplicate.
-  writer.setDefinedNames(@[XlDefinedName(name: "note", value: "a & b")])
+  writer.setDefinedNames(@[XlsxDefinedName(name: "note", value: "a & b")])
   writer.writeRow(1, @[numberCell(1)])
   writer.close()
 

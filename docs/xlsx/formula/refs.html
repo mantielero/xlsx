@@ -58,17 +58,17 @@
   <details open>
     <summary><a class="reference reference-toplevel" href="#7" id="57">Types</a></summary>
     <ul class="simple simple-toc-section">
-      <li><a class="reference" href="#XlRefAxis" title="XlRefAxis = enum
+      <li><a class="reference" href="#XlsxRefAxis" title="XlsxRefAxis = enum
   xraRow,                   ## Rows are inserted or deleted.
-  xraCol                     ## Columns are inserted or deleted.">XlRefAxis</a></li>
-<li><a class="reference" href="#XlRefEdit" title="XlRefEdit = object
-  axis*: XlRefAxis
-  operation*: XlRefOperation
+  xraCol                     ## Columns are inserted or deleted.">XlsxRefAxis</a></li>
+<li><a class="reference" href="#XlsxRefEdit" title="XlsxRefEdit = object
+  axis*: XlsxRefAxis
+  operation*: XlsxRefOperation
   at*: int
-  count*: int">XlRefEdit</a></li>
-<li><a class="reference" href="#XlRefEditError" title="XlRefEditError = object of CatchableError">XlRefEditError</a></li>
-<li><a class="reference" href="#XlRefOperation" title="XlRefOperation = enum
-  xroInsert, xroDelete">XlRefOperation</a></li>
+  count*: int">XlsxRefEdit</a></li>
+<li><a class="reference" href="#XlsxRefEditError" title="XlsxRefEditError = object of CatchableError">XlsxRefEditError</a></li>
+<li><a class="reference" href="#XlsxRefOperation" title="XlsxRefOperation = enum
+  xroInsert, xroDelete">XlsxRefOperation</a></li>
 
     </ul>
   </details>
@@ -78,11 +78,11 @@
     <summary><a class="reference reference-toplevel" href="#12" id="62">Procs</a></summary>
     <ul class="simple simple-toc-section">
       <ul class="simple nested-toc-section">rewriteFormula
-  <li><a class="reference" href="#rewriteFormula%2Cstring%2CXlRefEdit%2Cstring" title="rewriteFormula(formula: string; edit: XlRefEdit; sheet = &quot;&quot;): string">rewriteFormula(formula: string; edit: XlRefEdit; sheet = &quot;&quot;): string</a></li>
+  <li><a class="reference" href="#rewriteFormula%2Cstring%2CXlsxRefEdit%2Cstring" title="rewriteFormula(formula: string; edit: XlsxRefEdit; sheet = &quot;&quot;): string">rewriteFormula(formula: string; edit: XlsxRefEdit; sheet = &quot;&quot;): string</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">rewriteReference
-  <li><a class="reference" href="#rewriteReference%2Cstring%2CXlRefEdit" title="rewriteReference(reference: string; edit: XlRefEdit): string">rewriteReference(reference: string; edit: XlRefEdit): string</a></li>
+  <li><a class="reference" href="#rewriteReference%2Cstring%2CXlsxRefEdit" title="rewriteReference(reference: string; edit: XlsxRefEdit): string">rewriteReference(reference: string; edit: XlsxRefEdit): string</a></li>
 
 </ul>
 
@@ -103,16 +103,16 @@
 
 <p><strong class="examples_text">Example:</strong></p>
 <pre class="listing"><span class="Keyword">import</span> <span class="Identifier">xlsx</span><span class="Operator">/</span><span class="Identifier">formula</span><span class="Operator">/</span><span class="Identifier">refs</span>
-<span class="Keyword">let</span> <span class="Identifier">insert</span> <span class="Operator">=</span> <span class="Identifier">XlRefEdit</span><span class="Punctuation">(</span><span class="Identifier">axis</span><span class="Punctuation">:</span> <span class="Identifier">xraRow</span><span class="Punctuation">,</span> <span class="Identifier">operation</span><span class="Punctuation">:</span> <span class="Identifier">xroInsert</span><span class="Punctuation">,</span> <span class="Identifier">at</span><span class="Punctuation">:</span> <span class="DecNumber">3</span><span class="Punctuation">,</span> <span class="Identifier">count</span><span class="Punctuation">:</span> <span class="DecNumber">2</span><span class="Punctuation">)</span>
+<span class="Keyword">let</span> <span class="Identifier">insert</span> <span class="Operator">=</span> <span class="Identifier">XlsxRefEdit</span><span class="Punctuation">(</span><span class="Identifier">axis</span><span class="Punctuation">:</span> <span class="Identifier">xraRow</span><span class="Punctuation">,</span> <span class="Identifier">operation</span><span class="Punctuation">:</span> <span class="Identifier">xroInsert</span><span class="Punctuation">,</span> <span class="Identifier">at</span><span class="Punctuation">:</span> <span class="DecNumber">3</span><span class="Punctuation">,</span> <span class="Identifier">count</span><span class="Punctuation">:</span> <span class="DecNumber">2</span><span class="Punctuation">)</span>
 <span class="Identifier">doAssert</span> <span class="Identifier">rewriteFormula</span><span class="Punctuation">(</span><span class="StringLit">&quot;A1+A4:A5&quot;</span><span class="Punctuation">,</span> <span class="Identifier">insert</span><span class="Punctuation">)</span> <span class="Operator">==</span> <span class="StringLit">&quot;A1+A6:A7&quot;</span>
-<span class="Keyword">let</span> <span class="Identifier">delete</span> <span class="Operator">=</span> <span class="Identifier">XlRefEdit</span><span class="Punctuation">(</span><span class="Identifier">axis</span><span class="Punctuation">:</span> <span class="Identifier">xraRow</span><span class="Punctuation">,</span> <span class="Identifier">operation</span><span class="Punctuation">:</span> <span class="Identifier">xroDelete</span><span class="Punctuation">,</span> <span class="Identifier">at</span><span class="Punctuation">:</span> <span class="DecNumber">3</span><span class="Punctuation">,</span> <span class="Identifier">count</span><span class="Punctuation">:</span> <span class="DecNumber">2</span><span class="Punctuation">)</span>
+<span class="Keyword">let</span> <span class="Identifier">delete</span> <span class="Operator">=</span> <span class="Identifier">XlsxRefEdit</span><span class="Punctuation">(</span><span class="Identifier">axis</span><span class="Punctuation">:</span> <span class="Identifier">xraRow</span><span class="Punctuation">,</span> <span class="Identifier">operation</span><span class="Punctuation">:</span> <span class="Identifier">xroDelete</span><span class="Punctuation">,</span> <span class="Identifier">at</span><span class="Punctuation">:</span> <span class="DecNumber">3</span><span class="Punctuation">,</span> <span class="Identifier">count</span><span class="Punctuation">:</span> <span class="DecNumber">2</span><span class="Punctuation">)</span>
 <span class="Identifier">doAssert</span> <span class="Identifier">rewriteFormula</span><span class="Punctuation">(</span><span class="StringLit">&quot;A3+A6&quot;</span><span class="Punctuation">,</span> <span class="Identifier">delete</span><span class="Punctuation">)</span> <span class="Operator">==</span> <span class="StringLit">&quot;A3+A4&quot;</span>
 <span class="Identifier">doAssert</span> <span class="Identifier">rewriteFormula</span><span class="Punctuation">(</span><span class="StringLit">&quot;A4&quot;</span><span class="Punctuation">,</span> <span class="Identifier">delete</span><span class="Punctuation">)</span> <span class="Operator">==</span> <span class="StringLit">&quot;#REF!&quot;</span></pre></p>
     <div class="section" id="7">
   <h1><a class="toc-backref" href="#7">Types</a></h1>
   <dl class="item">
-    <div id="XlRefAxis">
-  <dt><pre><a href="#XlRefAxis"><span class="Identifier">XlRefAxis</span></a> <span class="Other">=</span> <span class="Keyword">enum</span>
+    <div id="XlsxRefAxis">
+  <dt><pre><a href="#XlsxRefAxis"><span class="Identifier">XlsxRefAxis</span></a> <span class="Other">=</span> <span class="Keyword">enum</span>
   <span class="Identifier">xraRow</span><span class="Other">,</span>                   <span class="Comment">## Rows are inserted or deleted.</span>
   <span class="Identifier">xraCol</span>                     <span class="Comment">## Columns are inserted or deleted.</span></pre></dt>
   <dd>
@@ -121,10 +121,10 @@
     
   </dd>
 </div>
-<div id="XlRefEdit">
-  <dt><pre><a href="#XlRefEdit"><span class="Identifier">XlRefEdit</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
-  <span class="Identifier">axis</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlRefAxis"><span class="Identifier">XlRefAxis</span></a>
-  <span class="Identifier">operation</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlRefOperation"><span class="Identifier">XlRefOperation</span></a>
+<div id="XlsxRefEdit">
+  <dt><pre><a href="#XlsxRefEdit"><span class="Identifier">XlsxRefEdit</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
+  <span class="Identifier">axis</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlsxRefAxis"><span class="Identifier">XlsxRefAxis</span></a>
+  <span class="Identifier">operation</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlsxRefOperation"><span class="Identifier">XlsxRefOperation</span></a>
   <span class="Identifier">at</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span>
   <span class="Identifier">count</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span></pre></dt>
   <dd>
@@ -135,16 +135,16 @@
     
   </dd>
 </div>
-<div id="XlRefEditError">
-  <dt><pre><a href="#XlRefEditError"><span class="Identifier">XlRefEditError</span></a> <span class="Other">=</span> <span class="Keyword">object</span> <span class="Keyword">of</span> <span class="Identifier">CatchableError</span></pre></dt>
+<div id="XlsxRefEditError">
+  <dt><pre><a href="#XlsxRefEditError"><span class="Identifier">XlsxRefEditError</span></a> <span class="Other">=</span> <span class="Keyword">object</span> <span class="Keyword">of</span> <span class="Identifier">CatchableError</span></pre></dt>
   <dd>
     
-    Raised when an <tt class="docutils literal"><span class="pre"><span class="Identifier">XlRefEdit</span></span></tt> has a negative position or a non-positive count.
+    Raised when an <tt class="docutils literal"><span class="pre"><span class="Identifier">XlsxRefEdit</span></span></tt> has a negative position or a non-positive count.
     
   </dd>
 </div>
-<div id="XlRefOperation">
-  <dt><pre><a href="#XlRefOperation"><span class="Identifier">XlRefOperation</span></a> <span class="Other">=</span> <span class="Keyword">enum</span>
+<div id="XlsxRefOperation">
+  <dt><pre><a href="#XlsxRefOperation"><span class="Identifier">XlsxRefOperation</span></a> <span class="Other">=</span> <span class="Keyword">enum</span>
   <span class="Identifier">xroInsert</span><span class="Other">,</span> <span class="Identifier">xroDelete</span></pre></dt>
   <dd>
     
@@ -159,9 +159,9 @@
   <h1><a class="toc-backref" href="#12">Procs</a></h1>
   <dl class="item">
     <div id="rewriteFormula-procs-all">
-  <div id="rewriteFormula,string,XlRefEdit,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#rewriteFormula%2Cstring%2CXlRefEdit%2Cstring"><span class="Identifier">rewriteFormula</span></a><span class="Other">(</span><span class="Identifier">formula</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span> <span class="Identifier">edit</span><span class="Other">:</span> <a href="#XlRefEdit"><span class="Identifier">XlRefEdit</span></a><span class="Other">;</span> <span class="Identifier">sheet</span> <span class="Other">=</span> <span class="StringLit">&quot;&quot;</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlRefEditError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="rewriteFormula,string,XlsxRefEdit,string">
+  <dt><pre><span class="Keyword">proc</span> <a href="#rewriteFormula%2Cstring%2CXlsxRefEdit%2Cstring"><span class="Identifier">rewriteFormula</span></a><span class="Other">(</span><span class="Identifier">formula</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span> <span class="Identifier">edit</span><span class="Other">:</span> <a href="#XlsxRefEdit"><span class="Identifier">XlsxRefEdit</span></a><span class="Other">;</span> <span class="Identifier">sheet</span> <span class="Other">=</span> <span class="StringLit">&quot;&quot;</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxRefEditError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     <p>Rewrite A1 references in <tt class="docutils literal"><span class="pre"><span class="Identifier">formula</span></span></tt> after a structural edit.</p>
@@ -173,9 +173,9 @@
 
 </div>
 <div id="rewriteReference-procs-all">
-  <div id="rewriteReference,string,XlRefEdit">
-  <dt><pre><span class="Keyword">proc</span> <a href="#rewriteReference%2Cstring%2CXlRefEdit"><span class="Identifier">rewriteReference</span></a><span class="Other">(</span><span class="Identifier">reference</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span> <span class="Identifier">edit</span><span class="Other">:</span> <a href="#XlRefEdit"><span class="Identifier">XlRefEdit</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlRefEditError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="rewriteReference,string,XlsxRefEdit">
+  <dt><pre><span class="Keyword">proc</span> <a href="#rewriteReference%2Cstring%2CXlsxRefEdit"><span class="Identifier">rewriteReference</span></a><span class="Other">(</span><span class="Identifier">reference</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span> <span class="Identifier">edit</span><span class="Other">:</span> <a href="#XlsxRefEdit"><span class="Identifier">XlsxRefEdit</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxRefEditError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     <p>Rewrite A1 references in a plain reference string.</p>
@@ -196,7 +196,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-07 21:32:01 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-08 13:22:10 UTC</small>
       </div>
     </div>
   </div>

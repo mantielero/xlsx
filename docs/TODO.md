@@ -8,24 +8,24 @@ sub-tasks are merged.
 ## Phase 5.1 — Full styles
 
 - [x] **5.1a Style-sheet and theme document** — `src/xlsx/styles.nim`,
-  `XlStylesDocument`: typed `cellXfs` / `cellStyleXfs` metadata, named styles,
+  `XlsxStylesDocument`: typed `cellXfs` / `cellStyleXfs` metadata, named styles,
   raw `dxfs`, indexed colors and theme color slots; edits use the span-based
   DOM so unmodified subtrees and unmodified package parts stay byte-identical.
   Tests: `tests/unit/tstyles.nim`.
 - [x] **5.1b Typed differential and cell formats** — `numFmts`, `fonts`,
-  `fills`, `borders`, `cellXfs` and `dxfs` parse into the existing `XlStyle` /
-  `XlColor` types. Interning deduplicates records; add/update/clear keep ids
+  `fills`, `borders`, `cellXfs` and `dxfs` parse into the existing `XlsxStyle` /
+  `XlsxColor` types. Interning deduplicates records; add/update/clear keep ids
   stable by replacing records instead of shifting them. Tests in
   `tests/unit/tstylesformats.nim` round-trip all 164 `dxfs` of the
   conditional-formatting fixture and check raw subtrees and other parts.
 - [x] **5.1c Rich strings** — `src/xlsx/richtext.nim` parses `<r><rPr>...<t>` runs
-  from tokenizer events into the legacy `XlRiches` type. `XlStreamCell.riches`
+  from tokenizer events into the legacy `XlsxRiches` type. `XlsxStreamCell.riches`
   exposes runs for shared and inline strings in all three `sharedStrings` modes;
   `richTextCell` writes runs as `<is>` or `<si>` with the shared font serializer.
   Tests in `tests/unit/trichtext.nim` cover chunk boundaries, Strict prefixes,
   phonetic runs, both reader fixtures and writer round-trips.
-- [x] **5.1d Writer integration and parity** — `XlWriteOptions.stylesDocument`
-  lets `openStreamingWriter` reuse an open `XlStylesDocument`. `registerStyle`
+- [x] **5.1d Writer integration and parity** — `XlsxWriteOptions.stylesDocument`
+  lets `openStreamingWriter` reuse an open `XlsxStylesDocument`. `registerStyle`
   delegates to it, `close` writes its serialized styles and theme, and the
   package emits the theme relation and override. Tests in
   `tests/unit/twriterstyles.nim` check parity against openpyxl fixtures with
@@ -48,24 +48,24 @@ sub-tasks are merged.
   autoFilter; plain-value and table-level filters are checked as negative
   guards.
 - [x] **5.2c Hidden rows/columns and outline** — typed `collapsed`,
-  `XlOutlinePr` and `XlSheetFormatPr` in the streaming reader; `setColumns`,
-  `setOutlinePr`, `setSheetFormatPr` and `XlWriteRowOptions` in the writer;
+  `XlsxOutlinePr` and `XlsxSheetFormatPr` in the streaming reader; `setColumns`,
+  `setOutlinePr`, `setSheetFormatPr` and `XlsxWriteRowOptions` in the writer;
   legacy `outlineLevel`/`collapsed` accessors that parse and write column
   attributes while preserving `<outlinePr>` in the DOM. Tests in
   `tests/unit/thiddenoutline.nim` cover three licensed fixtures, writer
   round-trip, backwards-compatible width/height calls, validation and a legacy
   edit/save/reload cycle.
-- [x] **5.2d Page setup, margins, headers and footers** — typed `XlPrintOptions`,
-  `XlPageMargins`, `XlPageSetup` and `XlHeaderFooter` in the streaming reader;
+- [x] **5.2d Page setup, margins, headers and footers** — typed `XlsxPrintOptions`,
+  `XlsxPageMargins`, `XlsxPageSetup` and `XlsxHeaderFooter` in the streaming reader;
   `setPrintOptions`, `setPageMargins`, `setPageSetup` and `setHeaderFooter` in
   the writer, emitting their schema slots and escaping decoded header/footer
-  codes once. `XlPageSetup` keeps a scoped `r:id` namespace when printer
+  codes once. `XlsxPageSetup` keeps a scoped `r:id` namespace when printer
   settings are referenced. Tests in `tests/unit/tpagesetup.nim` cover four
   licensed fixtures, typed round-trip, XML parity of margins/page setup and of
   header/footer text, validation of negative margins and control characters,
   and semantic preservation after a legacy cell edit.
-- [x] **5.2e Print areas and titles** — typed `XlPrintArea` and
-  `XlPrintTitles` views in the streaming reader, plus `setPrintArea`,
+- [x] **5.2e Print areas and titles** — typed `XlsxPrintArea` and
+  `XlsxPrintTitles` views in the streaming reader, plus `setPrintArea`,
   `setPrintTitles` and `setDefinedNames` in the writer. Built-in print names
   share the workbook `<definedNames>` block with `_xlnm._FilterDatabase` and
   custom names, deduplicated by name and sheet scope. Tests in
@@ -75,8 +75,8 @@ sub-tasks are merged.
 
 ### Phase 5.3 — Rules
 
-- [x] **5.3a Data validation** — typed `XlDataValidation`, `XlDataValidationType`,
-  `XlDataValidationOperator` and `XlDataValidationErrorStyle` in the streaming
+- [x] **5.3a Data validation** — typed `XlsxDataValidation`, `XlsxDataValidationType`,
+  `XlsxDataValidationOperator` and `XlsxDataValidationErrorStyle` in the streaming
   reader; `setDataValidations` in the writer emits one schema-ordered
   `<dataValidations>` container with decoded formulas and escaped prompt/error
   text. Tests in `tests/unit/tdataValidations.nim` cover the licensed
@@ -84,8 +84,8 @@ sub-tasks are merged.
   operators, extension passthrough, validation errors and legacy preservation.
   The tokenizer now gives decoded attribute values stable storage so several
   escaped attributes on one element can be read independently.
-- [x] **5.3b Conditional formatting core** — typed `XlConditionalFormatting`,
-  `XlCfRule`, `XlCfvo`, `XlCfColorScale`, `XlCfDataBar` and `XlCfIconSet` in the
+- [x] **5.3b Conditional formatting core** — typed `XlsxConditionalFormatting`,
+  `XlsxCfRule`, `XlsxCfvo`, `XlsxCfColorScale`, `XlsxCfDataBar` and `XlsxCfIconSet` in the
   streaming reader; `setConditionalFormatting` in the writer emits core rules
   in schema order and escapes formulas and text once. `setWorksheetExtensions`
   copies an opaque worksheet `<extLst>` verbatim, including x14 rules, and a
@@ -107,8 +107,8 @@ sub-tasks are merged.
 
 ### Phase 5.4 — Tables
 
-- [x] **5.4a Table reading and preservation** — typed `XlTable`,
-  `XlTableColumn` and `XlTableStyleInfo` records in the streaming reader,
+- [x] **5.4a Table reading and preservation** — typed `XlsxTable`,
+  `XlsxTableColumn` and `XlsxTableStyleInfo` records in the streaming reader,
   resolved from worksheet table relationships. `tests/unit/ttables.nim` checks
   the licensed rust_xlsxwriter fixture, the `readSheetMetadata` option,
   malformed table parts and byte-identical preservation of the table part on a
@@ -134,9 +134,9 @@ sub-tasks are merged.
   verifies with the licensed `openpyxl/comments.xlsx` fixture that a legacy
   cell edit keeps every `commentsN.xml` and `vmlDrawingN.vml` part
   byte-identical and keeps both `<legacyDrawing>` fragments, relationships and
-  content types semantically. `XlSheet.copy` drops drawing links by the
+  content types semantically. `XlsxSheet.copy` drops drawing links by the
   contract pinned in 5.6f.
-- [x] **5.5b Typed legacy note reader** — `XlComment` and `sheet.comments`
+- [x] **5.5b Typed legacy note reader** — `XlsxComment` and `sheet.comments`
   expose authors, cell references, author ids, shape ids, part names and decoded
   run text from `.../comments` relationships. `tests/unit/tcomments.nim` checks
   both licensed comment parts, the `readSheetMetadata` option and malformed
@@ -166,7 +166,7 @@ sub-tasks are merged.
   drawing relationships and content types from the licensed BMP fixture. A
   legacy edit keeps every synthetic part byte-identical. No new binary fixture
   was committed because the corpus only has a BMP `twoCellAnchor` image.
-- [x] **5.6c Typed image reader** — `XlImage`, `XlImageAnchor` and
+- [x] **5.6c Typed image reader** — `XlsxImage`, `XlsxImageAnchor` and
   `sheet.images` expose anchor kinds, from/to cells, offsets, EMU extents,
   resolved media parts and content types plus raw anchor XML. Image bytes are
   opt-in via `readImageData` so metadata stays bounded by default.
@@ -175,7 +175,7 @@ sub-tasks are merged.
 - [x] **5.6d Image dimension helpers** — `imageSize` reads PNG IHDR, JPEG SOF,
   GIF logical screen and BMP DIB dimensions without decoding image data.
   Unknown signatures return `xifUnknown` and zero dimensions; recognised but
-  malformed headers raise `XlImageFormatError`. Tests in
+  malformed headers raise `XlsxImageFormatError`. Tests in
   `tests/unit/timagedims.nim` cover synthetic headers, top-down BMP height,
   truncated/inconsistent fields and the licensed 32×32 BMP.
 - [x] **5.6e Streaming image writer** — `setImages` writes `drawing1.xml`, its
@@ -186,8 +186,8 @@ sub-tasks are merged.
   fixture, synthetic anchor round-trips, coexistence with tables and notes,
   extent fallback and validation errors. It also pins unspecified reader
   anchor fields to -1 instead of zero.
-- [x] **5.6f `XlSheet.copy` decision** — keep the documented drop behaviour.
-  `XlSheet.copy` produces a worksheet without `<drawing>`, `<legacyDrawing>` or
+- [x] **5.6f `XlsxSheet.copy` decision** — keep the documented drop behaviour.
+  `XlsxSheet.copy` produces a worksheet without `<drawing>`, `<legacyDrawing>` or
   relationships, while the source keeps drawing, comment and media parts byte
   for byte. `tests/unit/timages.nim` pins this with the licensed image and
   comment fixtures; deep OPC cloning stays out of scope.
@@ -259,8 +259,8 @@ sub-tasks are merged.
   Legacy `save` now reuses the original part bytes whenever properties are
   untouched and leaves untouched fields alone otherwise. Strict packages keep
   their parts verbatim through the OPC save path.
-- [x] **5.9b Typed property reading** — `XlReader.properties` exposes core,
-  extended and custom properties through `XlDocumentProperties`. Relationships
+- [x] **5.9b Typed property reading** — `XlsxReader.properties` exposes core,
+  extended and custom properties through `XlsxDocumentProperties`. Relationships
   are resolved with conventional-name fallback, local names work with Strict
   namespaces, and `readDocumentProperties: false` skips the small parts. Tests
   cover a Strict fixture, a synthetic custom-part fixture and a workbook with a
@@ -283,15 +283,15 @@ sub-tasks are merged.
   nested rule-level `<extLst>` blocks are not mistaken for the worksheet one.
   Legacy `load` now snapshots the worksheet-level extension bytes and restores
   them after DOM serialisation.
-- [x] **5.10b Typed sparkline reading** — `XlStreamSheet.sparklines` exposes
-  `XlSparklineGroup` values parsed inside the existing worksheet extension pass.
-  `XlSparklineKind`, `XlSparklineAxisKind`, `XlSparklineColorKind` and the item
+- [x] **5.10b Typed sparkline reading** — `XlsxStreamSheet.sparklines` exposes
+  `XlsxSparklineGroup` values parsed inside the existing worksheet extension pass.
+  `XlsxSparklineKind`, `XlsxSparklineAxisKind`, `XlsxSparklineColorKind` and the item
   types cover type, axis modes, colours, formulas and destination references.
   Raw attribute text is kept for unrecognised values; `readSheetMetadata: false`
   skips the pass. Tests in `tests/unit/tsparklines.nim` cover three group types,
   all colour roles, custom axes, boolean options and the no-metadata option.
 - [x] **5.10c Typed sparkline writing** — `setSparklines` serializes
-  `XlSparklineGroup` values into the reserved x14 extension, escaping formulas
+  `XlsxSparklineGroup` values into the reserved x14 extension, escaping formulas
   and destination cells and omitting schema-default attributes. Raw
   `<extLst>` fragments supplied through `setWorksheetExtensions` are now held
   until close so typed sparklines can be merged without losing other x14
@@ -308,12 +308,12 @@ sub-tasks are merged.
   dependency for AES-CBC/SHA/HMAC primitives; in-tree `src/xlsx/cfb.nim` reads
   the minimal CFB streams needed by MS-OFFCRYPTO. `src/xlsx/offcrypto.nim`
   decrypts Agile (4.4) password-encrypted OOXML packages. `openPackage`,
-  `openReader` (`XlReaderOptions.password`) and legacy `load(password=...)`
+  `openReader` (`XlsxReaderOptions.password`) and legacy `load(password=...)`
   decrypt before ZIP parsing. `tests/unit/tencrypted.nim` generates an
   encrypted Agile package in-test, verifies stream and legacy reads, and checks
   wrong/missing password errors. No encrypted binary fixture committed.
 - [x] **6.1b Non-Agile encryption diagnosed error** — `decryptEncryptedPackage`
-  reports unsupported MS-OFFCRYPTO versions with a clear `XlCryptoFormatError`
+  reports unsupported MS-OFFCRYPTO versions with a clear `XlsxCryptoFormatError`
   including the detected major.minor version and that only Agile (4.4) is
   supported. `tests/unit/tencrypted.nim` covers generated 2.2/3.2/4.2 CFB
   containers. Standard/CryptoAPI decryption remains unsupported.
@@ -328,9 +328,9 @@ sub-tasks are merged.
 
 ### Phase 6.2 — Sheet and workbook protection
 
-- [x] **6.2a Legacy typed protection round-trip** — `XlSheetProtection` now
+- [x] **6.2a Legacy typed protection round-trip** — `XlsxSheetProtection` now
   reads/writes modern hash attributes (`algorithmName`, `hashValue`,
-  `saltValue`, `spinCount`). Added `XlWorkbookProtection` with legacy and
+  `saltValue`, `spinCount`). Added `XlsxWorkbookProtection` with legacy and
   modern hash fields, load/save snapshot wiring in legacy workbook save, and
   public accessors. `tests/unit/tprotection.nim` covers sheet legacy password,
   sheet modern hash attrs, and workbook protection round-trip.
@@ -347,7 +347,7 @@ sub-tasks are merged.
 ### Phase 7.1 — Reference rewriting
 
 - [x] **7.1a A1 reference engine** — `src/xlsx/formula/refs.nim` exposes
-  `XlRefEdit` (axis/operation/position/count) and `rewriteFormula` /
+  `XlsxRefEdit` (axis/operation/position/count) and `rewriteFormula` /
   `rewriteReference`. It shifts cells, cell ranges, whole-row and whole-column
   ranges on insert/delete, preserves `$` markers, turns deleted targets into
   `#REF!`, and leaves string literals, structured references, function names,
@@ -388,7 +388,7 @@ sub-tasks are merged.
   and structured references; `qualifyLambdaParameters` applies `_xlpm.` to named
   parameters. Tests in `tests/unit/tfuture.nim`.
 - [x] **7.2b Writer integration** — the streaming writer qualifies cell formulas
-  (option `XlWriteOptions.qualifyFutureFunctions`, default on), data-validation
+  (option `XlsxWriteOptions.qualifyFutureFunctions`, default on), data-validation
   and conditional-formatting formulas; the legacy save path qualifies cell
   formulas. Tests in `tests/unit/tfuturewriter.nim`.
 
@@ -396,9 +396,9 @@ sub-tasks are merged.
 
 - [x] **7.3a CSE array-formula writing and legacy preservation** —
   `arrayFormulaCell`/`textArrayFormulaCell` write legacy CSE array formulas as
-  `<f t="array" ref="...">`; `XlWriteCell.arrayFormula`/`arrayRef` carry the
+  `<f t="array" ref="...">`; `XlsxWriteCell.arrayFormula`/`arrayRef` carry the
   metadata and `arrayRef` is validated. The legacy path now parses `t="array"`
-  and `ref` into `XlCell.formulaIsArray`/`formulaRef`, emits them on save in both
+  and `ref` into `XlsxCell.formulaIsArray`/`formulaRef`, emits them on save in both
   save paths (fixing silent data loss on unrelated edits) and rewrites
   `formulaRef` on structural edits. Tests in `tests/unit/tarrayformula.nim`,
   including byte-for-byte parity against the licensed fixture.
@@ -432,7 +432,7 @@ sub-tasks are merged.
 
 ### Phase 7.5 — `fullCalcOnLoad` write option
 
-- [x] **7.5a `fullCalcOnLoad` streaming option** — `XlWriteOptions.fullCalcOnLoad`
+- [x] **7.5a `fullCalcOnLoad` streaming option** — `XlsxWriteOptions.fullCalcOnLoad`
   (default on) emits `<calcPr calcId="124519" fullCalcOnLoad="1"/>` after the
   `definedNames` block. The fragment matches jmcnamara/XlsxWriter byte for byte.
   Tests in `tests/unit/tfullcalc.nim` cover the default, the opt-out and the
@@ -441,13 +441,13 @@ sub-tasks are merged.
 ### Phase 7.6 — Evaluator package `xlsx_calc`
 
 - [x] **7.6a Values and coercions** — `xlsx_calc/src/xlsx_calc/values.nim` defines
-  `XlValue` (empty, number, string, boolean, error, array), the Excel error
+  `XlsxValue` (empty, number, string, boolean, error, array), the Excel error
   codes and Excel-style coercions (`toNumber`, `toText`, `toBool`, `compare`,
   `equals`) and operators (`+ - * / ^`, unary minus, `%`, `&`). Tests in
   `xlsx_calc/tests/tvalues.nim`.
 - [x] **7.6b Evaluator** — `xlsx_calc/src/xlsx_calc/eval.nim` walks the
   `xlsx/formula/parser` AST through `evaluate`/`evaluateFormula`, resolving cells,
-  ranges and names through `XlCalcContext`, with a core arithmetic/logic/text/
+  ranges and names through `XlsxCalcContext`, with a core arithmetic/logic/text/
   math/statistics function set (array-aware `SUM`/`AVERAGE`/`MIN`/`MAX`/…).
   Tests in `xlsx_calc/tests/teval.nim`.
 - [x] **7.6c Dependency graph** — `xlsx_calc/src/xlsx_calc/deps.nim` exposes

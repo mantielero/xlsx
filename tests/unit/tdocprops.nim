@@ -156,7 +156,7 @@ proc testTypedReading(root: string) =
   reader.close()
 
   let minimal = openReader(source,
-    XlReaderOptions(readDocumentProperties: false))
+    XlsxReaderOptions(readDocumentProperties: false))
   doAssert minimal.properties.title == ""
   doAssert minimal.properties.custom.len == 0
   minimal.close()
@@ -179,7 +179,7 @@ proc testChangedProperties(root: string) =
 
 proc testTypedWriting(root: string) =
   let path = tempPath("written.xlsx")
-  var props = XlDocumentProperties(
+  var props = XlsxDocumentProperties(
     title: "Quarterly & Costs <Q3>",
     subject: "Sample \"subject\"",
     creator: "Alice & Bob",
@@ -195,17 +195,17 @@ proc testTypedWriting(root: string) =
     application: "xl",
     manager: "Dana",
     company: "Example Ltd")
-  props.custom.add XlCustomProperty(name: "Reviewer",
+  props.custom.add XlsxCustomProperty(name: "Reviewer",
     text: "Alice & Bob", kind: dpText)
-  props.custom.add XlCustomProperty(name: "Score", text: "4.5",
+  props.custom.add XlsxCustomProperty(name: "Score", text: "4.5",
     kind: dpNumber, number: 4.5)
-  props.custom.add XlCustomProperty(name: "Approved", text: "true",
+  props.custom.add XlsxCustomProperty(name: "Approved", text: "true",
     kind: dpBoolean, boolean: true)
-  props.custom.add XlCustomProperty(name: "Due", text: "2026-01-31T00:00:00Z",
+  props.custom.add XlsxCustomProperty(name: "Due", text: "2026-01-31T00:00:00Z",
     kind: dpDate)
 
   var writer = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   writer.setProperties(props)
   writer.writeRow(1, @[numberCell(1)])
   writer.close()
@@ -261,7 +261,7 @@ proc testTypedWriting(root: string) =
 
   let defaultPath = tempPath("default-props.xlsx")
   var defaultWriter = openStreamingWriter(defaultPath, "Sheet1",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   defaultWriter.writeRow(1, @[numberCell(1)])
   defaultWriter.close()
   doAssert "<dc:creator>xlsx</dc:creator>" in
@@ -272,9 +272,9 @@ proc testTypedWriting(root: string) =
 proc testPropertyValidation() =
   let path = tempPath("bad-props.xlsx")
   var writer = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(compression: false))
-  var props = XlDocumentProperties()
-  props.custom.add XlCustomProperty(name: "", text: "x", kind: dpText)
+    XlsxWriteOptions(compression: false))
+  var props = XlsxDocumentProperties()
+  props.custom.add XlsxCustomProperty(name: "", text: "x", kind: dpText)
   var raised = false
   try:
     writer.setProperties(props)

@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -16,7 +16,7 @@
 import std/[math, options, strutils, times]
 
 type
-  XlValueKind* = enum
+  XlsxValueKind* = enum
     ## What a `Value` holds.
     xvkEmpty
     xvkNumber
@@ -31,7 +31,7 @@ type
     ## A plain object (not a variant) so it composes with converters and
     ## `varargs` without hitting a Nim codegen bug that a `case` object with
     ## converters triggers. `kind` selects which field is meaningful.
-    kind*: XlValueKind
+    kind*: XlsxValueKind
     number*: float
       ## Numeric value, or the Excel serial for a date.
     text*: string
@@ -40,7 +40,7 @@ type
       ## Boolean value.
 
 const
-  XlEpoch1900* = 25569.0
+  XlsxEpoch1900* = 25569.0
     ## Days between the Excel 1900 serial epoch and 1970-01-01, for 1900 system.
 
 proc emptyValue*(): Value {.inline.} =
@@ -66,7 +66,7 @@ proc errorValue*(text: string): Value {.inline.} =
 proc dateValue*(value: DateTime): Value =
   ## A date/time value stored as its Excel serial (1900 system, UTC).
   let unix = value.toTime.toUnixFloat
-  Value(kind: xvkDate, number: unix / 86400.0 + XlEpoch1900)
+  Value(kind: xvkDate, number: unix / 86400.0 + XlsxEpoch1900)
 
 proc isEmpty*(v: Value): bool {.inline.} =
   ## Whether the value is empty.
@@ -137,7 +137,7 @@ proc asDateTime*(v: Value): Option[DateTime] =
   var serial = v.number
   if serial < 60:
     serial += 1.0
-  let unix = (serial - XlEpoch1900) * 86400.0
+  let unix = (serial - XlsxEpoch1900) * 86400.0
   some(fromUnix(unix.int64).utc)
 
 converter toValue*(v: string): Value {.inline.} = textValue(v)

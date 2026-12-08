@@ -58,11 +58,11 @@
   <details open>
     <summary><a class="reference reference-toplevel" href="#7" id="57">Types</a></summary>
     <ul class="simple simple-toc-section">
-      <li><a class="reference" href="#XlFunctionNamespace" title="XlFunctionNamespace = enum
+      <li><a class="reference" href="#XlsxFunctionNamespace" title="XlsxFunctionNamespace = enum
   xfnNone,                  ## No prefix needed.
   xfnFuture,                ## `_xlfn.` — Excel 2010+ future function.
   xfnXlws,                  ## `_xlfn._xlws.` — dynamic-array worksheet function.
-  xfnXlpm                    ## `_xlpm.` — `LAMBDA`/`LET` parameter.">XlFunctionNamespace</a></li>
+  xfnXlpm                    ## `_xlpm.` — `LAMBDA`/`LET` parameter.">XlsxFunctionNamespace</a></li>
 
     </ul>
   </details>
@@ -116,11 +116,11 @@
     <summary><a class="reference reference-toplevel" href="#12" id="62">Procs</a></summary>
     <ul class="simple simple-toc-section">
       <ul class="simple nested-toc-section">functionNamespace
-  <li><a class="reference" href="#functionNamespace%2Cstring" title="functionNamespace(name: string): XlFunctionNamespace">functionNamespace(name: string): XlFunctionNamespace</a></li>
+  <li><a class="reference" href="#functionNamespace%2Cstring" title="functionNamespace(name: string): XlsxFunctionNamespace">functionNamespace(name: string): XlsxFunctionNamespace</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">prefixFor
-  <li><a class="reference" href="#prefixFor%2CXlFunctionNamespace" title="prefixFor(kind: XlFunctionNamespace): string">prefixFor(kind: XlFunctionNamespace): string</a></li>
+  <li><a class="reference" href="#prefixFor%2CXlsxFunctionNamespace" title="prefixFor(kind: XlsxFunctionNamespace): string">prefixFor(kind: XlsxFunctionNamespace): string</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">qualifyFormula
@@ -162,8 +162,8 @@
     <div class="section" id="7">
   <h1><a class="toc-backref" href="#7">Types</a></h1>
   <dl class="item">
-    <div id="XlFunctionNamespace">
-  <dt><pre><a href="#XlFunctionNamespace"><span class="Identifier">XlFunctionNamespace</span></a> <span class="Other">=</span> <span class="Keyword">enum</span>
+    <div id="XlsxFunctionNamespace">
+  <dt><pre><a href="#XlsxFunctionNamespace"><span class="Identifier">XlsxFunctionNamespace</span></a> <span class="Other">=</span> <span class="Keyword">enum</span>
   <span class="Identifier">xfnNone</span><span class="Other">,</span>                  <span class="Comment">## No prefix needed.</span>
   <span class="Identifier">xfnFuture</span><span class="Other">,</span>                <span class="Comment">## `_xlfn.` — Excel 2010+ future function.</span>
   <span class="Identifier">xfnXlws</span><span class="Other">,</span>                  <span class="Comment">## `_xlfn._xlws.` — dynamic-array worksheet function.</span>
@@ -245,7 +245,7 @@
   <dl class="item">
     <div id="functionNamespace-procs-all">
   <div id="functionNamespace,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#functionNamespace%2Cstring"><span class="Identifier">functionNamespace</span></a><span class="Other">(</span><span class="Identifier">name</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlFunctionNamespace"><span class="Identifier">XlFunctionNamespace</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <dt><pre><span class="Keyword">proc</span> <a href="#functionNamespace%2Cstring"><span class="Identifier">functionNamespace</span></a><span class="Other">(</span><span class="Identifier">name</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlsxFunctionNamespace"><span class="Identifier">XlsxFunctionNamespace</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -256,8 +256,8 @@
 
 </div>
 <div id="prefixFor-procs-all">
-  <div id="prefixFor,XlFunctionNamespace">
-  <dt><pre><span class="Keyword">proc</span> <a href="#prefixFor%2CXlFunctionNamespace"><span class="Identifier">prefixFor</span></a><span class="Other">(</span><span class="Identifier">kind</span><span class="Other">:</span> <a href="#XlFunctionNamespace"><span class="Identifier">XlFunctionNamespace</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="prefixFor,XlsxFunctionNamespace">
+  <dt><pre><span class="Keyword">proc</span> <a href="#prefixFor%2CXlsxFunctionNamespace"><span class="Identifier">prefixFor</span></a><span class="Other">(</span><span class="Identifier">kind</span><span class="Other">:</span> <a href="#XlsxFunctionNamespace"><span class="Identifier">XlsxFunctionNamespace</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -302,7 +302,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-07 21:32:00 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-08 13:22:09 UTC</small>
       </div>
     </div>
   </div>

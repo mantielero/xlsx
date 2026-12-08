@@ -1,7 +1,8 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
+#
 #====================================================================
 
 ## Sheet features for the editor: data validation first.
@@ -15,27 +16,27 @@ import std/[strutils, times]
 import ../formula/future
 
 type
-  XlValidationType* = enum
+  XlsxValidationType* = enum
     ## `<dataValidation type="...">`.
     xvtNone, xvtWhole, xvtDecimal, xvtDate, xvtTime, xvtTextLength, xvtList,
     xvtCustom
 
-  XlValidationOperator* = enum
+  XlsxValidationOperator* = enum
     ## `<dataValidation operator="...">`.
     xvoNone, xvoBetween, xvoNotBetween, xvoEqual, xvoNotEqual, xvoGreaterThan,
     xvoLessThan, xvoGreaterThanOrEqual, xvoLessThanOrEqual
 
-  XlValidationErrorStyle* = enum
+  XlsxValidationErrorStyle* = enum
     ## `<dataValidation errorStyle="...">`.
     xvesStop, xvesWarning, xvesInformation
 
-  XlValidation* = object
+  XlsxValidation* = object
     ## A single `<dataValidation>` rule.
     sqref*: string
       ## Comma-separated A1 ranges the rule applies to (e.g. `"A1:A10"`).
-    kind*: XlValidationType
+    kind*: XlsxValidationType
       ## The validation type.
-    operator*: XlValidationOperator
+    operator*: XlsxValidationOperator
       ## The comparison operator (range/integer types only).
     allowBlank*: bool
       ## Allow blank cells.
@@ -49,12 +50,12 @@ type
       ## Input-message title and text.
     errorTitle*, error*: string
       ## Error-message title and text.
-    errorStyle*: XlValidationErrorStyle
+    errorStyle*: XlsxValidationErrorStyle
       ## The error style.
     formula1*, formula2*: string
       ## Validation formulas or literals.
 
-proc validationTypeXml(v: XlValidationType): string =
+proc validationTypeXml(v: XlsxValidationType): string =
   case v
   of xvtNone: ""
   of xvtWhole: "whole"
@@ -65,7 +66,7 @@ proc validationTypeXml(v: XlValidationType): string =
   of xvtList: "list"
   of xvtCustom: "custom"
 
-proc validationOperatorXml(v: XlValidationOperator): string =
+proc validationOperatorXml(v: XlsxValidationOperator): string =
   case v
   of xvoNone: ""
   of xvoBetween: "between"
@@ -77,7 +78,7 @@ proc validationOperatorXml(v: XlValidationOperator): string =
   of xvoGreaterThanOrEqual: "greaterThanOrEqual"
   of xvoLessThanOrEqual: "lessThanOrEqual"
 
-proc validationErrorStyleXml(v: XlValidationErrorStyle): string =
+proc validationErrorStyleXml(v: XlsxValidationErrorStyle): string =
   case v
   of xvesStop: "stop"
   of xvesWarning: "warning"
@@ -111,7 +112,7 @@ proc addEscapedText(result: var string, text: string) =
     of '>': result.add "&gt;"
     else: result.add c
 
-proc dataValidationXml(v: XlValidation): string =
+proc dataValidationXml(v: XlsxValidation): string =
   ## Serialize one `<dataValidation>`.
   result.add "<dataValidation"
   result.addAttrText("type", validationTypeXml(v.kind))
@@ -147,7 +148,7 @@ proc dataValidationXml(v: XlValidation): string =
     result.add body
     result.add "</dataValidation>"
 
-proc dataValidationsXml*(items: openArray[XlValidation]): string =
+proc dataValidationsXml*(items: openArray[XlsxValidation]): string =
   ## `<dataValidations>` for `items`, or "" when empty.
   if items.len == 0: return ""
   result = "<dataValidations count=\"" & $items.len & "\">"
@@ -160,30 +161,30 @@ proc dataValidationsXml*(items: openArray[XlValidation]): string =
 # ----------------------------------------------------------------------------
 
 type
-  XlCfKind* = enum
+  XlsxCfKind* = enum
     ## The `type` of a `<cfRule>` the editor can create.
     xcfkCellIs, xcfkExpression, xcfkColorScale, xcfkDataBar, xcfkIconSet,
     xcfkTop10, xcfkDuplicateValues, xcfkUniqueValues
 
-  XlCfOp* = enum
+  XlsxCfOp* = enum
     ## The `operator` of a cellIs/text rule.
     xcfoNone, xcfoBetween, xcfoNotBetween, xcfoEqual, xcfoNotEqual,
     xcfoGreaterThan, xcfoLessThan, xcfoGreaterThanOrEqual, xcfoLessThanOrEqual
 
-  XlCfThresholdKind* = enum
+  XlsxCfThresholdKind* = enum
     ## The `type` of a `<cfvo>` threshold.
     xcfvMin, xcfvMax, xcfvNum, xcfvPercent, xcfvPercentile, xcfvFormula
 
-  XlCfThreshold* = object
+  XlsxCfThreshold* = object
     ## One `<cfvo>` threshold.
-    kind*: XlCfThresholdKind
+    kind*: XlsxCfThresholdKind
     value*: string
       ## The `val` attribute; empty for `min`/`max`.
 
-  XlCfRuleSpec* = object
+  XlsxCfRuleSpec* = object
     ## A single `<cfRule>` the editor can serialize.
-    kind*: XlCfKind
-    operator*: XlCfOp
+    kind*: XlsxCfKind
+    operator*: XlsxCfOp
     priority*: int
       ## 1-based priority; 0 lets the writer assign one on emission.
     dxfId*: int
@@ -193,7 +194,7 @@ type
     stopIfTrue*: bool
     formulas*: seq[string]
       ## `<formula>` children (cellIs/expression).
-    thresholds*: seq[XlCfThreshold]
+    thresholds*: seq[XlsxCfThreshold]
       ## `<cfvo>` children (colorScale/dataBar/iconSet).
     colors*: seq[string]
       ## ARGB colors (colorScale stops, dataBar color, ...).
@@ -204,7 +205,7 @@ type
     reverse*: bool
       ## `reverse` for iconSet.
 
-proc cfKindXml(k: XlCfKind): string =
+proc cfKindXml(k: XlsxCfKind): string =
   case k
   of xcfkCellIs: "cellIs"
   of xcfkExpression: "expression"
@@ -215,7 +216,7 @@ proc cfKindXml(k: XlCfKind): string =
   of xcfkDuplicateValues: "duplicateValues"
   of xcfkUniqueValues: "uniqueValues"
 
-proc cfOpXml(o: XlCfOp): string =
+proc cfOpXml(o: XlsxCfOp): string =
   case o
   of xcfoNone: ""
   of xcfoBetween: "between"
@@ -227,7 +228,7 @@ proc cfOpXml(o: XlCfOp): string =
   of xcfoGreaterThanOrEqual: "greaterThanOrEqual"
   of xcfoLessThanOrEqual: "lessThanOrEqual"
 
-proc cfThresholdKindXml(k: XlCfThresholdKind): string =
+proc cfThresholdKindXml(k: XlsxCfThresholdKind): string =
   case k
   of xcfvMin: "min"
   of xcfvMax: "max"
@@ -236,7 +237,7 @@ proc cfThresholdKindXml(k: XlCfThresholdKind): string =
   of xcfvPercentile: "percentile"
   of xcfvFormula: "formula"
 
-proc cfvoXml(t: XlCfThreshold): string =
+proc cfvoXml(t: XlsxCfThreshold): string =
   result = "<cfvo type=\"" & cfThresholdKindXml(t.kind) & "\""
   if t.value.len > 0:
     result.add " val=\""
@@ -247,7 +248,7 @@ proc cfvoXml(t: XlCfThreshold): string =
 proc cfColorXml(argb: string): string =
   "<color rgb=\"" & argb & "\"/>"
 
-proc cfRuleXml(r: XlCfRuleSpec): string =
+proc cfRuleXml(r: XlsxCfRuleSpec): string =
   result = "<cfRule type=\"" & cfKindXml(r.kind) & "\""
   if r.dxfId >= 0:
     result.add " dxfId=\"" & $r.dxfId & "\""
@@ -295,7 +296,7 @@ proc cfRuleXml(r: XlCfRuleSpec): string =
     result.add body
     result.add "</cfRule>"
 
-proc conditionalFormattingXml*(sqref: string, rules: openArray[XlCfRuleSpec]): string =
+proc conditionalFormattingXml*(sqref: string, rules: openArray[XlsxCfRuleSpec]): string =
   ## One `<conditionalFormatting>` block for `sqref` and `rules`, or "".
   if rules.len == 0: return ""
   result = "<conditionalFormatting sqref=\"" & sqref & "\">"
@@ -308,31 +309,31 @@ proc conditionalFormattingXml*(sqref: string, rules: openArray[XlCfRuleSpec]): s
 # ----------------------------------------------------------------------------
 
 type
-  XlTableColumnSpec* = object
+  XlsxTableColumnSpec* = object
     ## One `<tableColumn>`.
     name*: string
     totalsRowFunction*: string
     totalsRowLabel*: string
 
-  XlTableStyleSpec* = object
+  XlsxTableStyleSpec* = object
     ## A `<tableStyleInfo>`.
     name*: string
     showFirstColumn*, showLastColumn*, showRowStripes*, showColumnStripes*: bool
 
-  XlTableSpec* = object
+  XlsxTableSpec* = object
     ## A worksheet table, materialized as a `tableN.xml` part on save.
     name*: string
       ## The table name (also used as the display name).
     reference*: string
       ## The A1 range the table covers, header row included.
-    columns*: seq[XlTableColumnSpec]
-    styleInfo*: XlTableStyleSpec
+    columns*: seq[XlsxTableColumnSpec]
+    styleInfo*: XlsxTableStyleSpec
     partName*: string
       ## Assigned when the part is written; empty until then.
     relationshipId*: string
       ## Assigned when the relationship is added.
 
-proc tableXml*(spec: XlTableSpec, id: int): string =
+proc tableXml*(spec: XlsxTableSpec, id: int): string =
   ## The `tableN.xml` content for `spec` with numeric `id`.
   result = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" &
     "<table xmlns=\"http://schemas.openxmlformats.org/spreadsheetml/2006/main\"" &
@@ -357,7 +358,7 @@ proc tableXml*(spec: XlTableSpec, id: int): string =
       (if s.showColumnStripes: "1" else: "0") & "\"/>"
   result.add "</table>"
 
-proc tablePartsXml*(specs: openArray[XlTableSpec]): string =
+proc tablePartsXml*(specs: openArray[XlsxTableSpec]): string =
   ## `<tableParts>` fragment referencing the tables' relationship ids.
   if specs.len == 0: return ""
   result = "<tableParts count=\"" & $specs.len &
@@ -378,7 +379,7 @@ const
   VmlX = "urn:schemas-microsoft-com:office:excel"
 
 type
-  XlCommentSpec* = object
+  XlsxCommentSpec* = object
     ## One legacy note.
     reference*: string
       ## The A1 cell the note is attached to.
@@ -402,7 +403,7 @@ proc commentPosition(reference: string): (int, int) =
     return (-1, -1)
   (row - 1, col - 1)
 
-proc commentsXml*(items: openArray[XlCommentSpec]): string =
+proc commentsXml*(items: openArray[XlsxCommentSpec]): string =
   ## `xl/commentsN.xml` content for `items` (one dedicated author each).
   result = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" &
     "<comments xmlns=\"" & MainNs & "\"><authors>"
@@ -418,7 +419,7 @@ proc commentsXml*(items: openArray[XlCommentSpec]): string =
     result.add "</t></text></comment>"
   result.add "</commentList></comments>"
 
-proc commentShapeXml(item: XlCommentSpec, index: int): string =
+proc commentShapeXml(item: XlsxCommentSpec, index: int): string =
   ## A default VML note shape for `item`.
   let (row, col) = commentPosition(item.reference)
   let left = 59.25 + 48.0 * float(col)
@@ -438,7 +439,7 @@ proc commentShapeXml(item: XlCommentSpec, index: int): string =
     "<x:Row>" & $row & "</x:Row><x:Column>" & $col &
     "</x:Column></x:ClientData></v:shape>"
 
-proc vmlDrawingXml*(items: openArray[XlCommentSpec]): string =
+proc vmlDrawingXml*(items: openArray[XlsxCommentSpec]): string =
   ## `xl/drawings/vmlDrawingN.vml` content for `items`.
   result = "<xml xmlns:v=\"" & VmlV & "\"\n xmlns:o=\"" & VmlO &
     "\"\n xmlns:x=\"" & VmlX & "\">\n" &
@@ -465,7 +466,7 @@ const
   ImageRelsNs = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
 
 type
-  XlImageSpec* = object
+  XlsxImageSpec* = object
     ## A picture anchored to one cell (one-cell anchor).
     data*: string
       ## Raw image bytes.
@@ -511,7 +512,7 @@ proc imageExtent*(extentW, extentH: int64;
     return (extentW, extentH)
   (int64(pixelW) * EmuPerPixel, int64(pixelH) * EmuPerPixel)
 
-proc imageAnchorXml(spec: XlImageSpec, id: int,
+proc imageAnchorXml(spec: XlsxImageSpec, id: int,
                     extent: tuple[w, h: int64]): string =
   ## One `<xdr:oneCellAnchor>` for `spec`.
   let name = if spec.name.len > 0: spec.name else: "Picture " & $id
@@ -531,7 +532,7 @@ proc imageAnchorXml(spec: XlImageSpec, id: int,
     "<a:prstGeom prst=\"rect\"><a:avLst/></a:prstGeom></xdr:spPr></xdr:pic>" &
     "<xdr:clientData/></xdr:oneCellAnchor>"
 
-proc imageDrawingXml*(items: openArray[(XlImageSpec, tuple[w, h: int64])]): string =
+proc imageDrawingXml*(items: openArray[(XlsxImageSpec, tuple[w, h: int64])]): string =
   ## `xl/drawings/drawingN.xml` content for a set of pictures.
   result = "<?xml version=\"1.0\" encoding=\"UTF-8\" standalone=\"yes\"?>" &
     "<xdr:wsDr xmlns:xdr=\"" & DrawingNs & "\" xmlns:a=\"" & DrawingMlNs &

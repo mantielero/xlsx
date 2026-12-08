@@ -8,13 +8,13 @@
 import std/[json, os, strutils]
 import ../../src/xlsx/opc
 
-proc rawBytes(archive: XlZipArchive, name: string): string =
+proc rawBytes(archive: XlsxZipArchive, name: string): string =
   let raw = archive.rawEntryData(name)
   result = newString(raw.len)
   if raw.len > 0:
     copyMem(result[0].addr, raw.data, raw.len)
 
-proc entryNames(archive: XlZipArchive): seq[string] =
+proc entryNames(archive: XlsxZipArchive): seq[string] =
   for entry in archive.entries:
     result.add entry.name
 
@@ -51,7 +51,7 @@ proc insertXmlComment(xml: string): string =
     raise newException(ValueError, "XML part has no closing tag")
   result = xml[0 ..< close] & "<!-- xl-roundtrip dirty -->" & xml[close .. ^1]
 
-proc firstWorksheetPart(pkg: XlOpcPackage): string =
+proc firstWorksheetPart(pkg: XlsxOpcPackage): string =
   for relationship in pkg.relationships("xl/workbook.xml"):
     if relationship.kind.endsWith("/worksheet"):
       doAssert pkg.hasPart(relationship.target),

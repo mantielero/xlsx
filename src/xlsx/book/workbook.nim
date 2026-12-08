@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -27,7 +27,7 @@ import ../formula/refs
 export opc, sheetxml
 
 type
-  XlBookSheet* = ref object
+  XlsxBookSheet* = ref object
     ## One worksheet of an opened workbook.
     name*: string
       ## Worksheet name from the workbook part.
@@ -35,22 +35,22 @@ type
       ## OPC part name (`xl/worksheets/sheetN.xml`).
     rId*: string
       ## Relationship id from the workbook part.
-    document*: XlSheetDocument
+    document*: XlsxSheetDocument
       ## Parsed frame and cell model (loaded lazily).
     loaded*: bool
       ## Whether `document` has been parsed.
     dirty*: bool
       ## Whether the cell model changed and the part must be rewritten.
 
-  XlWorkbookDocument* = ref object
+  XlsxWorkbookDocument* = ref object
     ## An opened OOXML package with its worksheets.
-    pkg*: XlOpcPackage
+    pkg*: XlsxOpcPackage
       ## The underlying OPC package (owns part bytes and relationships).
     path*: string
       ## Source path.
-    sheets*: seq[XlBookSheet]
+    sheets*: seq[XlsxBookSheet]
       ## Worksheets in workbook order.
-    styleTable*: XlStyleTable
+    styleTable*: XlsxStyleTable
       ## Style registry for created workbooks (`nil` when not editable/created).
     created*: bool
       ## True when this document came from `newWorkbook` (styles are serialized).
@@ -86,7 +86,7 @@ proc findTag(xml, local: string, startAt: int): int =
       return lt
     i = lt + 1
 
-proc sheetPartNames(pkg: XlOpcPackage): seq[tuple[name, rid: string]] =
+proc sheetPartNames(pkg: XlsxOpcPackage): seq[tuple[name, rid: string]] =
   ## Worksheet `(name, r:id)` pairs in workbook order.
   ##
   ## Reads `<sheets>` from `xl/workbook.xml`, matching `<sheet>` regardless of
@@ -119,9 +119,9 @@ proc sheetPartNames(pkg: XlOpcPackage): seq[tuple[name, rid: string]] =
     result.add (name, rid)
     i = close + 1
 
-proc openWorkbookDocument*(path: string, password = ""): XlWorkbookDocument =
+proc openWorkbookDocument*(path: string, password = ""): XlsxWorkbookDocument =
   ## Open `path` and index its worksheets (no sheet XML is parsed yet).
-  result = XlWorkbookDocument(pkg: openPackage(path, password = password),
+  result = XlsxWorkbookDocument(pkg: openPackage(path, password = password),
                               path: path)
   for (name, rid) in result.pkg.sheetPartNames():
     var target = ""
@@ -131,38 +131,38 @@ proc openWorkbookDocument*(path: string, password = ""): XlWorkbookDocument =
         break
     if target.len == 0:
       continue
-    result.sheets.add XlBookSheet(name: name, partName: target, rId: rid)
+    result.sheets.add XlsxBookSheet(name: name, partName: target, rId: rid)
   # Seed the style table from the file's styles.xml so new records append.
   if result.pkg.hasPart("xl/styles.xml"):
     result.styleTable = newStyleTableFromXml(result.pkg.readPart("xl/styles.xml"))
 
-proc close*(book: XlWorkbookDocument) =
+proc close*(book: XlsxWorkbookDocument) =
   ## Release the underlying package.
   if book.pkg != nil:
     book.pkg.close()
     book.pkg = nil
 
-proc ensureLoaded*(sheet: XlBookSheet, pkg: XlOpcPackage) =
+proc ensureLoaded*(sheet: XlsxBookSheet, pkg: XlsxOpcPackage) =
   ## Parse the sheet's XML on first access.
   if sheet.loaded:
     return
   sheet.document = parseSheetXml(pkg.readPart(sheet.partName))
   sheet.loaded = true
 
-proc sheetXml*(sheet: XlBookSheet): string =
+proc sheetXml*(sheet: XlsxBookSheet): string =
   ## Serialize the sheet's current document.
   serialize(sheet.document)
 
-proc markEdited*(sheet: XlBookSheet) =
+proc markEdited*(sheet: XlsxBookSheet) =
   ## Record that the sheet was changed and must be rewritten on save.
   sheet.dirty = true
 
-proc materializeImages(book: XlWorkbookDocument, sheet: XlBookSheet) =
+proc materializeImages(book: XlsxWorkbookDocument, sheet: XlsxBookSheet) =
   ## Write media + drawing parts for a sheet's images and add the `<drawing>`
   ## relationship.
   const rels = "http://schemas.openxmlformats.org/officeDocument/2006/relationships"
   const drawingCt = "application/vnd.openxmlformats-officedocument.drawing+xml"
-  var anchors: seq[(XlImageSpec, tuple[w, h: int64])]
+  var anchors: seq[(XlsxImageSpec, tuple[w, h: int64])]
   var relPairs: seq[(string, string)]
   for image in sheet.document.images.mitems:
     let ext = imageExtension(image.data)
@@ -184,7 +184,7 @@ proc materializeImages(book: XlWorkbookDocument, sheet: XlBookSheet) =
   sheet.document.drawingRId = book.pkg.addRelationship(sheet.partName,
     rels & "/drawing", "../drawings/drawing" & $n & ".xml")
 
-proc maxSheetPart(book: XlWorkbookDocument): int =
+proc maxSheetPart(book: XlsxWorkbookDocument): int =
   ## Highest `sheetN.xml` number already used.
   for sheet in book.sheets:
     let name = sheet.partName
@@ -198,7 +198,7 @@ proc maxSheetPart(book: XlWorkbookDocument): int =
       except ValueError:
         discard
 
-proc maxSheetId(book: XlWorkbookDocument): int =
+proc maxSheetId(book: XlsxWorkbookDocument): int =
   ## Highest `sheetId` used in `xl/workbook.xml`.
   let wb = book.pkg.readPart("xl/workbook.xml")
   var i = 0
@@ -217,7 +217,7 @@ proc maxSheetId(book: XlWorkbookDocument): int =
         except ValueError: discard
     i = close + 1
 
-proc addSheetDocument*(book: XlWorkbookDocument, name: string): XlBookSheet =
+proc addSheetDocument*(book: XlsxWorkbookDocument, name: string): XlsxBookSheet =
   ## Add a new empty worksheet to an opened or created workbook.
   ##
   ## Creates `xl/worksheets/sheetN.xml`, a workbook relationship, the content
@@ -225,7 +225,7 @@ proc addSheetDocument*(book: XlWorkbookDocument, name: string): XlBookSheet =
   ## serialized on the next save like any edited sheet.
   for sheet in book.sheets:
     if sheet.name.toLowerAscii == name.toLowerAscii:
-      raise newException(XlError, "duplicate sheet name: " & name)
+      raise newException(XlsxError, "duplicate sheet name: " & name)
   let n = book.maxSheetPart + 1
   let partName = "xl/worksheets/sheet" & $n & ".xml"
   discard book.pkg.addPart(partName,
@@ -238,23 +238,23 @@ proc addSheetDocument*(book: XlWorkbookDocument, name: string): XlBookSheet =
   let wb = book.pkg.readPart("xl/workbook.xml")
   let close = wb.find("</sheets>")
   if close < 0:
-    raise newException(XlError, "xl/workbook.xml has no </sheets>")
+    raise newException(XlsxError, "xl/workbook.xml has no </sheets>")
   let entry = "<sheet name=\"" & name & "\" sheetId=\"" & $sheetId &
     "\" r:id=\"" & rid & "\"/>"
   book.pkg.markDirty("xl/workbook.xml",
     wb[0 ..< close] & entry & wb[close .. ^1])
-  result = XlBookSheet(name: name, partName: partName, rId: rid,
+  result = XlsxBookSheet(name: name, partName: partName, rId: rid,
                        loaded: true,
                        document: parseSheetXml(emptySheetXml()), dirty: true)
   book.sheets.add result
 
-proc copySheetDocument*(book: XlWorkbookDocument, source: XlBookSheet,
-                        name: string): XlBookSheet =
+proc copySheetDocument*(book: XlsxWorkbookDocument, source: XlsxBookSheet,
+                        name: string): XlsxBookSheet =
   ## Add a worksheet that copies `source`'s cells, merges and layout, but not
   ## its drawings, comments or tables (matching the historical `copy`).
   for sheet in book.sheets:
     if sheet.name.toLowerAscii == name.toLowerAscii:
-      raise newException(XlError, "duplicate sheet name: " & name)
+      raise newException(XlsxError, "duplicate sheet name: " & name)
   let n = book.maxSheetPart + 1
   let partName = "xl/worksheets/sheet" & $n & ".xml"
   # Build a clean document with only the cell model and layout.
@@ -276,16 +276,16 @@ proc copySheetDocument*(book: XlWorkbookDocument, source: XlBookSheet,
   let wb = book.pkg.readPart("xl/workbook.xml")
   let close = wb.find("</sheets>")
   if close < 0:
-    raise newException(XlError, "xl/workbook.xml has no </sheets>")
+    raise newException(XlsxError, "xl/workbook.xml has no </sheets>")
   let entry = "<sheet name=\"" & name & "\" sheetId=\"" & $sheetId &
     "\" r:id=\"" & rid & "\"/>"
   book.pkg.markDirty("xl/workbook.xml",
     wb[0 ..< close] & entry & wb[close .. ^1])
-  result = XlBookSheet(name: name, partName: partName, rId: rid,
+  result = XlsxBookSheet(name: name, partName: partName, rId: rid,
                        loaded: true, document: doc, dirty: true)
   book.sheets.add result
 
-proc rewritePartRefs(pkg: XlOpcPackage, partName: string, edit: XlRefEdit) =
+proc rewritePartRefs(pkg: XlsxOpcPackage, partName: string, edit: XlsxRefEdit) =
   ## Rewrite `ref="..."` attributes in an arbitrary part (tables, drawings).
   if not pkg.hasPart(partName): return
   let text = pkg.readPart(partName)
@@ -309,7 +309,7 @@ proc rewritePartRefs(pkg: XlOpcPackage, partName: string, edit: XlRefEdit) =
   if rewritten != text:
     pkg.markDirty(partName, rewritten)
 
-proc shiftDrawingAnchors(pkg: XlOpcPackage, partName: string, edit: XlRefEdit) =
+proc shiftDrawingAnchors(pkg: XlsxOpcPackage, partName: string, edit: XlsxRefEdit) =
   ## Shift the 0-based `<xdr:col>`/`<xdr:row>` anchors in a drawing part.
   if not pkg.hasPart(partName): return
   proc shiftValue(value: string, at, count: int): string =
@@ -353,7 +353,7 @@ proc shiftDrawingAnchors(pkg: XlOpcPackage, partName: string, edit: XlRefEdit) =
   if pass1 != text:
     pkg.markDirty(partName, pass1)
 
-proc shiftDefinedNames(book: XlWorkbookDocument, sheet: XlBookSheet) =
+proc shiftDefinedNames(book: XlsxWorkbookDocument, sheet: XlsxBookSheet) =
   ## Rewrite `<definedName>` bodies that reference the edited sheet's ranges.
   if sheet.document.suffixEdits.len == 0: return
   const part = "xl/workbook.xml"
@@ -388,7 +388,7 @@ proc shiftDefinedNames(book: XlWorkbookDocument, sheet: XlBookSheet) =
     text = rewritten
   book.pkg.markDirty(part, text)
 
-proc shiftRelatedParts(book: XlWorkbookDocument, sheet: XlBookSheet) =
+proc shiftRelatedParts(book: XlsxWorkbookDocument, sheet: XlsxBookSheet) =
   ## Rewrite `ref` ranges in the tables and drawings a sheet references after a
   ## structural edit (their parts live outside the worksheet).
   if sheet.document.suffixEdits.len == 0: return
@@ -403,7 +403,7 @@ proc shiftRelatedParts(book: XlWorkbookDocument, sheet: XlBookSheet) =
         book.pkg.rewritePartRefs(rel.target, edit)
         book.pkg.shiftDrawingAnchors(rel.target, edit)
 
-proc saveWorkbookDocument*(book: XlWorkbookDocument, path = "") =
+proc saveWorkbookDocument*(book: XlsxWorkbookDocument, path = "") =
   ## Save the package, rewriting only edited sheets.
   ##
   ## When `path` is empty the workbook is saved back to `book.path` (atomically,
@@ -535,7 +535,7 @@ proc dateFormatCode(code: string): bool =
     inc i
   false
 
-proc styleIsDate*(book: XlWorkbookDocument, styleIndex: int): bool =
+proc styleIsDate*(book: XlsxWorkbookDocument, styleIndex: int): bool =
   ## Whether `styleIndex` (a `cellXfs` index) uses a date number format.
   if book.pkg == nil or not book.pkg.hasPart("xl/styles.xml"):
     return false

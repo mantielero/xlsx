@@ -73,14 +73,14 @@ block: # context resolution of cells, ranges and names
   cells["A3"] = 30
   var ctx = defaultContext()
   ctx.currentSheet = "Sheet1"
-  ctx.resolveCell = proc(sheet: string, row, col: int): XlValue =
+  ctx.resolveCell = proc(sheet: string, row, col: int): XlsxValue =
     if sheet != "Sheet1": return xlError(xcekRef)
     let key = $char(ord('A') + col) & $(row + 1)
     if key in cells: xlNumber(cells[key]) else: xlEmpty()
-  ctx.resolveRange = proc(reference: XlFormulaReference): XlValue =
-    var rows: seq[seq[XlValue]]
+  ctx.resolveRange = proc(reference: XlsxFormulaReference): XlsxValue =
+    var rows: seq[seq[XlsxValue]]
     for r in reference.firstRow .. reference.lastRow:
-      var row: seq[XlValue]
+      var row: seq[XlsxValue]
       for c in reference.firstCol .. reference.lastCol:
         let key = $char(ord('A') + c) & $(r + 1)
         row.add(if key in cells: xlNumber(cells[key]) else: xlEmpty())
@@ -91,7 +91,7 @@ block: # context resolution of cells, ranges and names
   doAssert evaluateFormula("SUM(A1:A3)", ctx).number == 60
   doAssert evaluateFormula("A1*2", ctx).number == 20
 
-  ctx.resolveName = proc(name: string): XlValue =
+  ctx.resolveName = proc(name: string): XlsxValue =
     if name == "Rate": xlNumber(0.05) else: xlError(xcekName)
   doAssert evaluateFormula("Rate*100", ctx).number == 5
 

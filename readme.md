@@ -11,30 +11,25 @@
 
 ## Project history
 
-`xlsx` began as a fork of [`khchen/xl`](https://github.com/khchen/xl) and has
-since diverged so far — a new 1-based editor API, a rewritten OPC/XML core, a
-streaming reader/writer, and a separate formula evaluator — that it is now
-maintained as an **independent project**. It is not a drop-in re-export of
-`xl`; see [`docs/MIGRATING.md`](docs/MIGRATING.md) for the API differences.
-
 The library has been developed with the assistance of **artificial
 intelligence**, driven by an evolving specification and continuously validated
 against the behaviour of mature reference implementations. The design draws on
 ideas and test corpora from:
 
-- [`khchen/xl`](https://github.com/khchen/xl) — the original Nim library this
-  project started from.
 - [`tafia/calamine`](https://github.com/tafia/calamine) — streaming Excel
   reading in Rust.
 - [`jmcnamara/XlsxWriter`](https://github.com/jmcnamara/XlsxWriter) and
   [`jmcnamara/rust_xlsxwriter`](https://github.com/jmcnamara/rust_xlsxwriter) —
   constant-memory writing and XML parity references.
-- [`janwilmans/libxlsxwriter`](https://github.com/jmcnamara/libxlsxwriter) — C
+- [`jmcnamara/libxlsxwriter`](https://github.com/jmcnamara/libxlsxwriter) — C
   reference writer.
 - [`tfussell/xlnt`](https://github.com/tfussell/xlnt) — C++ spreadsheet
   library (OpenXLSX-adjacent design review).
 - [`openpyxl`](https://github.com/fluidware/openpyxl) and Apache POI — reader
   test corpora and differential expectations.
+
+`xlsx` began as a fork of [`khchen/xl`](https://github.com/khchen/xl). It has
+since been rewritten and now draws on the projects listed above.
 
 ## Features
 
@@ -210,6 +205,4 @@ in `bench/` and the evaluator in `xlsx_calc/`.
 
 ## License
 
-See [license.txt](license.txt).
-
-Copyright (c) Chen Kai-Hung, Ward. All rights reserved.
+MIT — see [license.txt](license.txt).

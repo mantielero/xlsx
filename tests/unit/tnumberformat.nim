@@ -13,8 +13,8 @@ proc requireContains(haystack, needle: string) =
 proc expectWriteError(body: proc()) =
   try:
     body()
-    doAssert false, "expected XlWriteError"
-  except XlWriteError:
+    doAssert false, "expected XlsxWriteError"
+  except XlsxWriteError:
     discard
 
 proc bits(value: float64): uint64 = cast[uint64](value)
@@ -73,7 +73,7 @@ proc testCellTypes() =
   doAssert unsigned.integerText == $high(uint64)
   echo "tnumberformat: numeric cell constructors preserve exact integers"
 
-proc writeDataset(path: string, options: XlWriteOptions) =
+proc writeDataset(path: string, options: XlsxWriteOptions) =
   var writer = openStreamingWriter(path, "Numbers", options)
   writer.writeRow(1, @[
     numberCell(42),
@@ -85,7 +85,7 @@ proc writeDataset(path: string, options: XlWriteOptions) =
     numberCell(1.2345678901234567e20)])
   writer.close()
 
-proc readValues(path: string): seq[(int, XlStreamCellType, string)] =
+proc readValues(path: string): seq[(int, XlsxStreamCellType, string)] =
   var reader = openReader(path)
   for row in reader.sheet(0).rows:
     for cell in row.cells:
@@ -120,7 +120,7 @@ proc testNumericCells() =
 
 proc testLargeIntegersAsInlineStrings() =
   let path = getTempDir() / "xl-numbers-inline.xlsx"
-  writeDataset(path, XlWriteOptions(largeIntegersAsText: true))
+  writeDataset(path, XlsxWriteOptions(largeIntegersAsText: true))
   let archive = openZip(path)
   let sheet = archive.readEntry("xl/worksheets/sheet1.xml")
   requireContains(sheet, "<v>42</v>")
@@ -142,7 +142,7 @@ proc testLargeIntegersAsInlineStrings() =
 
 proc testLargeIntegersAsSharedStrings() =
   let path = getTempDir() / "xl-numbers-shared.xlsx"
-  writeDataset(path, XlWriteOptions(stringMode: wsmSharedTemp,
+  writeDataset(path, XlsxWriteOptions(stringMode: wsmSharedTemp,
                                     largeIntegersAsText: true))
   let archive = openZip(path)
   let sheet = archive.readEntry("xl/worksheets/sheet1.xml")
@@ -165,7 +165,7 @@ proc testLargeIntegersAsSharedStrings() =
 proc testFormulaAndNonFinite() =
   let path = getTempDir() / "xl-numbers-formula.xlsx"
   var writer = openStreamingWriter(path, "Formula",
-                                   XlWriteOptions(largeIntegersAsText: true))
+                                   XlsxWriteOptions(largeIntegersAsText: true))
   writer.beginRow(1)
   writer.writeCell(1, numberCell(9007199254740993'i64, formula = "A2+1"))
   writer.endRow()

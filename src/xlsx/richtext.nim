@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -26,7 +26,7 @@ runnableExamples:
   doAssert "<rPr><b/></rPr>" in serializeRichText(runs, "is")
 
 type
-  XlRichTextState* = object
+  XlsxRichTextState* = object
     ## Tokenizer state while collecting `<r><rPr>...<t>` runs.
     inRun*: bool
     inProperties*: bool
@@ -37,11 +37,11 @@ type
     runs*: RichTexts
     hasRuns*: bool
 
-proc newRichTextState*(): XlRichTextState =
+proc newRichTextState*(): XlsxRichTextState =
   ## Create an empty rich-text collector.
-  result = XlRichTextState()
+  result = XlsxRichTextState()
 
-proc sliceEquals(slice: XlSlice, value: string): bool =
+proc sliceEquals(slice: XlsxSlice, value: string): bool =
   if slice.len != value.len:
     return false
   for i in 0 ..< value.len:
@@ -49,21 +49,21 @@ proc sliceEquals(slice: XlSlice, value: string): bool =
       return false
   true
 
-proc localIs(token: XlXmlToken, name: string): bool {.inline.} =
+proc localIs(token: XlsxXmlToken, name: string): bool {.inline.} =
   sliceEquals(token.localName, name)
 
-proc attrSlice(token: XlXmlToken, name: string): XlSlice =
+proc attrSlice(token: XlsxXmlToken, name: string): XlsxSlice =
   for attr in token.attrs:
     if sliceEquals(attr.localName, name):
       return attr.value
   result.data = nil
   result.len = 0
 
-proc attrString(token: XlXmlToken, name: string): string =
+proc attrString(token: XlsxXmlToken, name: string): string =
   let slice = token.attrSlice(name)
   if slice.len == 0: "" else: slice.sliceString
 
-proc attrBool(token: XlXmlToken, name: string, default: bool): bool =
+proc attrBool(token: XlsxXmlToken, name: string, default: bool): bool =
   let value = token.attrString(name).strip().toLowerAscii
   case value
   of "": default
@@ -71,7 +71,7 @@ proc attrBool(token: XlXmlToken, name: string, default: bool): bool =
   of "0", "false": false
   else: default
 
-proc attrInt(token: XlXmlToken, name: string): Option[int] =
+proc attrInt(token: XlsxXmlToken, name: string): Option[int] =
   let value = token.attrString(name)
   if value.len == 0:
     return none(int)
@@ -80,7 +80,7 @@ proc attrInt(token: XlXmlToken, name: string): Option[int] =
   except ValueError:
     none(int)
 
-proc attrFloat(token: XlXmlToken, name: string): Option[float] =
+proc attrFloat(token: XlsxXmlToken, name: string): Option[float] =
   let value = token.attrString(name)
   if value.len == 0:
     return none(float)
@@ -89,7 +89,7 @@ proc attrFloat(token: XlXmlToken, name: string): Option[float] =
   except ValueError:
     none(float)
 
-proc applyFontColor(token: XlXmlToken, font: var Font) =
+proc applyFontColor(token: XlsxXmlToken, font: var Font) =
   if token.attrString("auto").len > 0: font.color.auto = token.attrBool("auto", false)
   let rgb = token.attrString("rgb")
   if rgb.len > 0: font.color.rgb = rgb
@@ -100,7 +100,7 @@ proc applyFontColor(token: XlXmlToken, font: var Font) =
   let tint = token.attrFloat("tint")
   if tint.isSome: font.color.tint = tint.get
 
-proc applyFontChild(token: XlXmlToken, font: var Font) =
+proc applyFontChild(token: XlsxXmlToken, font: var Font) =
   ## Read one child of `<rPr>` into `font`.
   if token.localIs("rFont") or token.localIs("name"):
     font.name = token.attrString("val")
@@ -125,7 +125,7 @@ proc applyFontChild(token: XlXmlToken, font: var Font) =
   elif token.localIs("scheme"):
     font.scheme = parseFontScheme(token.attrString("val"))
 
-proc observeRichToken*(token: XlXmlToken, state: var XlRichTextState,
+proc observeRichToken*(token: XlsxXmlToken, state: var XlsxRichTextState,
                        output: var string) =
   ## Consume one tokenizer event, appending decoded text to `output`.
   ##
@@ -179,7 +179,7 @@ proc observeRichToken*(token: XlXmlToken, state: var XlRichTextState,
   else:
     discard
 
-proc collectRichText*(tokenizer: XlXmlTokenizer, state: var XlRichTextState,
+proc collectRichText*(tokenizer: XlsxXmlTokenizer, state: var XlsxRichTextState,
                       output: var string) =
   ## Drain a tokenizer holding one `<si>` fragment into text and runs.
   while true:

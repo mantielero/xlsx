@@ -1,14 +1,14 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
 ## Parallel per-sheet streaming reads.
 ##
 ## `readSheetsParallel` distributes whole worksheets among workers. Every worker
-## opens its own `XlReader`, so no reader, tokenizer or shared-string cache is
+## opens its own `XlsxReader`, so no reader, tokenizer or shared-string cache is
 ## shared between threads. The callback is a `nimcall` proc that receives an
 ## opaque `context` pointer; it must be `gcsafe` and must write only to distinct
 ## slots when several workers share a result buffer. No GC-managed reference is
@@ -33,15 +33,15 @@ const
   FnvPrime = 1099511628211'u64
 
 type
-  XlParallelError* = object of CatchableError
+  XlsxParallelError* = object of CatchableError
     ## Raised when a worker fails while reading sheets in parallel.
 
-  XlParallelRowProc* = proc(sheetIndex: int, row: XlStreamRow,
+  XlsxParallelRowProc* = proc(sheetIndex: int, row: XlsxStreamRow,
                             context: pointer) {.gcsafe, nimcall.}
     ## Callback invoked for every streamed row. `context` is the opaque pointer
     ## supplied to `readSheetsParallel`; use it for thread-safe accumulators.
 
-  XlSheetSummary* = object
+  XlsxSheetSummary* = object
     ## Bounded summary of one worksheet.
     sheetIndex*: int
       ## Zero-based position in workbook order.
@@ -62,7 +62,7 @@ type
     rows, cells, nonEmpty, textLength: int
     checksum: uint64
 
-proc rowOnlyOptions(options: XlReaderOptions): XlReaderOptions {.inline.} =
+proc rowOnlyOptions(options: XlsxReaderOptions): XlsxReaderOptions {.inline.} =
   ## Parallel callbacks receive rows only, so the initial metadata pass is
   ## redundant in every worker.
   result = options
@@ -87,7 +87,7 @@ proc resolveThreadCount(requested, sheetCount: int): int =
   if result > sheetCount:
     result = sheetCount
 
-proc summarySheetCount(path: string, options: XlReaderOptions): int =
+proc summarySheetCount(path: string, options: XlsxReaderOptions): int =
   let reader = openReader(path, options)
   defer: reader.close()
   result = reader.count
@@ -105,12 +105,12 @@ when compileOption("threads"):
     ParallelJob = object
       pathZ: cstring
       tempDirZ: cstring
-      sharedStrings: XlSharedStringMode
+      sharedStrings: XlsxSharedStringMode
       workerIndex: int
       first: int
       step: int
       sheetCount: int
-      onRow: XlParallelRowProc
+      onRow: XlsxParallelRowProc
       context: pointer
       errors: ptr UncheckedArray[ErrorSlot]
 
@@ -142,7 +142,7 @@ when compileOption("threads"):
     var sheetIndex = job.first
     try:
       if job.pathZ == nil:
-        raise newException(XlParallelError, "missing worksheet path")
+        raise newException(XlsxParallelError, "missing worksheet path")
       let
         path = $job.pathZ
       var options = defaultReaderOptions()
@@ -164,17 +164,17 @@ when compileOption("threads"):
     when defined(gcOrc):
       GC_fullCollect()
 
-proc readSheetsParallel*(path: string, onRow: XlParallelRowProc,
+proc readSheetsParallel*(path: string, onRow: XlsxParallelRowProc,
                          context: pointer = nil,
                          options = defaultReaderOptions(),
                          threadCount = 0) =
   ## Stream every worksheet, distributing whole sheets among `threadCount`
   ## workers. A non-positive `threadCount` uses the number of processors.
   ##
-  ## Each worker owns its `XlReader`. `onRow` receives the same `context` pointer
+  ## Each worker owns its `XlsxReader`. `onRow` receives the same `context` pointer
   ## in every worker and must not mutate shared state without synchronization;
   ## use `allocShared` storage with one slot per sheet. Worker failures are
-  ## joined before `XlParallelError` is raised in the caller's thread.
+  ## joined before `XlsxParallelError` is raised in the caller's thread.
   let rowOptions = rowOnlyOptions(options)
   let sheetCount = summarySheetCount(path, rowOptions)
   let workers = resolveThreadCount(threadCount, sheetCount)
@@ -224,7 +224,7 @@ proc readSheetsParallel*(path: string, onRow: XlParallelRowProc,
     if tempDirZ != nil:
       deallocShared(cast[pointer](tempDirZ))
     if failures.len > 0:
-      raise newException(XlParallelError,
+      raise newException(XlsxParallelError,
         "parallel sheet read failed: " & failures.join("; "))
   else:
     try:
@@ -234,13 +234,13 @@ proc readSheetsParallel*(path: string, onRow: XlParallelRowProc,
         for row in sheet.rows:
           onRow(sheet.index, row, context)
     except CatchableError as exc:
-      raise newException(XlParallelError,
+      raise newException(XlsxParallelError,
         "parallel sheet read failed: " & exc.msg)
 
 proc summarizeSheetsParallel*(path: string,
                               options = defaultReaderOptions(),
-                              threadCount = 0): seq[XlSheetSummary] =
-  ## Return one bounded `XlSheetSummary` per worksheet, read in parallel.
+                              threadCount = 0): seq[XlsxSheetSummary] =
+  ## Return one bounded `XlsxSheetSummary` per worksheet, read in parallel.
   ##
   ## The summaries are returned in workbook order. Workers update only numeric
   ## counters in shared memory; names are collected in the caller after join.
@@ -255,7 +255,7 @@ proc summarizeSheetsParallel*(path: string,
     for index in 0 ..< sheetCount:
       counts[index].checksum = FnvOffset
 
-    proc collect(sheetIndex: int, row: XlStreamRow,
+    proc collect(sheetIndex: int, row: XlsxStreamRow,
                  context: pointer) {.gcsafe, nimcall.} =
       let slots = cast[ptr UncheckedArray[SummaryCounts]](context)
       inc slots[sheetIndex].rows
@@ -267,12 +267,12 @@ proc summarizeSheetsParallel*(path: string,
     readSheetsParallel(path, collect, cast[pointer](counts), rowOptions,
                        threadCount)
 
-    result = newSeq[XlSheetSummary](sheetCount)
+    result = newSeq[XlsxSheetSummary](sheetCount)
     let reader = openReader(path, rowOptions)
     defer: reader.close()
     for sheet in reader.sheets:
       let index = sheet.index
-      result[index] = XlSheetSummary(
+      result[index] = XlsxSheetSummary(
         sheetIndex: index,
         name: sheet.name,
         rows: counts[index].rows,

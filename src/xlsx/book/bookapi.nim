@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -40,7 +40,7 @@ export value, refs
 type
   Workbook* = ref object
     ## A workbook that can be created or opened for editing.
-    doc: XlWorkbookDocument
+    doc: XlsxWorkbookDocument
     owned: bool
       ## True when this handle opened/created the document (so `save` may write).
 
@@ -111,7 +111,7 @@ proc addSheet*(wb: Workbook, name: string): Sheet =
   ## The sheet part, workbook relationship, content type and `<sheet>` entry
   ## are created immediately; the sheet is written on `save`.
   if wb.doc == nil:
-    raise newException(XlError, "workbook is not open")
+    raise newException(XlsxError, "workbook is not open")
   discard wb.doc.addSheetDocument(name)
   Sheet(book: wb, index: wb.doc.sheets.len - 1)
 
@@ -132,7 +132,7 @@ proc `[]`*(wb: Workbook, name: string): Sheet =
   for i, s in wb.doc.sheets:
     if s.name == name:
       return Sheet(book: wb, index: i)
-  raise newException(XlError, "sheet not found: " & name)
+  raise newException(XlsxError, "sheet not found: " & name)
 
 proc active*(wb: Workbook): Sheet =
   ## The first worksheet.
@@ -152,16 +152,16 @@ proc close*(wb: Workbook) =
 # Sheet internals
 # ----------------------------------------------------------------------------
 
-proc ensureSheet(sheet: Sheet): XlBookSheet =
+proc ensureSheet(sheet: Sheet): XlsxBookSheet =
   let doc = sheet.book.doc
   if doc == nil:
-    raise newException(XlError, "workbook is not open")
+    raise newException(XlsxError, "workbook is not open")
   if sheet.index < 0 or sheet.index >= doc.sheets.len:
-    raise newException(XlError, "sheet index out of range")
+    raise newException(XlsxError, "sheet index out of range")
   result = doc.sheets[sheet.index]
   result.ensureLoaded(doc.pkg)
 
-proc modelOf(sheet: Sheet): XlSheetModel {.inline.} =
+proc modelOf(sheet: Sheet): XlsxSheetModel {.inline.} =
   sheet.ensureSheet().document.model
 
 proc name*(sheet: Sheet): string =
@@ -268,7 +268,7 @@ proc sharedStrings(sheet: Sheet): seq[string] =
 # Cell read / write
 # ----------------------------------------------------------------------------
 
-proc cellModel(sheet: Sheet, row, col: int): XlCellValue {.inline.} =
+proc cellModel(sheet: Sheet, row, col: int): XlsxCellValue {.inline.} =
   sheet.modelOf().cell(row - 1, col - 1)
 
 proc value*(cell: Cell): Value =
@@ -410,7 +410,7 @@ proc col*(sheet: Sheet, name: string): Column =
   for c in name:
     let upper = c.toUpperAscii
     if upper < 'A' or upper > 'Z':
-      raise newException(XlError, "invalid column name: " & name)
+      raise newException(XlsxError, "invalid column name: " & name)
     idx = idx * 26 + (ord(upper) - ord('A') + 1)
   Column(sheet: sheet, index: idx - 1)
 
@@ -422,7 +422,7 @@ proc `width=`*(c: Column, width: float) =
       item.width = width
       bs.dirty = true
       return
-  bs.document.columnWidths.add XlColumnWidth(col: c.index, width: width)
+  bs.document.columnWidths.add XlsxColumnWidth(col: c.index, width: width)
   bs.dirty = true
 
 proc range*(wb: Workbook, a1: string): Range =
@@ -481,7 +481,7 @@ proc `style=`*(cell: Cell, s: CellStyle) =
   ## are preserved.
   let wb = cell.sheet.book
   if wb.doc == nil or wb.doc.styleTable == nil:
-    raise newException(XlError, "workbook is not open")
+    raise newException(XlsxError, "workbook is not open")
   let id = wb.doc.styleTable.register(s.raw)
   let sheet = cell.sheet.ensureSheet()
   var v = sheet.document.model.cell(cell.row - 1, cell.col - 1)
@@ -529,7 +529,7 @@ proc `formula=`*(cell: Cell, f: string) =
   var v = model.cell(cell.row - 1, cell.col - 1)
   v.formula = qualifyFormula(stripEquals(f))
   if v.kind == xckEmpty:
-    v = XlCellValue(kind: xckNumber, number: 0, stringIndex: -1,
+    v = XlsxCellValue(kind: xckNumber, number: 0, stringIndex: -1,
                     style: v.style, formula: v.formula)
   model.setCell(cell.row - 1, cell.col - 1, v)
   sheet.ensureSheet().dirty = true
@@ -548,7 +548,7 @@ proc `arrayFormula=`*(cell: Cell, f: string) =
   v.formula = qualifyFormula(stripEquals(f))
   v.formulaArray = true
   if v.kind == xckEmpty:
-    v = XlCellValue(kind: xckNumber, number: 0, stringIndex: -1,
+    v = XlsxCellValue(kind: xckNumber, number: 0, stringIndex: -1,
                     style: v.style, formula: v.formula, formulaArray: true)
   model.setCell(cell.row - 1, cell.col - 1, v)
   sheet.ensureSheet().dirty = true
@@ -595,19 +595,19 @@ proc row*(sheet: Sheet, r: int): RowHandle =
 proc `height=`*(r: RowHandle, h: float) =
   ## Set the row height in points.
   let bs = r.sheet.ensureSheet()
-  bs.document.rowOptions.mgetOrPut(r.index, XlRowOptions()).height = h
+  bs.document.rowOptions.mgetOrPut(r.index, XlsxRowOptions()).height = h
   bs.dirty = true
 
 proc `hidden=`*(r: RowHandle, hidden: bool) =
   ## Hide or show the row.
   let bs = r.sheet.ensureSheet()
-  bs.document.rowOptions.mgetOrPut(r.index, XlRowOptions()).hidden = hidden
+  bs.document.rowOptions.mgetOrPut(r.index, XlsxRowOptions()).hidden = hidden
   bs.dirty = true
 
 proc `outlineLevel=`*(r: RowHandle, level: int) =
   ## Set the row outline level.
   let bs = r.sheet.ensureSheet()
-  bs.document.rowOptions.mgetOrPut(r.index, XlRowOptions()).outlineLevel = level
+  bs.document.rowOptions.mgetOrPut(r.index, XlsxRowOptions()).outlineLevel = level
   bs.dirty = true
 
 proc `hidden=`*(c: Column, hidden: bool) =
@@ -618,7 +618,7 @@ proc `hidden=`*(c: Column, hidden: bool) =
       item.hidden = hidden
       bs.dirty = true
       return
-  bs.document.columnWidths.add XlColumnWidth(col: c.index, hidden: hidden)
+  bs.document.columnWidths.add XlsxColumnWidth(col: c.index, hidden: hidden)
   bs.dirty = true
 
 proc `outlineLevel=`*(c: Column, level: int) =
@@ -629,7 +629,7 @@ proc `outlineLevel=`*(c: Column, level: int) =
       item.outlineLevel = level
       bs.dirty = true
       return
-  bs.document.columnWidths.add XlColumnWidth(col: c.index, outlineLevel: level)
+  bs.document.columnWidths.add XlsxColumnWidth(col: c.index, outlineLevel: level)
   bs.dirty = true
 
 # ----------------------------------------------------------------------------
@@ -664,28 +664,28 @@ proc deleteCols*(sheet: Sheet, at: int, count = 1) =
 # Data validation
 # ----------------------------------------------------------------------------
 
-proc addValidation*(sheet: Sheet, validation: XlValidation) =
+proc addValidation*(sheet: Sheet, validation: XlsxValidation) =
   ## Append a data-validation rule to the worksheet.
   let bs = sheet.ensureSheet()
   bs.document.validations.add validation
   bs.dirty = true
 
-proc listValidation*(cells: string, source: openArray[string]): XlValidation =
+proc listValidation*(cells: string, source: openArray[string]): XlsxValidation =
   ## A list validation on `cells` drawn from a literal list of values.
   result.sqref = cells
   result.kind = xvtList
   result.showErrorMessage = true
   result.formula1 = "\"" & source.join(",") & "\""
 
-proc listValidationRange*(cells, source: string): XlValidation =
+proc listValidationRange*(cells, source: string): XlsxValidation =
   ## A list validation on `cells` drawn from a range/defined name.
   result.sqref = cells
   result.kind = xvtList
   result.showErrorMessage = true
   result.formula1 = (if source.len > 0 and source[0] == '=': source[1 .. ^1] else: source)
 
-proc numberValidation*(cells: string, operator: XlValidationOperator;
-                       low: string; high = ""): XlValidation =
+proc numberValidation*(cells: string, operator: XlsxValidationOperator;
+                       low: string; high = ""): XlsxValidation =
   ## A whole/decimal validation on `cells` with the given operator.
   result.sqref = cells
   result.kind = xvtDecimal
@@ -699,46 +699,46 @@ proc numberValidation*(cells: string, operator: XlValidationOperator;
 # ----------------------------------------------------------------------------
 
 proc conditionalFormat*(sheet: Sheet, sqref: string,
-                        rules: openArray[XlCfRuleSpec]) =
+                        rules: openArray[XlsxCfRuleSpec]) =
   ## Add a `<conditionalFormatting>` block applying `rules` to `sqref`.
   let bs = sheet.ensureSheet()
   bs.document.conditionalFormats.add (sqref: sqref, rules: @rules)
   bs.dirty = true
 
-proc cellIsRule*(operator: XlCfOp, formula: string, dxfId: int,
-                 priority = 0): XlCfRuleSpec =
+proc cellIsRule*(operator: XlsxCfOp, formula: string, dxfId: int,
+                 priority = 0): XlsxCfRuleSpec =
   ## A `cellIs` comparison rule.
-  XlCfRuleSpec(kind: xcfkCellIs, operator: operator, formulas: @[formula],
+  XlsxCfRuleSpec(kind: xcfkCellIs, operator: operator, formulas: @[formula],
                dxfId: dxfId, priority: priority)
 
-proc expressionRule*(formula: string, dxfId: int, priority = 0): XlCfRuleSpec =
+proc expressionRule*(formula: string, dxfId: int, priority = 0): XlsxCfRuleSpec =
   ## An `expression` rule.
-  XlCfRuleSpec(kind: xcfkExpression, formulas: @[formula], dxfId: dxfId,
+  XlsxCfRuleSpec(kind: xcfkExpression, formulas: @[formula], dxfId: dxfId,
                priority: priority)
 
 proc colorScaleRule*(minV, midV, maxV: string,
                      minColor, midColor, maxColor: string,
-                     priority = 0): XlCfRuleSpec =
+                     priority = 0): XlsxCfRuleSpec =
   ## A three-stop color scale (0/50/100 percent).
-  XlCfRuleSpec(kind: xcfkColorScale, dxfId: -1, priority: priority,
-    thresholds: @[XlCfThreshold(kind: xcfvMin),
-                  XlCfThreshold(kind: xcfvPercent, value: midV),
-                  XlCfThreshold(kind: xcfvMax)],
+  XlsxCfRuleSpec(kind: xcfkColorScale, dxfId: -1, priority: priority,
+    thresholds: @[XlsxCfThreshold(kind: xcfvMin),
+                  XlsxCfThreshold(kind: xcfvPercent, value: midV),
+                  XlsxCfThreshold(kind: xcfvMax)],
     colors: @[minColor, midColor, maxColor])
 
-proc dataBarRule*(color: string, priority = 0): XlCfRuleSpec =
+proc dataBarRule*(color: string, priority = 0): XlsxCfRuleSpec =
   ## A default min/max data bar with a single colour.
-  XlCfRuleSpec(kind: xcfkDataBar, dxfId: -1, priority: priority,
-    thresholds: @[XlCfThreshold(kind: xcfvMin),
-                  XlCfThreshold(kind: xcfvMax)],
+  XlsxCfRuleSpec(kind: xcfkDataBar, dxfId: -1, priority: priority,
+    thresholds: @[XlsxCfThreshold(kind: xcfvMin),
+                  XlsxCfThreshold(kind: xcfvMax)],
     colors: @[color], showValue: true)
 
-proc iconSetRule*(name: string, priority = 0): XlCfRuleSpec =
+proc iconSetRule*(name: string, priority = 0): XlsxCfRuleSpec =
   ## An icon set (`"3TrafficLights1"`, `"4Arrows"`, ...).
-  XlCfRuleSpec(kind: xcfkIconSet, dxfId: -1, iconSet: name, priority: priority,
-    thresholds: @[XlCfThreshold(kind: xcfvPercent, value: "0"),
-                  XlCfThreshold(kind: xcfvPercent, value: "33"),
-                  XlCfThreshold(kind: xcfvPercent, value: "67")],
+  XlsxCfRuleSpec(kind: xcfkIconSet, dxfId: -1, iconSet: name, priority: priority,
+    thresholds: @[XlsxCfThreshold(kind: xcfvPercent, value: "0"),
+                  XlsxCfThreshold(kind: xcfvPercent, value: "33"),
+                  XlsxCfThreshold(kind: xcfvPercent, value: "67")],
     showValue: true)
 
 # ----------------------------------------------------------------------------
@@ -754,10 +754,10 @@ proc addTable*(sheet: Sheet, reference, name: string,
   ## relationship are created on save. An empty `styleName` omits
   ## `<tableStyleInfo>`.
   let bs = sheet.ensureSheet()
-  var spec = XlTableSpec(name: name, reference: reference)
+  var spec = XlsxTableSpec(name: name, reference: reference)
   for col in columns:
-    spec.columns.add XlTableColumnSpec(name: col)
-  spec.styleInfo = XlTableStyleSpec(name: styleName,
+    spec.columns.add XlsxTableColumnSpec(name: col)
+  spec.styleInfo = XlsxTableStyleSpec(name: styleName,
     showRowStripes: showRowStripes)
   bs.document.tables.add spec
   bs.dirty = true
@@ -771,7 +771,7 @@ proc addComment*(cell: Cell, text: string, author = "Author") =
   ## save together with the `<legacyDrawing>` reference.
   let sheet = cell.sheet
   let bs = sheet.ensureSheet()
-  var spec = XlCommentSpec(reference: cellRef((cell.row - 1, cell.col - 1)),
+  var spec = XlsxCommentSpec(reference: cellRef((cell.row - 1, cell.col - 1)),
                            author: author, text: text)
   bs.document.comments.add spec
   bs.dirty = true
@@ -788,7 +788,7 @@ proc addImage*(sheet: Sheet, cell: Cell, data: string,
   ## `width`/`height` are EMU extents; 0 derives them from the image header at
   ## 96 DPI. The drawing, media and relationship parts are created on save.
   let bs = sheet.ensureSheet()
-  var spec = XlImageSpec(data: data, name: name, description: description,
+  var spec = XlsxImageSpec(data: data, name: name, description: description,
     fromRow: cell.row - 1, fromCol: cell.col - 1,
     width: width, height: height)
   bs.document.images.add spec
@@ -884,7 +884,7 @@ proc protectWorkbook*(wb: Workbook, password = "",
 proc `collapsed=`*(r: RowHandle, collapsed: bool) =
   ## Collapse or expand the row's outline group.
   let bs = r.sheet.ensureSheet()
-  bs.document.rowOptions.mgetOrPut(r.index, XlRowOptions()).collapsed = collapsed
+  bs.document.rowOptions.mgetOrPut(r.index, XlsxRowOptions()).collapsed = collapsed
   bs.dirty = true
 
 proc `outlineLevel`*(r: RowHandle): int =
@@ -905,13 +905,13 @@ proc `hidden`*(r: RowHandle): bool =
   if r.index in bs.document.rowOptions: bs.document.rowOptions[r.index].hidden
   else: false
 
-proc columnOptions(c: Column): var XlColumnWidth =
+proc columnOptions(c: Column): var XlsxColumnWidth =
   ## The mutable column record for `c` (created on demand).
   let bs = c.sheet.ensureSheet()
   for item in bs.document.columnWidths.mitems:
     if item.col == c.index:
       return item
-  bs.document.columnWidths.add XlColumnWidth(col: c.index)
+  bs.document.columnWidths.add XlsxColumnWidth(col: c.index)
   bs.document.columnWidths[^1]
 
 proc `collapsed=`*(c: Column, collapsed: bool) =

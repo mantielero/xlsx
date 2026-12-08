@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -54,7 +54,7 @@ const
   ]
 
 type
-  XlFormatRegistry* = ref object
+  XlsxFormatRegistry* = ref object
     ## Deduplicating style table for a newly created workbook.
     numFmts: OrderedTable[string, int]
     fonts: OrderedTable[Font, int]
@@ -67,32 +67,32 @@ type
     xfCount: int
     nextCustomNumFmt: int
 
-proc newFormatRegistry*(): XlFormatRegistry =
+proc newFormatRegistry*(): XlsxFormatRegistry =
   ## Create a registry with the standard empty style records.
   ##
   ## Ids `0` (font), `0..1` (fills), `0` (border) and `0` (cell format) are the
   ## implicit defaults of a new workbook and are never returned by
   ## `registerFormat`.
-  result = XlFormatRegistry(fontCount: 1, fillCount: 2, borderCount: 1,
+  result = XlsxFormatRegistry(fontCount: 1, fillCount: 2, borderCount: 1,
                             xfCount: 1, nextCustomNumFmt: FirstCustomNumFmt)
 
-proc formatCount*(registry: XlFormatRegistry): int {.inline.} =
+proc formatCount*(registry: XlsxFormatRegistry): int {.inline.} =
   ## Number of `cellXfs` records, including the default record.
   registry.xfCount
 
-proc numFmtCount*(registry: XlFormatRegistry): int {.inline.} =
+proc numFmtCount*(registry: XlsxFormatRegistry): int {.inline.} =
   ## Number of custom number formats.
   registry.numFmts.len
 
-proc fontCount*(registry: XlFormatRegistry): int {.inline.} =
+proc fontCount*(registry: XlsxFormatRegistry): int {.inline.} =
   ## Number of font records, including the default record.
   registry.fontCount
 
-proc fillCount*(registry: XlFormatRegistry): int {.inline.} =
+proc fillCount*(registry: XlsxFormatRegistry): int {.inline.} =
   ## Number of fill records, including the two default records.
   registry.fillCount
 
-proc borderCount*(registry: XlFormatRegistry): int {.inline.} =
+proc borderCount*(registry: XlsxFormatRegistry): int {.inline.} =
   ## Number of border records, including the default record.
   registry.borderCount
 
@@ -172,7 +172,7 @@ proc addChildColor(result: var string, name: string, color: Color) =
   addColorAttrs(result, color)
   result.add("/>")
 
-proc internNumFmt(registry: var XlFormatRegistry, fmt: NumFmt): int =
+proc internNumFmt(registry: var XlsxFormatRegistry, fmt: NumFmt): int =
   if fmt.code.len == 0:
     return 0
   let code = fmt.code
@@ -185,7 +185,7 @@ proc internNumFmt(registry: var XlFormatRegistry, fmt: NumFmt): int =
   inc registry.nextCustomNumFmt
   registry.numFmts[code] = result
 
-proc internFont(registry: var XlFormatRegistry, font: Font): int =
+proc internFont(registry: var XlsxFormatRegistry, font: Font): int =
   if font.isEmpty:
     return 0
   if registry.fonts.hasKey(font):
@@ -194,7 +194,7 @@ proc internFont(registry: var XlFormatRegistry, font: Font): int =
   inc registry.fontCount
   registry.fonts[font] = result
 
-proc internFill(registry: var XlFormatRegistry, fill: Fill): int =
+proc internFill(registry: var XlsxFormatRegistry, fill: Fill): int =
   if fill.isEmpty:
     return 0
   if registry.fills.hasKey(fill):
@@ -203,7 +203,7 @@ proc internFill(registry: var XlFormatRegistry, fill: Fill): int =
   inc registry.fillCount
   registry.fills[fill] = result
 
-proc internBorder(registry: var XlFormatRegistry, border: Border): int =
+proc internBorder(registry: var XlsxFormatRegistry, border: Border): int =
   if border.isEmpty:
     return 0
   if registry.borders.hasKey(border):
@@ -212,7 +212,7 @@ proc internBorder(registry: var XlFormatRegistry, border: Border): int =
   inc registry.borderCount
   registry.borders[border] = result
 
-proc numFmtIdOf(registry: XlFormatRegistry, fmt: NumFmt): int =
+proc numFmtIdOf(registry: XlsxFormatRegistry, fmt: NumFmt): int =
   if fmt.code.len == 0:
     return 0
   let code = fmt.code
@@ -221,16 +221,16 @@ proc numFmtIdOf(registry: XlFormatRegistry, fmt: NumFmt): int =
       return id
   if registry.numFmts.hasKey(code): registry.numFmts[code] else: 0
 
-proc fontIdOf(registry: XlFormatRegistry, font: Font): int =
+proc fontIdOf(registry: XlsxFormatRegistry, font: Font): int =
   if font.isEmpty: 0 else: registry.fonts.getOrDefault(font, 0)
 
-proc fillIdOf(registry: XlFormatRegistry, fill: Fill): int =
+proc fillIdOf(registry: XlsxFormatRegistry, fill: Fill): int =
   if fill.isEmpty: 0 else: registry.fills.getOrDefault(fill, 0)
 
-proc borderIdOf(registry: XlFormatRegistry, border: Border): int =
+proc borderIdOf(registry: XlsxFormatRegistry, border: Border): int =
   if border.isEmpty: 0 else: registry.borders.getOrDefault(border, 0)
 
-proc registerFormat*(registry: var XlFormatRegistry, style: Style): int =
+proc registerFormat*(registry: var XlsxFormatRegistry, style: Style): int =
   ## Register `style` and return its `cellXfs` index.
   if registry.formats.hasKey(style):
     return registry.formats[style]
@@ -358,7 +358,7 @@ proc addProtection(result: var string, protection: Protection) =
   if protection.hasHidden: addAttr(result, "hidden", protection.hidden)
   result.add("/>")
 
-proc addXf(registry: XlFormatRegistry, result: var string, style: Style) =
+proc addXf(registry: XlsxFormatRegistry, result: var string, style: Style) =
   result.add("<xf")
   addAttr(result, "numFmtId", registry.numFmtIdOf(style.numFmt))
   addAttr(result, "fontId", registry.fontIdOf(style.font))
@@ -380,7 +380,7 @@ proc addXf(registry: XlFormatRegistry, result: var string, style: Style) =
   if hasProtection: addProtection(result, style.protection)
   result.add("</xf>")
 
-proc serialize*(registry: XlFormatRegistry): string =
+proc serialize*(registry: XlsxFormatRegistry): string =
   ## Build the complete `xl/styles.xml` part.
   ##
   ## Records are emitted in insertion order, which is also the order of the
@@ -465,7 +465,7 @@ proc serializeNumFmt*(id: int, code: string): string =
   addAttr(result, "formatCode", code)
   result.add "/>"
 
-proc flush*(registry: XlFormatRegistry, writer: XlZipWriter) =
+proc flush*(registry: XlsxFormatRegistry, writer: XlsxZipWriter) =
   ## Write `xl/styles.xml` to `writer`; call this before closing the archive.
   writer.addEntry(StylesPart, registry.serialize())
 
@@ -473,7 +473,7 @@ proc flush*(registry: XlFormatRegistry, writer: XlZipWriter) =
 # Appending to an existing styles.xml
 # ----------------------------------------------------------------------------
 
-proc seedCounts*(registry: XlFormatRegistry, fontCount, fillCount,
+proc seedCounts*(registry: XlsxFormatRegistry, fontCount, fillCount,
                  borderCount, xfCount, nextCustomNumFmt: int) =
   ## Seed the registry so newly registered records get ids after the ones that
   ## already exist in an opened file's `styles.xml`.
@@ -483,33 +483,33 @@ proc seedCounts*(registry: XlFormatRegistry, fontCount, fillCount,
   registry.xfCount = max(1, xfCount)
   registry.nextCustomNumFmt = max(FirstCustomNumFmt, nextCustomNumFmt)
 
-proc appendedNumFmts*(registry: XlFormatRegistry): string =
+proc appendedNumFmts*(registry: XlsxFormatRegistry): string =
   ## `<numFmt>` fragments for the custom number formats registered here.
   for code, id in registry.numFmts:
     result.add serializeNumFmt(id, code)
 
-proc appendedFonts*(registry: XlFormatRegistry): string =
+proc appendedFonts*(registry: XlsxFormatRegistry): string =
   ## `<font>` fragments for the fonts registered here.
   for font in registry.fonts.keys:
     addFont(result, font)
 
-proc appendedFills*(registry: XlFormatRegistry): string =
+proc appendedFills*(registry: XlsxFormatRegistry): string =
   ## `<fill>` fragments for the fills registered here.
   for fill in registry.fills.keys:
     addFill(result, fill)
 
-proc appendedBorders*(registry: XlFormatRegistry): string =
+proc appendedBorders*(registry: XlsxFormatRegistry): string =
   ## `<border>` fragments for the borders registered here.
   for border in registry.borders.keys:
     addBorder(result, border)
 
-proc appendedXfs*(registry: XlFormatRegistry): string =
+proc appendedXfs*(registry: XlsxFormatRegistry): string =
   ## `<xf>` fragments for the `cellXfs` records registered here.
   for style in registry.formats.keys:
     addXf(registry, result, style)
 
-proc addedFontCount*(registry: XlFormatRegistry): int {.inline.} = registry.fonts.len
-proc addedFillCount*(registry: XlFormatRegistry): int {.inline.} = registry.fills.len
-proc addedBorderCount*(registry: XlFormatRegistry): int {.inline.} = registry.borders.len
-proc addedXfCount*(registry: XlFormatRegistry): int {.inline.} = registry.formats.len
-proc addedNumFmtCount*(registry: XlFormatRegistry): int {.inline.} = registry.numFmts.len
+proc addedFontCount*(registry: XlsxFormatRegistry): int {.inline.} = registry.fonts.len
+proc addedFillCount*(registry: XlsxFormatRegistry): int {.inline.} = registry.fills.len
+proc addedBorderCount*(registry: XlsxFormatRegistry): int {.inline.} = registry.borders.len
+proc addedXfCount*(registry: XlsxFormatRegistry): int {.inline.} = registry.formats.len
+proc addedNumFmtCount*(registry: XlsxFormatRegistry): int {.inline.} = registry.numFmts.len

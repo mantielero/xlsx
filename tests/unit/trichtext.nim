@@ -69,15 +69,15 @@ proc testParser() =
   doAssert bom.text == "bom"
   doAssert bom.runs.len == 0
 
-proc firstCellOf(reader: XlReader, reference: string): XlStreamCell =
+proc firstCellOf(reader: XlsxReader, reference: string): XlsxStreamCell =
   for row in reader.sheet(0).rows:
     for cell in row.cells:
       if cell.reference == reference:
         return cell
   raise newException(ValueError, "missing cell " & reference)
 
-proc sharedRuns(path: string, mode: XlSharedStringMode): RichTexts =
-  let reader = openReader(path, XlReaderOptions(sharedStrings: mode))
+proc sharedRuns(path: string, mode: XlsxSharedStringMode): RichTexts =
+  let reader = openReader(path, XlsxReaderOptions(sharedStrings: mode))
   defer: reader.close()
   result = reader.sharedStringRiches(1)
   doAssert reader.hasSharedStringRuns(1)
@@ -131,10 +131,10 @@ proc testInlineReader(root: string) =
   doAssert firstCellOf(prefixed, "A1").value.contains("inline string")
   doAssert firstCellOf(prefixed, "H1").value.contains("shared string")
 
-proc writeRich(path: string, mode: XlWriteStringMode,
+proc writeRich(path: string, mode: XlsxWriteStringMode,
                runs: RichTexts, formula = "") =
   var w = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(stringMode: mode, compression: false))
+    XlsxWriteOptions(stringMode: mode, compression: false))
   try:
     w.writeRow(1, @[richTextCell(runs, formula = formula)])
   finally:
@@ -197,7 +197,7 @@ proc testWriter(root: string) =
   var failed = false
   try:
     writeRich(invalid, wsmInline, huge)
-  except XlWriteError:
+  except XlsxWriteError:
     failed = true
   doAssert failed, "long rich text must be rejected"
   if fileExists(invalid):

@@ -59,18 +59,18 @@ proc partContentType(path, part: string): string =
 proc expectReadError(body: proc()) =
   try:
     body()
-    doAssert false, "expected XlXmlFormatError"
-  except XlXmlFormatError:
+    doAssert false, "expected XlsxXmlFormatError"
+  except XlsxXmlFormatError:
     discard
 
 proc expectWriteError(body: proc()) =
   try:
     body()
-    doAssert false, "expected XlWriteError"
-  except XlWriteError:
+    doAssert false, "expected XlsxWriteError"
+  except XlsxWriteError:
     discard
 
-proc commentsFromFixture(root: string): seq[XlComment] =
+proc commentsFromFixture(root: string): seq[XlsxComment] =
   let reader = openReader(root / CommentFixture)
   try:
     for comment in reader.sheet(0).comments:
@@ -114,7 +114,7 @@ proc testTypedLegacyNotes(root: string) =
 
 proc testCommentsMetadataOption(root: string) =
   let reader = openReader(root / CommentFixture,
-    XlReaderOptions(readSheetMetadata: false))
+    XlsxReaderOptions(readSheetMetadata: false))
   try:
     doAssert reader.sheet(0).comments.len == 0
     doAssert reader.sheet(2).comments.len == 0
@@ -143,7 +143,7 @@ proc testWriterParity(root: string) =
   let source = root / CommentFixture
   let path = tempPath("written")
   var writer = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   writer.setComments(expected)
   writer.close()
 
@@ -194,7 +194,7 @@ proc testWriterValidation(root: string) =
 
   let path = tempPath("invalid")
   var writer = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   try:
     expectWriteError(proc() = writer.setComments(@[]))
     expectWriteError(proc() = writer.setComments(@[badReference]))
@@ -216,15 +216,15 @@ proc testWriterValidation(root: string) =
 
 proc testCoexistenceWithTables(root: string) =
   let comments = commentsFromFixture(root)
-  let table = XlTable(
+  let table = XlsxTable(
     id: 1, name: "Notes", displayName: "Notes", reference: "D1:E3",
-    columns: @[XlTableColumn(id: 1, name: "Key"),
-               XlTableColumn(id: 2, name: "Value")],
-    styleInfo: XlTableStyleInfo(name: "TableStyleLight1",
+    columns: @[XlsxTableColumn(id: 1, name: "Key"),
+               XlsxTableColumn(id: 2, name: "Value")],
+    styleInfo: XlsxTableStyleInfo(name: "TableStyleLight1",
                                 showRowStripes: true))
   let path = tempPath("coexistence")
   var writer = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   writer.setComments(comments)
   writer.setTables(@[table])
   writer.close()

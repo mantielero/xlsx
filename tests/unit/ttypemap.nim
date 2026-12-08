@@ -149,15 +149,15 @@ proc testMissingColumn() =
   var raised = false
   try:
     discard fromSheet[Pair](reader.sheet(0))
-  except XlTypeMapError as exc:
+  except XlsxTypeMapError as exc:
     raised = true
     doAssert "count" in exc.msg
-  doAssert raised, "a missing header column must raise XlTypeMapError"
+  doAssert raised, "a missing header column must raise XlsxTypeMapError"
 
 proc testEmptyCellXml() =
   let path = tempPath("empty")
   var writer = openStreamingWriter(
-    path, options = XlWriteOptions(compression: false))
+    path, options = XlsxWriteOptions(compression: false))
   writer.writeRow(1, @[textCell("A"), textCell("B")])
   writer.writeRow(2, @[emptyCell(), textCell("x")])
   writer.close()
@@ -169,7 +169,7 @@ proc testDateRange() =
   var raised = false
   try:
     discard xlToCell(dateTime(1899, mDec, 31, zone = utc()))
-  except XlTypeMapError:
+  except XlsxTypeMapError:
     raised = true
   doAssert raised, "dates before 1900-01-01 must be rejected"
 

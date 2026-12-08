@@ -2,7 +2,7 @@
 ##
 ## Header parsing is strict: unknown signatures return zero dimensions, but a
 ## recognised PNG, JPEG, GIF or BMP header with truncated or inconsistent fields
-## raises `XlImageFormatError`.
+## raises `XlsxImageFormatError`.
 
 import std/os
 import ../../src/xlsx
@@ -17,8 +17,8 @@ proc repoRoot(): string =
 proc expectImageError(body: proc()) =
   try:
     body()
-    doAssert false, "expected XlImageFormatError"
-  except XlImageFormatError:
+    doAssert false, "expected XlsxImageFormatError"
+  except XlsxImageFormatError:
     discard
 
 proc testKnownFormats() =

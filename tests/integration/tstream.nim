@@ -55,11 +55,11 @@ proc repoRoot(): string =
   result = currentSourcePath().splitPath.head / ".." / ".."
   normalizePath(result)
 
-proc cellKey(cell: XlStreamCell): string =
+proc cellKey(cell: XlsxStreamCell): string =
   let kind = if cell.isEmpty: "empty" else: $cell.kind
   cell.reference & ":" & kind & ":" & cell.value
 
-proc assertRows(reader: XlReader, sheetName: string,
+proc assertRows(reader: XlsxReader, sheetName: string,
                 expected: openArray[seq[string]]) =
   var index = 0
   for row in reader.sheet(sheetName).rows:
@@ -230,7 +230,7 @@ proc assertStrictAndGaps(root: string) =
       @[],
       @["A7:n:10", "B7:empty:", "C7:n:3"]
     ])
-    var rows: seq[XlStreamRow] = @[]
+    var rows: seq[XlsxStreamRow] = @[]
     for row in reader.sheet(0).rows:
       rows.add row
     doAssert rows[0].cells[1].isEmpty
@@ -238,7 +238,7 @@ proc assertStrictAndGaps(root: string) =
     doAssert rows[0].cells[1].style == -1
     doAssert rows[0].cell(1).isEmpty
     doAssert rows[0].cell("B1").isEmpty
-    var secondRows: seq[XlStreamRow] = @[]
+    var secondRows: seq[XlsxStreamRow] = @[]
     for row in reader.sheet(1).rows:
       secondRows.add row
     doAssert secondRows[3].cells[0].dateTimeValue == dateTime(1990, mJan, 1,
@@ -266,7 +266,7 @@ proc assertCraftedTypes(root: string) =
       @[],
       @["A3:empty:", "B3:inlineStr:inline rich", "C3:n:7"]
     ])
-    var rows: seq[XlStreamRow] = @[]
+    var rows: seq[XlsxStreamRow] = @[]
     for row in reader.sheet(0).rows:
       rows.add row
     doAssert rows[0].cells[0].formula == "\"a\"&\"b\""
@@ -301,7 +301,7 @@ proc assertDateSystems(root: string) =
 
   let reader = openReader(target)
   try:
-    var rows: seq[XlStreamRow] = @[]
+    var rows: seq[XlsxStreamRow] = @[]
     for row in reader.sheet(0).rows:
       rows.add row
     doAssert rows[0].cells[0].kind == sctDate
@@ -322,7 +322,7 @@ proc assertDateSystems(root: string) =
   removeDir(tempDir)
   echo "tstream: built-in/custom date styles, 1904 serials and ISO offsets work"
 
-proc cellByReference(rows: seq[XlStreamRow], reference: string): XlStreamCell =
+proc cellByReference(rows: seq[XlsxStreamRow], reference: string): XlsxStreamCell =
   for row in rows:
     for cell in row.cells:
       if cell.reference == reference:
@@ -338,7 +338,7 @@ proc assertFormulas(root: string) =
   let sharedReader = openReader(root / "tests" / "fixtures" / "calamine" /
                                 "shared_formula_simple.xlsx")
   try:
-    var rows: seq[XlStreamRow] = @[]
+    var rows: seq[XlsxStreamRow] = @[]
     for row in sharedReader.sheet(0).rows:
       rows.add row
     doAssert rows.len == 3
@@ -356,7 +356,7 @@ proc assertFormulas(root: string) =
   let arrayReader = openReader(root / "tests" / "fixtures" / "rust_xlsxwriter" /
                                "array_formula01.xlsx")
   try:
-    var rows: seq[XlStreamRow] = @[]
+    var rows: seq[XlsxStreamRow] = @[]
     for row in arrayReader.sheet(0).rows:
       rows.add row
     let cell = rows[0].cells[0]
@@ -395,7 +395,7 @@ proc assertFormulas(root: string) =
   let strictReader = openReader(root / "tests" / "fixtures" / "apache_poi" /
                                 "SimpleStrict.xlsx")
   try:
-    var rows: seq[XlStreamRow] = @[]
+    var rows: seq[XlsxStreamRow] = @[]
     for row in strictReader.sheet(1).rows:
       rows.add row
     doAssert rows[6].cells[0].formula == "SUM(A3:D3)"
@@ -407,7 +407,7 @@ proc assertFormulas(root: string) =
   let poiReader = openReader(root / "tests" / "fixtures" / "apache_poi" /
                              "shared_formulas.xlsx")
   try:
-    var rows: seq[XlStreamRow] = @[]
+    var rows: seq[XlsxStreamRow] = @[]
     for row in poiReader.sheet(0).rows:
       if rows.len == 4:
         break
@@ -436,7 +436,7 @@ proc assertFormulas(root: string) =
 
   let craftedReader = openReader(target)
   try:
-    var rows: seq[XlStreamRow] = @[]
+    var rows: seq[XlsxStreamRow] = @[]
     for row in craftedReader.sheet(0).rows:
       rows.add row
 
@@ -552,7 +552,7 @@ proc assertSheetMetadata(root: string) =
     doAssert sheet.isColumnHidden(2)
     doAssert sheet.columns[0].width > 9.0
     doAssert sheet.columns[2].outlineLevel == -1
-    var rows: seq[XlStreamRow] = @[]
+    var rows: seq[XlsxStreamRow] = @[]
     for row in sheet.rows:
       rows.add row
     doAssert rows.len == 3
@@ -567,7 +567,7 @@ proc assertSheetMetadata(root: string) =
   let errorsPath = root / "tests" / "fixtures" / "calamine" / "errors.xlsx"
   let errorsMetadataReader = openReader(errorsPath)
   try:
-    var rows: seq[XlStreamRow] = @[]
+    var rows: seq[XlsxStreamRow] = @[]
     for row in errorsMetadataReader.sheet(0).rows:
       rows.add row
     doAssert rows.len == 20
@@ -602,7 +602,7 @@ proc assertSheetMetadata(root: string) =
     doAssert merged.lastRow == 88
     doAssert merged.lastCol == 7
     doAssert sheet.mergedRangeAt("A1").reference == ""
-    var rows: seq[XlStreamRow] = @[]
+    var rows: seq[XlsxStreamRow] = @[]
     for row in sheet.rows:
       if rows.len == 5:
         break
@@ -635,7 +635,7 @@ proc assertSharedStringModes(root: string) =
 
   let expected = @["plain & simple", "rich run", "visible", "xAy", "last"]
   for mode in [ssmMemory, ssmLazy, ssmMmap]:
-    let reader = openReader(target, XlReaderOptions(
+    let reader = openReader(target, XlsxReaderOptions(
       sharedStrings: mode, tempDir: tempDir))
     try:
       var values: seq[string] = @[]

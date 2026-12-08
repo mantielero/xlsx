@@ -61,30 +61,30 @@
   <details open>
     <summary><a class="reference reference-toplevel" href="#7" id="57">Types</a></summary>
     <ul class="simple simple-toc-section">
-      <li><a class="reference" href="#XlIndexedColor" title="XlIndexedColor = object
+      <li><a class="reference" href="#XlsxIndexedColor" title="XlsxIndexedColor = object
   index*: int
-  rgb*: string">XlIndexedColor</a></li>
-<li><a class="reference" href="#XlNamedStyle" title="XlNamedStyle = object
+  rgb*: string">XlsxIndexedColor</a></li>
+<li><a class="reference" href="#XlsxNamedStyle" title="XlsxNamedStyle = object
   name*: string
   xfId*: int
   builtinId*: int
-  raw*: string">XlNamedStyle</a></li>
-<li><a class="reference" href="#XlNumFmtInfo" title="XlNumFmtInfo = object
+  raw*: string">XlsxNamedStyle</a></li>
+<li><a class="reference" href="#XlsxNumFmtInfo" title="XlsxNumFmtInfo = object
   id*: int
-  code*: string">XlNumFmtInfo</a></li>
-<li><a class="reference" href="#XlStylesDocument" title="XlStylesDocument = ref object">XlStylesDocument</a></li>
-<li><a class="reference" href="#XlStylesError" title="XlStylesError = object of CatchableError">XlStylesError</a></li>
-<li><a class="reference" href="#XlThemeColor" title="XlThemeColor = object
+  code*: string">XlsxNumFmtInfo</a></li>
+<li><a class="reference" href="#XlsxStylesDocument" title="XlsxStylesDocument = ref object">XlsxStylesDocument</a></li>
+<li><a class="reference" href="#XlsxStylesError" title="XlsxStylesError = object of CatchableError">XlsxStylesError</a></li>
+<li><a class="reference" href="#XlsxThemeColor" title="XlsxThemeColor = object
   name*: string              ## `dk1`, `lt1`, `dk2`, `lt2`, `accent1`..`accent6`, `hlink`, `folHlink`.
-  rgb*: string               ## Six-digit hex value from `srgbClr/@val` or `sysClr/@lastClr`.">XlThemeColor</a></li>
-<li><a class="reference" href="#XlXfInfo" title="XlXfInfo = object
+  rgb*: string               ## Six-digit hex value from `srgbClr/@val` or `sysClr/@lastClr`.">XlsxThemeColor</a></li>
+<li><a class="reference" href="#XlsxXfInfo" title="XlsxXfInfo = object
   index*: int                ## Zero-based position in the table.
   numFmtId*: int
   fontId*: int
   fillId*: int
   borderId*: int
   xfId*: int
-  raw*: string               ## Original XML of the record.">XlXfInfo</a></li>
+  raw*: string               ## Original XML of the record.">XlsxXfInfo</a></li>
 
     </ul>
   </details>
@@ -94,159 +94,159 @@
     <summary><a class="reference reference-toplevel" href="#12" id="62">Procs</a></summary>
     <ul class="simple simple-toc-section">
       <ul class="simple nested-toc-section">addCellXf
-  <li><a class="reference" href="#addCellXf%2CXlStylesDocument%2CStyle%2Cint" title="addCellXf(document: XlStylesDocument; style: Style; xfId = 0): int">addCellXf(document: XlStylesDocument; style: Style; xfId = 0): int</a></li>
+  <li><a class="reference" href="#addCellXf%2CXlsxStylesDocument%2CStyle%2Cint" title="addCellXf(document: XlsxStylesDocument; style: Style; xfId = 0): int">addCellXf(document: XlsxStylesDocument; style: Style; xfId = 0): int</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">addDxf
-  <li><a class="reference" href="#addDxf%2CXlStylesDocument%2Cstring" title="addDxf(document: XlStylesDocument; xml: string)">addDxf(document: XlStylesDocument; xml: string)</a></li>
+  <li><a class="reference" href="#addDxf%2CXlsxStylesDocument%2Cstring" title="addDxf(document: XlsxStylesDocument; xml: string)">addDxf(document: XlsxStylesDocument; xml: string)</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">addDxfStyle
-  <li><a class="reference" href="#addDxfStyle%2CXlStylesDocument%2CStyle" title="addDxfStyle(document: XlStylesDocument; style: Style): int">addDxfStyle(document: XlStylesDocument; style: Style): int</a></li>
+  <li><a class="reference" href="#addDxfStyle%2CXlsxStylesDocument%2CStyle" title="addDxfStyle(document: XlsxStylesDocument; style: Style): int">addDxfStyle(document: XlsxStylesDocument; style: Style): int</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">addNamedStyle
-  <li><a class="reference" href="#addNamedStyle%2CXlStylesDocument%2Cstring%2Cint%2Cint" title="addNamedStyle(document: XlStylesDocument; name: string; xfId: int;
-              builtinId = -1)">addNamedStyle(document: XlStylesDocument; name: string; xfId: int;
+  <li><a class="reference" href="#addNamedStyle%2CXlsxStylesDocument%2Cstring%2Cint%2Cint" title="addNamedStyle(document: XlsxStylesDocument; name: string; xfId: int;
+              builtinId = -1)">addNamedStyle(document: XlsxStylesDocument; name: string; xfId: int;
               builtinId = -1)</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">borderCount
-  <li><a class="reference" href="#borderCount%2CXlStylesDocument" title="borderCount(document: XlStylesDocument): int">borderCount(document: XlStylesDocument): int</a></li>
+  <li><a class="reference" href="#borderCount%2CXlsxStylesDocument" title="borderCount(document: XlsxStylesDocument): int">borderCount(document: XlsxStylesDocument): int</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">borders
-  <li><a class="reference" href="#borders%2CXlStylesDocument" title="borders(document: XlStylesDocument): seq[Border]">borders(document: XlStylesDocument): seq[Border]</a></li>
+  <li><a class="reference" href="#borders%2CXlsxStylesDocument" title="borders(document: XlsxStylesDocument): seq[Border]">borders(document: XlsxStylesDocument): seq[Border]</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">cellStyle
-  <li><a class="reference" href="#cellStyle%2CXlStylesDocument%2Cint" title="cellStyle(document: XlStylesDocument; index: int): Style">cellStyle(document: XlStylesDocument; index: int): Style</a></li>
+  <li><a class="reference" href="#cellStyle%2CXlsxStylesDocument%2Cint" title="cellStyle(document: XlsxStylesDocument; index: int): Style">cellStyle(document: XlsxStylesDocument; index: int): Style</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">cellStyleXfCount
-  <li><a class="reference" href="#cellStyleXfCount%2CXlStylesDocument" title="cellStyleXfCount(document: XlStylesDocument): int">cellStyleXfCount(document: XlStylesDocument): int</a></li>
+  <li><a class="reference" href="#cellStyleXfCount%2CXlsxStylesDocument" title="cellStyleXfCount(document: XlsxStylesDocument): int">cellStyleXfCount(document: XlsxStylesDocument): int</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">cellXfCount
-  <li><a class="reference" href="#cellXfCount%2CXlStylesDocument" title="cellXfCount(document: XlStylesDocument): int">cellXfCount(document: XlStylesDocument): int</a></li>
+  <li><a class="reference" href="#cellXfCount%2CXlsxStylesDocument" title="cellXfCount(document: XlsxStylesDocument): int">cellXfCount(document: XlsxStylesDocument): int</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">clearCellXf
-  <li><a class="reference" href="#clearCellXf%2CXlStylesDocument%2Cint" title="clearCellXf(document: XlStylesDocument; index: int)">clearCellXf(document: XlStylesDocument; index: int)</a></li>
+  <li><a class="reference" href="#clearCellXf%2CXlsxStylesDocument%2Cint" title="clearCellXf(document: XlsxStylesDocument; index: int)">clearCellXf(document: XlsxStylesDocument; index: int)</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">clearDxf
-  <li><a class="reference" href="#clearDxf%2CXlStylesDocument%2Cint" title="clearDxf(document: XlStylesDocument; index: int)">clearDxf(document: XlStylesDocument; index: int)</a></li>
+  <li><a class="reference" href="#clearDxf%2CXlsxStylesDocument%2Cint" title="clearDxf(document: XlsxStylesDocument; index: int)">clearDxf(document: XlsxStylesDocument; index: int)</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">closeStyles
-  <li><a class="reference" href="#closeStyles%2CXlStylesDocument" title="closeStyles(document: XlStylesDocument)">closeStyles(document: XlStylesDocument)</a></li>
+  <li><a class="reference" href="#closeStyles%2CXlsxStylesDocument" title="closeStyles(document: XlsxStylesDocument)">closeStyles(document: XlsxStylesDocument)</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">dxfCount
-  <li><a class="reference" href="#dxfCount%2CXlStylesDocument" title="dxfCount(document: XlStylesDocument): int">dxfCount(document: XlStylesDocument): int</a></li>
+  <li><a class="reference" href="#dxfCount%2CXlsxStylesDocument" title="dxfCount(document: XlsxStylesDocument): int">dxfCount(document: XlsxStylesDocument): int</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">dxfs
-  <li><a class="reference" href="#dxfs%2CXlStylesDocument" title="dxfs(document: XlStylesDocument): seq[string]">dxfs(document: XlStylesDocument): seq[string]</a></li>
+  <li><a class="reference" href="#dxfs%2CXlsxStylesDocument" title="dxfs(document: XlsxStylesDocument): seq[string]">dxfs(document: XlsxStylesDocument): seq[string]</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">dxfStyles
-  <li><a class="reference" href="#dxfStyles%2CXlStylesDocument" title="dxfStyles(document: XlStylesDocument): seq[Style]">dxfStyles(document: XlStylesDocument): seq[Style]</a></li>
+  <li><a class="reference" href="#dxfStyles%2CXlsxStylesDocument" title="dxfStyles(document: XlsxStylesDocument): seq[Style]">dxfStyles(document: XlsxStylesDocument): seq[Style]</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">fillCount
-  <li><a class="reference" href="#fillCount%2CXlStylesDocument" title="fillCount(document: XlStylesDocument): int">fillCount(document: XlStylesDocument): int</a></li>
+  <li><a class="reference" href="#fillCount%2CXlsxStylesDocument" title="fillCount(document: XlsxStylesDocument): int">fillCount(document: XlsxStylesDocument): int</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">fills
-  <li><a class="reference" href="#fills%2CXlStylesDocument" title="fills(document: XlStylesDocument): seq[Fill]">fills(document: XlStylesDocument): seq[Fill]</a></li>
+  <li><a class="reference" href="#fills%2CXlsxStylesDocument" title="fills(document: XlsxStylesDocument): seq[Fill]">fills(document: XlsxStylesDocument): seq[Fill]</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">fontCount
-  <li><a class="reference" href="#fontCount%2CXlStylesDocument" title="fontCount(document: XlStylesDocument): int">fontCount(document: XlStylesDocument): int</a></li>
+  <li><a class="reference" href="#fontCount%2CXlsxStylesDocument" title="fontCount(document: XlsxStylesDocument): int">fontCount(document: XlsxStylesDocument): int</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">fonts
-  <li><a class="reference" href="#fonts%2CXlStylesDocument" title="fonts(document: XlStylesDocument): seq[Font]">fonts(document: XlStylesDocument): seq[Font]</a></li>
+  <li><a class="reference" href="#fonts%2CXlsxStylesDocument" title="fonts(document: XlsxStylesDocument): seq[Font]">fonts(document: XlsxStylesDocument): seq[Font]</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">indexedColors
-  <li><a class="reference" href="#indexedColors%2CXlStylesDocument" title="indexedColors(document: XlStylesDocument): seq[XlIndexedColor]">indexedColors(document: XlStylesDocument): seq[XlIndexedColor]</a></li>
+  <li><a class="reference" href="#indexedColors%2CXlsxStylesDocument" title="indexedColors(document: XlsxStylesDocument): seq[XlsxIndexedColor]">indexedColors(document: XlsxStylesDocument): seq[XlsxIndexedColor]</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">internBorder
-  <li><a class="reference" href="#internBorder%2CXlStylesDocument%2CBorder" title="internBorder(document: XlStylesDocument; border: Border): int">internBorder(document: XlStylesDocument; border: Border): int</a></li>
+  <li><a class="reference" href="#internBorder%2CXlsxStylesDocument%2CBorder" title="internBorder(document: XlsxStylesDocument; border: Border): int">internBorder(document: XlsxStylesDocument; border: Border): int</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">internFill
-  <li><a class="reference" href="#internFill%2CXlStylesDocument%2CFill" title="internFill(document: XlStylesDocument; fill: Fill): int">internFill(document: XlStylesDocument; fill: Fill): int</a></li>
+  <li><a class="reference" href="#internFill%2CXlsxStylesDocument%2CFill" title="internFill(document: XlsxStylesDocument; fill: Fill): int">internFill(document: XlsxStylesDocument; fill: Fill): int</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">internFont
-  <li><a class="reference" href="#internFont%2CXlStylesDocument%2CFont" title="internFont(document: XlStylesDocument; font: Font): int">internFont(document: XlStylesDocument; font: Font): int</a></li>
+  <li><a class="reference" href="#internFont%2CXlsxStylesDocument%2CFont" title="internFont(document: XlsxStylesDocument; font: Font): int">internFont(document: XlsxStylesDocument; font: Font): int</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">internNumFmt
-  <li><a class="reference" href="#internNumFmt%2CXlStylesDocument%2Cstring" title="internNumFmt(document: XlStylesDocument; code: string): int">internNumFmt(document: XlStylesDocument; code: string): int</a></li>
+  <li><a class="reference" href="#internNumFmt%2CXlsxStylesDocument%2Cstring" title="internNumFmt(document: XlsxStylesDocument; code: string): int">internNumFmt(document: XlsxStylesDocument; code: string): int</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">namedStyles
-  <li><a class="reference" href="#namedStyles%2CXlStylesDocument" title="namedStyles(document: XlStylesDocument): seq[XlNamedStyle]">namedStyles(document: XlStylesDocument): seq[XlNamedStyle]</a></li>
+  <li><a class="reference" href="#namedStyles%2CXlsxStylesDocument" title="namedStyles(document: XlsxStylesDocument): seq[XlsxNamedStyle]">namedStyles(document: XlsxStylesDocument): seq[XlsxNamedStyle]</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">numFmtCount
-  <li><a class="reference" href="#numFmtCount%2CXlStylesDocument" title="numFmtCount(document: XlStylesDocument): int">numFmtCount(document: XlStylesDocument): int</a></li>
+  <li><a class="reference" href="#numFmtCount%2CXlsxStylesDocument" title="numFmtCount(document: XlsxStylesDocument): int">numFmtCount(document: XlsxStylesDocument): int</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">numFmts
-  <li><a class="reference" href="#numFmts%2CXlStylesDocument" title="numFmts(document: XlStylesDocument): seq[XlNumFmtInfo]">numFmts(document: XlStylesDocument): seq[XlNumFmtInfo]</a></li>
+  <li><a class="reference" href="#numFmts%2CXlsxStylesDocument" title="numFmts(document: XlsxStylesDocument): seq[XlsxNumFmtInfo]">numFmts(document: XlsxStylesDocument): seq[XlsxNumFmtInfo]</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">openStylesDocument
-  <li><a class="reference" href="#openStylesDocument%2Cstring" title="openStylesDocument(path: string): XlStylesDocument">openStylesDocument(path: string): XlStylesDocument</a></li>
+  <li><a class="reference" href="#openStylesDocument%2Cstring" title="openStylesDocument(path: string): XlsxStylesDocument">openStylesDocument(path: string): XlsxStylesDocument</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">registerStyle
-  <li><a class="reference" href="#registerStyle%2CXlStylesDocument%2CStyle%2Cint" title="registerStyle(document: XlStylesDocument; style: Style; xfId = 0): int">registerStyle(document: XlStylesDocument; style: Style; xfId = 0): int</a></li>
+  <li><a class="reference" href="#registerStyle%2CXlsxStylesDocument%2CStyle%2Cint" title="registerStyle(document: XlsxStylesDocument; style: Style; xfId = 0): int">registerStyle(document: XlsxStylesDocument; style: Style; xfId = 0): int</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">saveStyles
-  <li><a class="reference" href="#saveStyles%2CXlStylesDocument" title="saveStyles(document: XlStylesDocument)">saveStyles(document: XlStylesDocument)</a></li>
+  <li><a class="reference" href="#saveStyles%2CXlsxStylesDocument" title="saveStyles(document: XlsxStylesDocument)">saveStyles(document: XlsxStylesDocument)</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">serializeStyles
-  <li><a class="reference" href="#serializeStyles%2CXlStylesDocument" title="serializeStyles(document: XlStylesDocument): string">serializeStyles(document: XlStylesDocument): string</a></li>
+  <li><a class="reference" href="#serializeStyles%2CXlsxStylesDocument" title="serializeStyles(document: XlsxStylesDocument): string">serializeStyles(document: XlsxStylesDocument): string</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">setIndexedColors
-  <li><a class="reference" href="#setIndexedColors%2CXlStylesDocument%2CopenArray%5Bstring%5D" title="setIndexedColors(document: XlStylesDocument; colors: openArray[string])">setIndexedColors(document: XlStylesDocument; colors: openArray[string])</a></li>
+  <li><a class="reference" href="#setIndexedColors%2CXlsxStylesDocument%2CopenArray%5Bstring%5D" title="setIndexedColors(document: XlsxStylesDocument; colors: openArray[string])">setIndexedColors(document: XlsxStylesDocument; colors: openArray[string])</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">setThemeColors
-  <li><a class="reference" href="#setThemeColors%2CXlStylesDocument%2CopenArray%5Btuple%5Bstring%2Cstring%5D%5D" title="setThemeColors(document: XlStylesDocument;
-               colors: openArray[tuple[name, rgb: string]])">setThemeColors(document: XlStylesDocument;
+  <li><a class="reference" href="#setThemeColors%2CXlsxStylesDocument%2CopenArray%5Btuple%5Bstring%2Cstring%5D%5D" title="setThemeColors(document: XlsxStylesDocument;
+               colors: openArray[tuple[name, rgb: string]])">setThemeColors(document: XlsxStylesDocument;
                colors: openArray[tuple[name, rgb: string]])</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">themeColors
-  <li><a class="reference" href="#themeColors%2CXlStylesDocument" title="themeColors(document: XlStylesDocument): seq[XlThemeColor]">themeColors(document: XlStylesDocument): seq[XlThemeColor]</a></li>
+  <li><a class="reference" href="#themeColors%2CXlsxStylesDocument" title="themeColors(document: XlsxStylesDocument): seq[XlsxThemeColor]">themeColors(document: XlsxStylesDocument): seq[XlsxThemeColor]</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">themeXml
-  <li><a class="reference" href="#themeXml%2CXlStylesDocument" title="themeXml(document: XlStylesDocument): string">themeXml(document: XlStylesDocument): string</a></li>
+  <li><a class="reference" href="#themeXml%2CXlsxStylesDocument" title="themeXml(document: XlsxStylesDocument): string">themeXml(document: XlsxStylesDocument): string</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">updateCellXf
-  <li><a class="reference" href="#updateCellXf%2CXlStylesDocument%2Cint%2CStyle%2Cint" title="updateCellXf(document: XlStylesDocument; index: int; style: Style; xfId = 0)">updateCellXf(document: XlStylesDocument; index: int; style: Style; xfId = 0)</a></li>
+  <li><a class="reference" href="#updateCellXf%2CXlsxStylesDocument%2Cint%2CStyle%2Cint" title="updateCellXf(document: XlsxStylesDocument; index: int; style: Style; xfId = 0)">updateCellXf(document: XlsxStylesDocument; index: int; style: Style; xfId = 0)</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">updateDxfStyle
-  <li><a class="reference" href="#updateDxfStyle%2CXlStylesDocument%2Cint%2CStyle" title="updateDxfStyle(document: XlStylesDocument; index: int; style: Style)">updateDxfStyle(document: XlStylesDocument; index: int; style: Style)</a></li>
+  <li><a class="reference" href="#updateDxfStyle%2CXlsxStylesDocument%2Cint%2CStyle" title="updateDxfStyle(document: XlsxStylesDocument; index: int; style: Style)">updateDxfStyle(document: XlsxStylesDocument; index: int; style: Style)</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">xfs
-  <li><a class="reference" href="#xfs%2CXlStylesDocument" title="xfs(document: XlStylesDocument; named = false): seq[XlXfInfo]">xfs(document: XlStylesDocument; named = false): seq[XlXfInfo]</a></li>
+  <li><a class="reference" href="#xfs%2CXlsxStylesDocument" title="xfs(document: XlsxStylesDocument; named = false): seq[XlsxXfInfo]">xfs(document: XlsxStylesDocument; named = false): seq[XlsxXfInfo]</a></li>
 
 </ul>
 
@@ -277,8 +277,8 @@
 <div class="section" id="7">
   <h1><a class="toc-backref" href="#7">Types</a></h1>
   <dl class="item">
-    <div id="XlIndexedColor">
-  <dt><pre><a href="#XlIndexedColor"><span class="Identifier">XlIndexedColor</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
+    <div id="XlsxIndexedColor">
+  <dt><pre><a href="#XlsxIndexedColor"><span class="Identifier">XlsxIndexedColor</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
   <span class="Identifier">index</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span>
   <span class="Identifier">rgb</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span></pre></dt>
   <dd>
@@ -287,8 +287,8 @@
     
   </dd>
 </div>
-<div id="XlNamedStyle">
-  <dt><pre><a href="#XlNamedStyle"><span class="Identifier">XlNamedStyle</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
+<div id="XlsxNamedStyle">
+  <dt><pre><a href="#XlsxNamedStyle"><span class="Identifier">XlsxNamedStyle</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
   <span class="Identifier">name</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
   <span class="Identifier">xfId</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span>
   <span class="Identifier">builtinId</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span>
@@ -299,8 +299,8 @@
     
   </dd>
 </div>
-<div id="XlNumFmtInfo">
-  <dt><pre><a href="#XlNumFmtInfo"><span class="Identifier">XlNumFmtInfo</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
+<div id="XlsxNumFmtInfo">
+  <dt><pre><a href="#XlsxNumFmtInfo"><span class="Identifier">XlsxNumFmtInfo</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
   <span class="Identifier">id</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span>
   <span class="Identifier">code</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span></pre></dt>
   <dd>
@@ -309,24 +309,24 @@
     
   </dd>
 </div>
-<div id="XlStylesDocument">
-  <dt><pre><a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a> <span class="Other">=</span> <span class="Keyword">ref</span> <span class="Keyword">object</span></pre></dt>
+<div id="XlsxStylesDocument">
+  <dt><pre><a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a> <span class="Other">=</span> <span class="Keyword">ref</span> <span class="Keyword">object</span></pre></dt>
   <dd>
     
     Editable view of <tt class="docutils literal"><span class="pre"><span class="Identifier">xl</span><span class="Operator">/</span><span class="Identifier">styles</span><span class="Operator">.</span><span class="Identifier">xml</span></span></tt> and the workbook theme part.
     
   </dd>
 </div>
-<div id="XlStylesError">
-  <dt><pre><a href="#XlStylesError"><span class="Identifier">XlStylesError</span></a> <span class="Other">=</span> <span class="Keyword">object</span> <span class="Keyword">of</span> <span class="Identifier">CatchableError</span></pre></dt>
+<div id="XlsxStylesError">
+  <dt><pre><a href="#XlsxStylesError"><span class="Identifier">XlsxStylesError</span></a> <span class="Other">=</span> <span class="Keyword">object</span> <span class="Keyword">of</span> <span class="Identifier">CatchableError</span></pre></dt>
   <dd>
     
     Raised for malformed style or theme parts.
     
   </dd>
 </div>
-<div id="XlThemeColor">
-  <dt><pre><a href="#XlThemeColor"><span class="Identifier">XlThemeColor</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
+<div id="XlsxThemeColor">
+  <dt><pre><a href="#XlsxThemeColor"><span class="Identifier">XlsxThemeColor</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
   <span class="Identifier">name</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>              <span class="Comment">## `dk1`, `lt1`, `dk2`, `lt2`, `accent1`..`accent6`, `hlink`, `folHlink`.</span>
   <span class="Identifier">rgb</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>               <span class="Comment">## Six-digit hex value from `srgbClr/@val` or `sysClr/@lastClr`.</span></pre></dt>
   <dd>
@@ -335,8 +335,8 @@
     
   </dd>
 </div>
-<div id="XlXfInfo">
-  <dt><pre><a href="#XlXfInfo"><span class="Identifier">XlXfInfo</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
+<div id="XlsxXfInfo">
+  <dt><pre><a href="#XlsxXfInfo"><span class="Identifier">XlsxXfInfo</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
   <span class="Identifier">index</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span>                <span class="Comment">## Zero-based position in the table.</span>
   <span class="Identifier">numFmtId</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span>
   <span class="Identifier">fontId</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span>
@@ -357,9 +357,9 @@
   <h1><a class="toc-backref" href="#12">Procs</a></h1>
   <dl class="item">
     <div id="addCellXf-procs-all">
-  <div id="addCellXf,XlStylesDocument,Style,int">
-  <dt><pre><span class="Keyword">proc</span> <a href="#addCellXf%2CXlStylesDocument%2CStyle%2Cint"><span class="Identifier">addCellXf</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">;</span> <span class="Identifier">style</span><span class="Other">:</span> <a href="core/styles.html#Style"><span class="Identifier">Style</span></a><span class="Other">;</span> <span class="Identifier">xfId</span> <span class="Other">=</span> <span class="DecNumber">0</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlXmlFormatError</span><span class="Other">,</span> <span class="Identifier">XlXmlLimitError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="addCellXf,XlsxStylesDocument,Style,int">
+  <dt><pre><span class="Keyword">proc</span> <a href="#addCellXf%2CXlsxStylesDocument%2CStyle%2Cint"><span class="Identifier">addCellXf</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">;</span> <span class="Identifier">style</span><span class="Other">:</span> <a href="core/styles.html#Style"><span class="Identifier">Style</span></a><span class="Other">;</span> <span class="Identifier">xfId</span> <span class="Other">=</span> <span class="DecNumber">0</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxXmlFormatError</span><span class="Other">,</span> <span class="Identifier">XlsxXmlLimitError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Append a cell format and return its stable <tt class="docutils literal"><span class="pre"><span class="Identifier">cellXfs</span></span></tt> index.
@@ -369,9 +369,9 @@
 
 </div>
 <div id="addDxf-procs-all">
-  <div id="addDxf,XlStylesDocument,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#addDxf%2CXlStylesDocument%2Cstring"><span class="Identifier">addDxf</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">;</span> <span class="Identifier">xml</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlXmlFormatError</span><span class="Other">,</span> <span class="Identifier">XlXmlLimitError</span><span class="Other">,</span> <span class="Identifier">XlStylesError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="addDxf,XlsxStylesDocument,string">
+  <dt><pre><span class="Keyword">proc</span> <a href="#addDxf%2CXlsxStylesDocument%2Cstring"><span class="Identifier">addDxf</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">;</span> <span class="Identifier">xml</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxXmlFormatError</span><span class="Other">,</span> <span class="Identifier">XlsxXmlLimitError</span><span class="Other">,</span> <span class="Identifier">XlsxStylesError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -382,9 +382,9 @@
 
 </div>
 <div id="addDxfStyle-procs-all">
-  <div id="addDxfStyle,XlStylesDocument,Style">
-  <dt><pre><span class="Keyword">proc</span> <a href="#addDxfStyle%2CXlStylesDocument%2CStyle"><span class="Identifier">addDxfStyle</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">;</span> <span class="Identifier">style</span><span class="Other">:</span> <a href="core/styles.html#Style"><span class="Identifier">Style</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlXmlFormatError</span><span class="Other">,</span> <span class="Identifier">XlXmlLimitError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="addDxfStyle,XlsxStylesDocument,Style">
+  <dt><pre><span class="Keyword">proc</span> <a href="#addDxfStyle%2CXlsxStylesDocument%2CStyle"><span class="Identifier">addDxfStyle</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">;</span> <span class="Identifier">style</span><span class="Other">:</span> <a href="core/styles.html#Style"><span class="Identifier">Style</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxXmlFormatError</span><span class="Other">,</span> <span class="Identifier">XlsxXmlLimitError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Append a typed differential format and return its stable dxf id.
@@ -394,9 +394,9 @@
 
 </div>
 <div id="addNamedStyle-procs-all">
-  <div id="addNamedStyle,XlStylesDocument,string,int,int">
-  <dt><pre><span class="Keyword">proc</span> <a href="#addNamedStyle%2CXlStylesDocument%2Cstring%2Cint%2Cint"><span class="Identifier">addNamedStyle</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">;</span> <span class="Identifier">name</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span> <span class="Identifier">xfId</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">;</span>
-                   <span class="Identifier">builtinId</span> <span class="Other">=</span> <span class="DecNumber">-1</span><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlStylesError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="addNamedStyle,XlsxStylesDocument,string,int,int">
+  <dt><pre><span class="Keyword">proc</span> <a href="#addNamedStyle%2CXlsxStylesDocument%2Cstring%2Cint%2Cint"><span class="Identifier">addNamedStyle</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">;</span> <span class="Identifier">name</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span> <span class="Identifier">xfId</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">;</span>
+                   <span class="Identifier">builtinId</span> <span class="Other">=</span> <span class="DecNumber">-1</span><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxStylesError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
                                      <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -407,8 +407,8 @@
 
 </div>
 <div id="borderCount-procs-all">
-  <div id="borderCount,XlStylesDocument">
-  <dt><pre><span class="Keyword">proc</span> <a href="#borderCount%2CXlStylesDocument"><span class="Identifier">borderCount</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="borderCount,XlsxStylesDocument">
+  <dt><pre><span class="Keyword">proc</span> <a href="#borderCount%2CXlsxStylesDocument"><span class="Identifier">borderCount</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -419,8 +419,8 @@
 
 </div>
 <div id="borders-procs-all">
-  <div id="borders,XlStylesDocument">
-  <dt><pre><span class="Keyword">proc</span> <a href="#borders%2CXlStylesDocument"><span class="Identifier">borders</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="core/styles.html#Border"><span class="Identifier">Border</span></a><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="borders,XlsxStylesDocument">
+  <dt><pre><span class="Keyword">proc</span> <a href="#borders%2CXlsxStylesDocument"><span class="Identifier">borders</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="core/styles.html#Border"><span class="Identifier">Border</span></a><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -431,9 +431,9 @@
 
 </div>
 <div id="cellStyle-procs-all">
-  <div id="cellStyle,XlStylesDocument,int">
-  <dt><pre><span class="Keyword">proc</span> <a href="#cellStyle%2CXlStylesDocument%2Cint"><span class="Identifier">cellStyle</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">;</span> <span class="Identifier">index</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">)</span><span class="Other">:</span> <a href="core/styles.html#Style"><span class="Identifier">Style</span></a> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlStylesError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="cellStyle,XlsxStylesDocument,int">
+  <dt><pre><span class="Keyword">proc</span> <a href="#cellStyle%2CXlsxStylesDocument%2Cint"><span class="Identifier">cellStyle</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">;</span> <span class="Identifier">index</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">)</span><span class="Other">:</span> <a href="core/styles.html#Style"><span class="Identifier">Style</span></a> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxStylesError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Resolve one <tt class="docutils literal"><span class="pre"><span class="Identifier">cellXfs</span></span></tt> record to a typed <tt class="docutils literal"><span class="pre"><span class="Identifier">Style</span></span></tt>.
@@ -443,8 +443,8 @@
 
 </div>
 <div id="cellStyleXfCount-procs-all">
-  <div id="cellStyleXfCount,XlStylesDocument">
-  <dt><pre><span class="Keyword">proc</span> <a href="#cellStyleXfCount%2CXlStylesDocument"><span class="Identifier">cellStyleXfCount</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="cellStyleXfCount,XlsxStylesDocument">
+  <dt><pre><span class="Keyword">proc</span> <a href="#cellStyleXfCount%2CXlsxStylesDocument"><span class="Identifier">cellStyleXfCount</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -455,8 +455,8 @@
 
 </div>
 <div id="cellXfCount-procs-all">
-  <div id="cellXfCount,XlStylesDocument">
-  <dt><pre><span class="Keyword">proc</span> <a href="#cellXfCount%2CXlStylesDocument"><span class="Identifier">cellXfCount</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="cellXfCount,XlsxStylesDocument">
+  <dt><pre><span class="Keyword">proc</span> <a href="#cellXfCount%2CXlsxStylesDocument"><span class="Identifier">cellXfCount</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -467,9 +467,9 @@
 
 </div>
 <div id="clearCellXf-procs-all">
-  <div id="clearCellXf,XlStylesDocument,int">
-  <dt><pre><span class="Keyword">proc</span> <a href="#clearCellXf%2CXlStylesDocument%2Cint"><span class="Identifier">clearCellXf</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">;</span> <span class="Identifier">index</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">)</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlXmlFormatError</span><span class="Other">,</span> <span class="Identifier">XlXmlLimitError</span><span class="Other">,</span> <span class="Identifier">XlStylesError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="clearCellXf,XlsxStylesDocument,int">
+  <dt><pre><span class="Keyword">proc</span> <a href="#clearCellXf%2CXlsxStylesDocument%2Cint"><span class="Identifier">clearCellXf</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">;</span> <span class="Identifier">index</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">)</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxXmlFormatError</span><span class="Other">,</span> <span class="Identifier">XlsxXmlLimitError</span><span class="Other">,</span> <span class="Identifier">XlsxStylesError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -480,9 +480,9 @@
 
 </div>
 <div id="clearDxf-procs-all">
-  <div id="clearDxf,XlStylesDocument,int">
-  <dt><pre><span class="Keyword">proc</span> <a href="#clearDxf%2CXlStylesDocument%2Cint"><span class="Identifier">clearDxf</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">;</span> <span class="Identifier">index</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">)</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlXmlFormatError</span><span class="Other">,</span> <span class="Identifier">XlXmlLimitError</span><span class="Other">,</span> <span class="Identifier">XlStylesError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="clearDxf,XlsxStylesDocument,int">
+  <dt><pre><span class="Keyword">proc</span> <a href="#clearDxf%2CXlsxStylesDocument%2Cint"><span class="Identifier">clearDxf</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">;</span> <span class="Identifier">index</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">)</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxXmlFormatError</span><span class="Other">,</span> <span class="Identifier">XlsxXmlLimitError</span><span class="Other">,</span> <span class="Identifier">XlsxStylesError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -493,8 +493,8 @@
 
 </div>
 <div id="closeStyles-procs-all">
-  <div id="closeStyles,XlStylesDocument">
-  <dt><pre><span class="Keyword">proc</span> <a href="#closeStyles%2CXlStylesDocument"><span class="Identifier">closeStyles</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">OSError</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="closeStyles,XlsxStylesDocument">
+  <dt><pre><span class="Keyword">proc</span> <a href="#closeStyles%2CXlsxStylesDocument"><span class="Identifier">closeStyles</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">OSError</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">WriteDirEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -505,8 +505,8 @@
 
 </div>
 <div id="dxfCount-procs-all">
-  <div id="dxfCount,XlStylesDocument">
-  <dt><pre><span class="Keyword">proc</span> <a href="#dxfCount%2CXlStylesDocument"><span class="Identifier">dxfCount</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="dxfCount,XlsxStylesDocument">
+  <dt><pre><span class="Keyword">proc</span> <a href="#dxfCount%2CXlsxStylesDocument"><span class="Identifier">dxfCount</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -517,8 +517,8 @@
 
 </div>
 <div id="dxfs-procs-all">
-  <div id="dxfs,XlStylesDocument">
-  <dt><pre><span class="Keyword">proc</span> <a href="#dxfs%2CXlStylesDocument"><span class="Identifier">dxfs</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">string</span><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="dxfs,XlsxStylesDocument">
+  <dt><pre><span class="Keyword">proc</span> <a href="#dxfs%2CXlsxStylesDocument"><span class="Identifier">dxfs</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">string</span><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -529,8 +529,8 @@
 
 </div>
 <div id="dxfStyles-procs-all">
-  <div id="dxfStyles,XlStylesDocument">
-  <dt><pre><span class="Keyword">proc</span> <a href="#dxfStyles%2CXlStylesDocument"><span class="Identifier">dxfStyles</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="core/styles.html#Style"><span class="Identifier">Style</span></a><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="dxfStyles,XlsxStylesDocument">
+  <dt><pre><span class="Keyword">proc</span> <a href="#dxfStyles%2CXlsxStylesDocument"><span class="Identifier">dxfStyles</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="core/styles.html#Style"><span class="Identifier">Style</span></a><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -541,8 +541,8 @@
 
 </div>
 <div id="fillCount-procs-all">
-  <div id="fillCount,XlStylesDocument">
-  <dt><pre><span class="Keyword">proc</span> <a href="#fillCount%2CXlStylesDocument"><span class="Identifier">fillCount</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="fillCount,XlsxStylesDocument">
+  <dt><pre><span class="Keyword">proc</span> <a href="#fillCount%2CXlsxStylesDocument"><span class="Identifier">fillCount</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -553,8 +553,8 @@
 
 </div>
 <div id="fills-procs-all">
-  <div id="fills,XlStylesDocument">
-  <dt><pre><span class="Keyword">proc</span> <a href="#fills%2CXlStylesDocument"><span class="Identifier">fills</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="core/styles.html#Fill"><span class="Identifier">Fill</span></a><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="fills,XlsxStylesDocument">
+  <dt><pre><span class="Keyword">proc</span> <a href="#fills%2CXlsxStylesDocument"><span class="Identifier">fills</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="core/styles.html#Fill"><span class="Identifier">Fill</span></a><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -565,8 +565,8 @@
 
 </div>
 <div id="fontCount-procs-all">
-  <div id="fontCount,XlStylesDocument">
-  <dt><pre><span class="Keyword">proc</span> <a href="#fontCount%2CXlStylesDocument"><span class="Identifier">fontCount</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="fontCount,XlsxStylesDocument">
+  <dt><pre><span class="Keyword">proc</span> <a href="#fontCount%2CXlsxStylesDocument"><span class="Identifier">fontCount</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -577,8 +577,8 @@
 
 </div>
 <div id="fonts-procs-all">
-  <div id="fonts,XlStylesDocument">
-  <dt><pre><span class="Keyword">proc</span> <a href="#fonts%2CXlStylesDocument"><span class="Identifier">fonts</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="core/styles.html#Font"><span class="Identifier">Font</span></a><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="fonts,XlsxStylesDocument">
+  <dt><pre><span class="Keyword">proc</span> <a href="#fonts%2CXlsxStylesDocument"><span class="Identifier">fonts</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="core/styles.html#Font"><span class="Identifier">Font</span></a><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -589,9 +589,9 @@
 
 </div>
 <div id="indexedColors-procs-all">
-  <div id="indexedColors,XlStylesDocument">
-  <dt><pre><span class="Keyword">proc</span> <a href="#indexedColors%2CXlStylesDocument"><span class="Identifier">indexedColors</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#XlIndexedColor"><span class="Identifier">XlIndexedColor</span></a><span class="Other">]</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlStylesError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="indexedColors,XlsxStylesDocument">
+  <dt><pre><span class="Keyword">proc</span> <a href="#indexedColors%2CXlsxStylesDocument"><span class="Identifier">indexedColors</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#XlsxIndexedColor"><span class="Identifier">XlsxIndexedColor</span></a><span class="Other">]</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxStylesError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     ARGB colors from <tt class="docutils literal"><span class="pre"><span class="Operator">&lt;</span><span class="Identifier">colors</span><span class="Operator">&gt;&lt;</span><span class="Identifier">indexedColors</span><span class="Operator">&gt;</span></span></tt>.
@@ -601,9 +601,9 @@
 
 </div>
 <div id="internBorder-procs-all">
-  <div id="internBorder,XlStylesDocument,Border">
-  <dt><pre><span class="Keyword">proc</span> <a href="#internBorder%2CXlStylesDocument%2CBorder"><span class="Identifier">internBorder</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">;</span> <span class="Identifier">border</span><span class="Other">:</span> <a href="core/styles.html#Border"><span class="Identifier">Border</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlXmlFormatError</span><span class="Other">,</span> <span class="Identifier">XlXmlLimitError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="internBorder,XlsxStylesDocument,Border">
+  <dt><pre><span class="Keyword">proc</span> <a href="#internBorder%2CXlsxStylesDocument%2CBorder"><span class="Identifier">internBorder</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">;</span> <span class="Identifier">border</span><span class="Other">:</span> <a href="core/styles.html#Border"><span class="Identifier">Border</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxXmlFormatError</span><span class="Other">,</span> <span class="Identifier">XlsxXmlLimitError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Return the id of an equal border, adding a new <tt class="docutils literal"><span class="pre"><span class="Operator">&lt;</span><span class="Identifier">border</span><span class="Operator">&gt;</span></span></tt> when needed.
@@ -613,9 +613,9 @@
 
 </div>
 <div id="internFill-procs-all">
-  <div id="internFill,XlStylesDocument,Fill">
-  <dt><pre><span class="Keyword">proc</span> <a href="#internFill%2CXlStylesDocument%2CFill"><span class="Identifier">internFill</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">;</span> <span class="Identifier">fill</span><span class="Other">:</span> <a href="core/styles.html#Fill"><span class="Identifier">Fill</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlXmlFormatError</span><span class="Other">,</span> <span class="Identifier">XlXmlLimitError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="internFill,XlsxStylesDocument,Fill">
+  <dt><pre><span class="Keyword">proc</span> <a href="#internFill%2CXlsxStylesDocument%2CFill"><span class="Identifier">internFill</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">;</span> <span class="Identifier">fill</span><span class="Other">:</span> <a href="core/styles.html#Fill"><span class="Identifier">Fill</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxXmlFormatError</span><span class="Other">,</span> <span class="Identifier">XlsxXmlLimitError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Return the id of an equal fill, adding a new <tt class="docutils literal"><span class="pre"><span class="Operator">&lt;</span><span class="Identifier">fill</span><span class="Operator">&gt;</span></span></tt> when needed.
@@ -625,9 +625,9 @@
 
 </div>
 <div id="internFont-procs-all">
-  <div id="internFont,XlStylesDocument,Font">
-  <dt><pre><span class="Keyword">proc</span> <a href="#internFont%2CXlStylesDocument%2CFont"><span class="Identifier">internFont</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">;</span> <span class="Identifier">font</span><span class="Other">:</span> <a href="core/styles.html#Font"><span class="Identifier">Font</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlXmlFormatError</span><span class="Other">,</span> <span class="Identifier">XlXmlLimitError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="internFont,XlsxStylesDocument,Font">
+  <dt><pre><span class="Keyword">proc</span> <a href="#internFont%2CXlsxStylesDocument%2CFont"><span class="Identifier">internFont</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">;</span> <span class="Identifier">font</span><span class="Other">:</span> <a href="core/styles.html#Font"><span class="Identifier">Font</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxXmlFormatError</span><span class="Other">,</span> <span class="Identifier">XlsxXmlLimitError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Return the id of an equal font, adding a new <tt class="docutils literal"><span class="pre"><span class="Operator">&lt;</span><span class="Identifier">font</span><span class="Operator">&gt;</span></span></tt> when needed.
@@ -637,9 +637,9 @@
 
 </div>
 <div id="internNumFmt-procs-all">
-  <div id="internNumFmt,XlStylesDocument,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#internNumFmt%2CXlStylesDocument%2Cstring"><span class="Identifier">internNumFmt</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">;</span> <span class="Identifier">code</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlXmlFormatError</span><span class="Other">,</span> <span class="Identifier">XlXmlLimitError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="internNumFmt,XlsxStylesDocument,string">
+  <dt><pre><span class="Keyword">proc</span> <a href="#internNumFmt%2CXlsxStylesDocument%2Cstring"><span class="Identifier">internNumFmt</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">;</span> <span class="Identifier">code</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxXmlFormatError</span><span class="Other">,</span> <span class="Identifier">XlsxXmlLimitError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Return the id of <tt class="docutils literal"><span class="pre"><span class="Identifier">code</span></span></tt>, appending a custom format only when needed.
@@ -649,9 +649,9 @@
 
 </div>
 <div id="namedStyles-procs-all">
-  <div id="namedStyles,XlStylesDocument">
-  <dt><pre><span class="Keyword">proc</span> <a href="#namedStyles%2CXlStylesDocument"><span class="Identifier">namedStyles</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#XlNamedStyle"><span class="Identifier">XlNamedStyle</span></a><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
-    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="namedStyles,XlsxStylesDocument">
+  <dt><pre><span class="Keyword">proc</span> <a href="#namedStyles%2CXlsxStylesDocument"><span class="Identifier">namedStyles</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#XlsxNamedStyle"><span class="Identifier">XlsxNamedStyle</span></a><span class="Other">]</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Named cell styles declared in <tt class="docutils literal"><span class="pre"><span class="Operator">&lt;</span><span class="Identifier">cellStyles</span><span class="Operator">&gt;</span></span></tt>.
@@ -661,8 +661,8 @@
 
 </div>
 <div id="numFmtCount-procs-all">
-  <div id="numFmtCount,XlStylesDocument">
-  <dt><pre><span class="Keyword">proc</span> <a href="#numFmtCount%2CXlStylesDocument"><span class="Identifier">numFmtCount</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="numFmtCount,XlsxStylesDocument">
+  <dt><pre><span class="Keyword">proc</span> <a href="#numFmtCount%2CXlsxStylesDocument"><span class="Identifier">numFmtCount</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -673,8 +673,8 @@
 
 </div>
 <div id="numFmts-procs-all">
-  <div id="numFmts,XlStylesDocument">
-  <dt><pre><span class="Keyword">proc</span> <a href="#numFmts%2CXlStylesDocument"><span class="Identifier">numFmts</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#XlNumFmtInfo"><span class="Identifier">XlNumFmtInfo</span></a><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="numFmts,XlsxStylesDocument">
+  <dt><pre><span class="Keyword">proc</span> <a href="#numFmts%2CXlsxStylesDocument"><span class="Identifier">numFmts</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#XlsxNumFmtInfo"><span class="Identifier">XlsxNumFmtInfo</span></a><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -686,9 +686,9 @@
 </div>
 <div id="openStylesDocument-procs-all">
   <div id="openStylesDocument,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#openStylesDocument%2Cstring"><span class="Identifier">openStylesDocument</span></a><span class="Other">(</span><span class="Identifier">path</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">OSError</span><span class="Other">,</span>
-    <span class="Identifier">XlCryptoPasswordError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">,</span> <span class="Identifier">CatchableError</span><span class="Other">,</span> <span class="Identifier">XlCryptoFormatError</span><span class="Other">,</span>
-    <span class="Identifier">XlCfbFormatError</span><span class="Other">,</span> <span class="Identifier">KeyError</span><span class="Other">,</span> <span class="Identifier">ValueError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">,</span> <span class="Identifier">XmlError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">,</span>
+  <dt><pre><span class="Keyword">proc</span> <a href="#openStylesDocument%2Cstring"><span class="Identifier">openStylesDocument</span></a><span class="Other">(</span><span class="Identifier">path</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">OSError</span><span class="Other">,</span>
+    <span class="Identifier">XlsxCryptoPasswordError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">,</span> <span class="Identifier">CatchableError</span><span class="Other">,</span> <span class="Identifier">XlsxCryptoFormatError</span><span class="Other">,</span>
+    <span class="Identifier">XlsxCfbFormatError</span><span class="Other">,</span> <span class="Identifier">KeyError</span><span class="Other">,</span> <span class="Identifier">ValueError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">,</span> <span class="Identifier">XmlError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">,</span>
     <span class="Identifier">OSError</span><span class="Other">,</span> <span class="Identifier">CatchableError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">ReadIOEffect</span><span class="Other">,</span> <span class="Identifier">RootEffect</span><span class="Other">,</span> <span class="Identifier">WriteIOEffect</span><span class="Other">,</span>
                                      <span class="Identifier">ReadEnvEffect</span><span class="Other">,</span> <span class="Identifier">WriteDirEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
@@ -700,9 +700,9 @@
 
 </div>
 <div id="registerStyle-procs-all">
-  <div id="registerStyle,XlStylesDocument,Style,int">
-  <dt><pre><span class="Keyword">proc</span> <a href="#registerStyle%2CXlStylesDocument%2CStyle%2Cint"><span class="Identifier">registerStyle</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">;</span> <span class="Identifier">style</span><span class="Other">:</span> <a href="core/styles.html#Style"><span class="Identifier">Style</span></a><span class="Other">;</span> <span class="Identifier">xfId</span> <span class="Other">=</span> <span class="DecNumber">0</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlStylesError</span><span class="Other">,</span> <span class="Identifier">XlXmlFormatError</span><span class="Other">,</span> <span class="Identifier">XlXmlLimitError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="registerStyle,XlsxStylesDocument,Style,int">
+  <dt><pre><span class="Keyword">proc</span> <a href="#registerStyle%2CXlsxStylesDocument%2CStyle%2Cint"><span class="Identifier">registerStyle</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">;</span> <span class="Identifier">style</span><span class="Other">:</span> <a href="core/styles.html#Style"><span class="Identifier">Style</span></a><span class="Other">;</span> <span class="Identifier">xfId</span> <span class="Other">=</span> <span class="DecNumber">0</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxStylesError</span><span class="Other">,</span> <span class="Identifier">XlsxXmlFormatError</span><span class="Other">,</span> <span class="Identifier">XlsxXmlLimitError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -715,10 +715,10 @@
 
 </div>
 <div id="saveStyles-procs-all">
-  <div id="saveStyles,XlStylesDocument">
-  <dt><pre><span class="Keyword">proc</span> <a href="#saveStyles%2CXlStylesDocument"><span class="Identifier">saveStyles</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlZipLimitError</span><span class="Other">,</span> <span class="Identifier">OSError</span><span class="Other">,</span>
-    <span class="Identifier">CatchableError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">,</span> <span class="Identifier">XlCryptoPasswordError</span><span class="Other">,</span>
-    <span class="Identifier">XlCryptoFormatError</span><span class="Other">,</span> <span class="Identifier">XlCfbFormatError</span><span class="Other">,</span> <span class="Identifier">KeyError</span><span class="Other">,</span> <span class="Identifier">ValueError</span><span class="Other">,</span> <span class="Identifier">XmlError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span>
+  <div id="saveStyles,XlsxStylesDocument">
+  <dt><pre><span class="Keyword">proc</span> <a href="#saveStyles%2CXlsxStylesDocument"><span class="Identifier">saveStyles</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxZipLimitError</span><span class="Other">,</span>
+    <span class="Identifier">OSError</span><span class="Other">,</span> <span class="Identifier">CatchableError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">,</span> <span class="Identifier">XlsxCryptoPasswordError</span><span class="Other">,</span>
+    <span class="Identifier">XlsxCryptoFormatError</span><span class="Other">,</span> <span class="Identifier">XlsxCfbFormatError</span><span class="Other">,</span> <span class="Identifier">KeyError</span><span class="Other">,</span> <span class="Identifier">ValueError</span><span class="Other">,</span> <span class="Identifier">XmlError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span>
     <span class="Identifier">WriteIOEffect</span><span class="Other">,</span> <span class="Identifier">WriteDirEffect</span><span class="Other">,</span> <span class="Identifier">ReadDirEffect</span><span class="Other">,</span> <span class="Identifier">ReadIOEffect</span><span class="Other">,</span> <span class="Identifier">RootEffect</span><span class="Other">,</span>
     <span class="Identifier">ReadEnvEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
@@ -730,9 +730,9 @@
 
 </div>
 <div id="serializeStyles-procs-all">
-  <div id="serializeStyles,XlStylesDocument">
-  <dt><pre><span class="Keyword">proc</span> <a href="#serializeStyles%2CXlStylesDocument"><span class="Identifier">serializeStyles</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
-    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="serializeStyles,XlsxStylesDocument">
+  <dt><pre><span class="Keyword">proc</span> <a href="#serializeStyles%2CXlsxStylesDocument"><span class="Identifier">serializeStyles</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Serialize <tt class="docutils literal"><span class="pre"><span class="Identifier">xl</span><span class="Operator">/</span><span class="Identifier">styles</span><span class="Operator">.</span><span class="Identifier">xml</span></span></tt> for use by another package writer. Unmodified subtrees keep their original bytes through the span-based DOM.
@@ -742,9 +742,9 @@
 
 </div>
 <div id="setIndexedColors-procs-all">
-  <div id="setIndexedColors,XlStylesDocument,openArray[string]">
-  <dt><pre><span class="Keyword">proc</span> <a href="#setIndexedColors%2CXlStylesDocument%2CopenArray%5Bstring%5D"><span class="Identifier">setIndexedColors</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">;</span> <span class="Identifier">colors</span><span class="Other">:</span> <span class="Identifier">openArray</span><span class="Other">[</span><span class="Identifier">string</span><span class="Other">]</span><span class="Other">)</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlStylesError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="setIndexedColors,XlsxStylesDocument,openArray[string]">
+  <dt><pre><span class="Keyword">proc</span> <a href="#setIndexedColors%2CXlsxStylesDocument%2CopenArray%5Bstring%5D"><span class="Identifier">setIndexedColors</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">;</span> <span class="Identifier">colors</span><span class="Other">:</span> <span class="Identifier">openArray</span><span class="Other">[</span><span class="Identifier">string</span><span class="Other">]</span><span class="Other">)</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxStylesError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Replace the indexed color palette with ARGB values.
@@ -754,10 +754,10 @@
 
 </div>
 <div id="setThemeColors-procs-all">
-  <div id="setThemeColors,XlStylesDocument,openArray[tuple[string,string]]">
-  <dt><pre><span class="Keyword">proc</span> <a href="#setThemeColors%2CXlStylesDocument%2CopenArray%5Btuple%5Bstring%2Cstring%5D%5D"><span class="Identifier">setThemeColors</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">;</span>
+  <div id="setThemeColors,XlsxStylesDocument,openArray[tuple[string,string]]">
+  <dt><pre><span class="Keyword">proc</span> <a href="#setThemeColors%2CXlsxStylesDocument%2CopenArray%5Btuple%5Bstring%2Cstring%5D%5D"><span class="Identifier">setThemeColors</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">;</span>
                     <span class="Identifier">colors</span><span class="Other">:</span> <span class="Identifier">openArray</span><span class="Other">[</span><span class="Keyword">tuple</span><span class="Other">[</span><span class="Identifier">name</span><span class="Other">,</span> <span class="Identifier">rgb</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">]</span><span class="Other">]</span><span class="Other">)</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlStylesError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxStylesError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Replace selected theme color slots while preserving other theme XML.
@@ -767,9 +767,9 @@
 
 </div>
 <div id="themeColors-procs-all">
-  <div id="themeColors,XlStylesDocument">
-  <dt><pre><span class="Keyword">proc</span> <a href="#themeColors%2CXlStylesDocument"><span class="Identifier">themeColors</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#XlThemeColor"><span class="Identifier">XlThemeColor</span></a><span class="Other">]</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlStylesError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="themeColors,XlsxStylesDocument">
+  <dt><pre><span class="Keyword">proc</span> <a href="#themeColors%2CXlsxStylesDocument"><span class="Identifier">themeColors</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#XlsxThemeColor"><span class="Identifier">XlsxThemeColor</span></a><span class="Other">]</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxStylesError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Colors from the workbook theme's color scheme.
@@ -779,9 +779,9 @@
 
 </div>
 <div id="themeXml-procs-all">
-  <div id="themeXml,XlStylesDocument">
-  <dt><pre><span class="Keyword">proc</span> <a href="#themeXml%2CXlStylesDocument"><span class="Identifier">themeXml</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">KeyError</span><span class="Other">,</span> <span class="Identifier">XlZipFormatError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="themeXml,XlsxStylesDocument">
+  <dt><pre><span class="Keyword">proc</span> <a href="#themeXml%2CXlsxStylesDocument"><span class="Identifier">themeXml</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">KeyError</span><span class="Other">,</span> <span class="Identifier">XlsxZipFormatError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -792,10 +792,10 @@
 
 </div>
 <div id="updateCellXf-procs-all">
-  <div id="updateCellXf,XlStylesDocument,int,Style,int">
-  <dt><pre><span class="Keyword">proc</span> <a href="#updateCellXf%2CXlStylesDocument%2Cint%2CStyle%2Cint"><span class="Identifier">updateCellXf</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">;</span> <span class="Identifier">index</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">;</span> <span class="Identifier">style</span><span class="Other">:</span> <a href="core/styles.html#Style"><span class="Identifier">Style</span></a><span class="Other">;</span> <span class="Identifier">xfId</span> <span class="Other">=</span> <span class="DecNumber">0</span><span class="Other">)</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlXmlFormatError</span><span class="Other">,</span> <span class="Identifier">XlXmlLimitError</span><span class="Other">,</span> <span class="Identifier">XlStylesError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
-    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="updateCellXf,XlsxStylesDocument,int,Style,int">
+  <dt><pre><span class="Keyword">proc</span> <a href="#updateCellXf%2CXlsxStylesDocument%2Cint%2CStyle%2Cint"><span class="Identifier">updateCellXf</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">;</span> <span class="Identifier">index</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">;</span> <span class="Identifier">style</span><span class="Other">:</span> <a href="core/styles.html#Style"><span class="Identifier">Style</span></a><span class="Other">;</span>
+                  <span class="Identifier">xfId</span> <span class="Other">=</span> <span class="DecNumber">0</span><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxXmlFormatError</span><span class="Other">,</span> <span class="Identifier">XlsxXmlLimitError</span><span class="Other">,</span>
+                                       <span class="Identifier">XlsxStylesError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Replace <tt class="docutils literal"><span class="pre"><span class="Identifier">cellXfs</span><span class="Punctuation">[</span><span class="Identifier">index</span><span class="Punctuation">]</span></span></tt> without changing its id.
@@ -805,9 +805,9 @@
 
 </div>
 <div id="updateDxfStyle-procs-all">
-  <div id="updateDxfStyle,XlStylesDocument,int,Style">
-  <dt><pre><span class="Keyword">proc</span> <a href="#updateDxfStyle%2CXlStylesDocument%2Cint%2CStyle"><span class="Identifier">updateDxfStyle</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">;</span> <span class="Identifier">index</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">;</span> <span class="Identifier">style</span><span class="Other">:</span> <a href="core/styles.html#Style"><span class="Identifier">Style</span></a><span class="Other">)</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlXmlFormatError</span><span class="Other">,</span> <span class="Identifier">XlXmlLimitError</span><span class="Other">,</span> <span class="Identifier">XlStylesError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="updateDxfStyle,XlsxStylesDocument,int,Style">
+  <dt><pre><span class="Keyword">proc</span> <a href="#updateDxfStyle%2CXlsxStylesDocument%2Cint%2CStyle"><span class="Identifier">updateDxfStyle</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">;</span> <span class="Identifier">index</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">;</span> <span class="Identifier">style</span><span class="Other">:</span> <a href="core/styles.html#Style"><span class="Identifier">Style</span></a><span class="Other">)</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxXmlFormatError</span><span class="Other">,</span> <span class="Identifier">XlsxXmlLimitError</span><span class="Other">,</span> <span class="Identifier">XlsxStylesError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -818,9 +818,9 @@
 
 </div>
 <div id="xfs-procs-all">
-  <div id="xfs,XlStylesDocument">
-  <dt><pre><span class="Keyword">proc</span> <a href="#xfs%2CXlStylesDocument"><span class="Identifier">xfs</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlStylesDocument"><span class="Identifier">XlStylesDocument</span></a><span class="Other">;</span> <span class="Identifier">named</span> <span class="Other">=</span> <span class="Identifier">false</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#XlXfInfo"><span class="Identifier">XlXfInfo</span></a><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
-    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="xfs,XlsxStylesDocument">
+  <dt><pre><span class="Keyword">proc</span> <a href="#xfs%2CXlsxStylesDocument"><span class="Identifier">xfs</span></a><span class="Other">(</span><span class="Identifier">document</span><span class="Other">:</span> <a href="#XlsxStylesDocument"><span class="Identifier">XlsxStylesDocument</span></a><span class="Other">;</span> <span class="Identifier">named</span> <span class="Other">=</span> <span class="Identifier">false</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#XlsxXfInfo"><span class="Identifier">XlsxXfInfo</span></a><span class="Other">]</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Return <tt class="docutils literal"><span class="pre"><span class="Identifier">cellXfs</span></span></tt> records, or <tt class="docutils literal"><span class="pre"><span class="Identifier">cellStyleXfs</span></span></tt> records when <tt class="docutils literal"><span class="pre"><span class="Identifier">named</span></span></tt> is true.
@@ -845,7 +845,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-07 21:32:24 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-08 13:22:33 UTC</small>
       </div>
     </div>
   </div>

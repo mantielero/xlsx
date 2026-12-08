@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -13,7 +13,7 @@
 ## buffer. Slices are valid until the next call to `next` or `addChunk`.
 ##
 ## Input is UTF-8. A UTF-8 BOM is skipped; UTF-16 and UTF-32 BOMs raise
-## `XlXmlFormatError`. Prefixes are resolved once at the root element and
+## `XlsxXmlFormatError`. Prefixes are resolved once at the root element and
 ## compared by local name, so `x:row` and `row` behave identically. Both
 ## Transitional and Strict OOXML namespace URIs are accepted.
 
@@ -33,16 +33,16 @@ runnableExamples:
   doAssert depth == 0
 
 type
-  XlXmlError* = object of CatchableError
+  XlsxXmlError* = object of CatchableError
     ## Base error for malformed XML input.
 
-  XlXmlFormatError* = object of XlXmlError
+  XlsxXmlFormatError* = object of XlsxXmlError
     ## The input is not well-formed or uses an unsupported encoding.
 
-  XlXmlLimitError* = object of XlXmlError
+  XlsxXmlLimitError* = object of XlsxXmlError
     ## A configured tokenizer limit was exceeded.
 
-  XlXmlLimits* = object
+  XlsxXmlLimits* = object
     ## Conservative resource limits for untrusted XML.
     maxDepth*: int = 256
     maxAttributes*: int = 1024
@@ -50,22 +50,22 @@ type
     maxEntities*: int = 100000
     maxBuffer*: int = 64 * 1024 * 1024
 
-  XlSlice* = object
+  XlsxSlice* = object
     ## Borrowed bytes; valid until the tokenizer is advanced again.
     data*: ptr UncheckedArray[byte]
     len*: int
 
-  XlXmlAttr* = object
-    name*: XlSlice
+  XlsxXmlAttr* = object
+    name*: XlsxSlice
       ## Qualified attribute name, e.g. `r:id`.
-    localName*: XlSlice
+    localName*: XlsxSlice
       ## Name without its prefix.
-    value*: XlSlice
+    value*: XlsxSlice
       ## Decoded value.
     ownedValue: string
       ## Stable storage when decoding needed a private buffer.
 
-  XlXmlTokenKind* = enum
+  XlsxXmlTokenKind* = enum
     xtStart
     xtEnd
     xtText
@@ -75,66 +75,66 @@ type
     xtNeedMore
     xtEof
 
-  XlXmlToken* = object
-    kind*: XlXmlTokenKind
-    name*: XlSlice
-    localName*: XlSlice
-    prefix*: XlSlice
-    attrs*: seq[XlXmlAttr]
-    text*: XlSlice
+  XlsxXmlToken* = object
+    kind*: XlsxXmlTokenKind
+    name*: XlsxSlice
+    localName*: XlsxSlice
+    prefix*: XlsxSlice
+    attrs*: seq[XlsxXmlAttr]
+    text*: XlsxSlice
     selfClosing*: bool
     syntheticEnd*: bool
       ## True for the generated `xtEnd` of a self-closing start tag.
     isStrict*: bool
 
-  XlXmlTokenizer* = ref object
+  XlsxXmlTokenizer* = ref object
     buffer: string
     pos: int
     baseOffset: int
       ## Bytes removed from the front of `buffer` by BOM stripping or `compact`.
     validated: bool
     final: bool
-    limits: XlXmlLimits
+    limits: XlsxXmlLimits
     decoded: string
     namespaces: Table[string, string]
     strict: bool
     depth: int
     entityCount: int
-    pendingEnd: XlSlice
+    pendingEnd: XlsxSlice
     hasPendingEnd: bool
     compactThreshold: int
 
-proc defaultXmlLimits*(): XlXmlLimits {.inline.} = XlXmlLimits()
+proc defaultXmlLimits*(): XlsxXmlLimits {.inline.} = XlsxXmlLimits()
 
 proc failXml(message: string) {.noreturn.} =
-  raise newException(XlXmlFormatError, message)
+  raise newException(XlsxXmlFormatError, message)
 
 proc failLimit(message: string) {.noreturn.} =
-  raise newException(XlXmlLimitError, message)
+  raise newException(XlsxXmlLimitError, message)
 
-proc newXmlTokenizer*(limits = defaultXmlLimits()): XlXmlTokenizer =
+proc newXmlTokenizer*(limits = defaultXmlLimits()): XlsxXmlTokenizer =
   ## Create an empty tokenizer. Feed it with `addChunk`.
-  result = XlXmlTokenizer(limits: limits, compactThreshold: 64 * 1024)
+  result = XlsxXmlTokenizer(limits: limits, compactThreshold: 64 * 1024)
 
-proc position*(t: XlXmlTokenizer): int {.inline.} =
+proc position*(t: XlsxXmlTokenizer): int {.inline.} =
   ## Offset just after the last event consumed.
   t.pos
 
-proc sliceOffset*(t: XlXmlTokenizer, slice: XlSlice): int =
+proc sliceOffset*(t: XlsxXmlTokenizer, slice: XlsxSlice): int =
   ## Offset of `slice` inside the tokenizer buffer, for span-based DOMs.
   if slice.len == 0 or t.buffer.len == 0:
     return 0
   int(cast[uint](slice.data) - cast[uint](t.buffer[0].addr))
 
-proc absolutePosition*(t: XlXmlTokenizer): int =
+proc absolutePosition*(t: XlsxXmlTokenizer): int =
   ## Offset just after the last consumed event in the complete input stream.
   t.baseOffset + t.pos
 
-proc sliceAbsoluteOffset*(t: XlXmlTokenizer, slice: XlSlice): int =
+proc sliceAbsoluteOffset*(t: XlsxXmlTokenizer, slice: XlsxSlice): int =
   ## Offset of `slice` in the complete input stream, across chunk compaction.
   t.baseOffset + t.sliceOffset(slice)
 
-proc tagStartOffset*(t: XlXmlTokenizer, slice: XlSlice): int =
+proc tagStartOffset*(t: XlsxXmlTokenizer, slice: XlsxSlice): int =
   ## Absolute offset of the `<` that opens the tag whose name is `slice`.
   ## `slice` must come from a token name, not from decoded text.
   if slice.len == 0 or t.buffer.len == 0:
@@ -146,19 +146,19 @@ proc tagStartOffset*(t: XlXmlTokenizer, slice: XlSlice): int =
     failXml("tag name has no opening bracket")
   t.baseOffset + offset
 
-proc sliceString*(slice: XlSlice): string =
+proc sliceString*(slice: XlsxSlice): string =
   ## Copy a slice into a `string` for logging or value conversion.
   result = newString(slice.len)
   if slice.len > 0:
     copyMem(result[0].addr, slice.data, slice.len)
 
-proc sliceAt(buffer: string, start, length: int): XlSlice =
-  XlSlice(data: cast[ptr UncheckedArray[byte]](buffer[start].addr), len: length)
+proc sliceAt(buffer: string, start, length: int): XlsxSlice =
+  XlsxSlice(data: cast[ptr UncheckedArray[byte]](buffer[start].addr), len: length)
 
-proc byteAt(t: XlXmlTokenizer, index: int): byte =
+proc byteAt(t: XlsxXmlTokenizer, index: int): byte =
   byte(t.buffer[index])
 
-proc startsWithAt(t: XlXmlTokenizer, index: int, value: string): bool =
+proc startsWithAt(t: XlsxXmlTokenizer, index: int, value: string): bool =
   if index + value.len > t.buffer.len:
     return false
   for i, c in value:
@@ -175,18 +175,18 @@ proc isNameStart(b: byte): bool {.inline.} =
 proc isNameChar(b: byte): bool {.inline.} =
   isNameStart(b) or (b >= byte('0') and b <= byte('9')) or b == byte('.') or b == byte('-')
 
-proc splitName(slice: XlSlice): tuple[prefix, local: XlSlice] =
+proc splitName(slice: XlsxSlice): tuple[prefix, local: XlsxSlice] =
   for i in 0 ..< slice.len:
     if slice.data[i] == byte(':'):
-      result.prefix = XlSlice(data: slice.data, len: i)
-      result.local = XlSlice(data: cast[ptr UncheckedArray[byte]](slice.data[i + 1].addr), len: slice.len - i - 1)
+      result.prefix = XlsxSlice(data: slice.data, len: i)
+      result.local = XlsxSlice(data: cast[ptr UncheckedArray[byte]](slice.data[i + 1].addr), len: slice.len - i - 1)
       return
   result.local = slice
 
-proc addDecoded(t: XlXmlTokenizer, b: byte) =
+proc addDecoded(t: XlsxXmlTokenizer, b: byte) =
   t.decoded.add char(b)
 
-proc appendCodepoint(t: XlXmlTokenizer, value: uint32) =
+proc appendCodepoint(t: XlsxXmlTokenizer, value: uint32) =
   if value > 0x10ffff'u32:
     failXml("character reference is out of range")
   if value >= 0xd800'u32 and value <= 0xdfff'u32:
@@ -206,7 +206,7 @@ proc appendCodepoint(t: XlXmlTokenizer, value: uint32) =
   else:
     addDecoded t, byte(value)
 
-proc decodeHex(t: XlXmlTokenizer, slice: XlSlice, start: int, hex: bool): int =
+proc decodeHex(t: XlsxXmlTokenizer, slice: XlsxSlice, start: int, hex: bool): int =
   var value = 0'u32
   var i = start
   while i < slice.len:
@@ -223,7 +223,7 @@ proc decodeHex(t: XlXmlTokenizer, slice: XlSlice, start: int, hex: bool): int =
   t.appendCodepoint(value)
   result = i
 
-proc ooxmlEscape(slice: XlSlice, at: int): tuple[ok: bool, value: uint32, next: int] =
+proc ooxmlEscape(slice: XlsxSlice, at: int): tuple[ok: bool, value: uint32, next: int] =
   ## Parse `_xHHHH_` at `at`, without allocating a string.
   result = (false, 0, at)
   if at + 6 >= slice.len or slice.data[at] != byte('_') or
@@ -240,13 +240,13 @@ proc ooxmlEscape(slice: XlSlice, at: int): tuple[ok: bool, value: uint32, next: 
     value = (value shl 4) or uint32(digit)
   result = (true, value, at + 7)
 
-proc decodedSlice(t: XlXmlTokenizer): XlSlice =
+proc decodedSlice(t: XlsxXmlTokenizer): XlsxSlice =
   if t.decoded.len == 0:
-    return XlSlice(len: 0)
-  XlSlice(data: cast[ptr UncheckedArray[byte]](t.decoded[0].addr),
+    return XlsxSlice(len: 0)
+  XlsxSlice(data: cast[ptr UncheckedArray[byte]](t.decoded[0].addr),
           len: t.decoded.len)
 
-proc decodeSlice(t: XlXmlTokenizer, slice: XlSlice): XlSlice =
+proc decodeSlice(t: XlsxXmlTokenizer, slice: XlsxSlice): XlsxSlice =
   ## Decode entities and `_xHHHH_` escapes only when they are present, and
   ## apply the XML 1.0 end-of-line rule to literal CR and CRLF. Character
   ## references such as `&#13;` are not end-of-line normalized.
@@ -282,7 +282,7 @@ proc decodeSlice(t: XlXmlTokenizer, slice: XlSlice): XlSlice =
         inc endPos
       if endPos >= slice.len or slice.data[endPos] != byte(';'):
         failXml("unterminated XML entity")
-      let name = XlSlice(data: cast[ptr UncheckedArray[byte]](slice.data[i + 1].addr),
+      let name = XlsxSlice(data: cast[ptr UncheckedArray[byte]](slice.data[i + 1].addr),
                          len: endPos - i - 1)
       case sliceString(name)
       of "amp": addDecoded t, byte('&')
@@ -319,7 +319,7 @@ proc decodeSlice(t: XlXmlTokenizer, slice: XlSlice): XlSlice =
         inc i
   result = t.decodedSlice()
 
-proc normalizeEol(t: XlXmlTokenizer, slice: XlSlice): XlSlice =
+proc normalizeEol(t: XlsxXmlTokenizer, slice: XlsxSlice): XlsxSlice =
   ## Apply the XML 1.0 end-of-line rule to raw slices used by CDATA nodes.
   for i in 0 ..< slice.len:
     if slice.data[i] != byte('\r'):
@@ -338,14 +338,14 @@ proc normalizeEol(t: XlXmlTokenizer, slice: XlSlice): XlSlice =
     return t.decodedSlice()
   slice
 
-proc compact(t: XlXmlTokenizer) =
+proc compact(t: XlsxXmlTokenizer) =
   if t.pos == 0 or t.pos < t.compactThreshold:
     return
   inc t.baseOffset, t.pos
   t.buffer = t.buffer[t.pos .. ^1]
   t.pos = 0
 
-proc addChunk*(t: XlXmlTokenizer, data: openArray[byte], final = false) =
+proc addChunk*(t: XlsxXmlTokenizer, data: openArray[byte], final = false) =
   ## Append a chunk of XML bytes. Call with `final = true` at end of input.
   if t.final:
     failXml("cannot add data after the final chunk")
@@ -359,14 +359,14 @@ proc addChunk*(t: XlXmlTokenizer, data: openArray[byte], final = false) =
     t.buffer.add chunk
   t.final = final
 
-proc addChunk*(t: XlXmlTokenizer, data: string, final = false) =
+proc addChunk*(t: XlsxXmlTokenizer, data: string, final = false) =
   ## Append a chunk of XML bytes from a string.
   if data.len == 0:
     t.addChunk([], final)
   else:
     t.addChunk(data.toOpenArrayByte(0, data.len - 1), final)
 
-proc validateEncoding(t: XlXmlTokenizer) =
+proc validateEncoding(t: XlsxXmlTokenizer) =
   if t.validated:
     return
   if t.buffer.len >= 4 and t.buffer[0] == '\x00' and t.buffer[1] == '\x00' and
@@ -388,25 +388,25 @@ proc validateEncoding(t: XlXmlTokenizer) =
   if t.buffer.len >= 3 or t.final:
     t.validated = true
 
-proc skipSpace(t: XlXmlTokenizer) =
+proc skipSpace(t: XlsxXmlTokenizer) =
   while t.pos < t.buffer.len and isSpace(t.byteAt(t.pos)):
     inc t.pos
 
-proc parseName(t: XlXmlTokenizer, start: int): int =
+proc parseName(t: XlsxXmlTokenizer, start: int): int =
   if start >= t.buffer.len:
     if t.final:
       failXml("expected an XML name at position " & $start)
-    raise newException(XlXmlLimitError, "incomplete XML name")
+    raise newException(XlsxXmlLimitError, "incomplete XML name")
   if not isNameStart(t.byteAt(start)):
     failXml("expected an XML name at position " & $start)
   var pos = start
   while pos < t.buffer.len and isNameChar(t.byteAt(pos)):
     inc pos
   if pos == t.buffer.len and not t.final:
-    raise newException(XlXmlLimitError, "incomplete XML name")
+    raise newException(XlsxXmlLimitError, "incomplete XML name")
   result = pos
 
-proc findSequence(t: XlXmlTokenizer, start: int, value: string): int =
+proc findSequence(t: XlsxXmlTokenizer, start: int, value: string): int =
   var pos = start
   while pos + value.len <= t.buffer.len:
     if t.startsWithAt(pos, value):
@@ -416,7 +416,7 @@ proc findSequence(t: XlXmlTokenizer, start: int, value: string): int =
     failXml("unterminated XML construct: " & value)
   -1
 
-proc parseAttributes(t: XlXmlTokenizer, token: var XlXmlToken): bool =
+proc parseAttributes(t: XlsxXmlTokenizer, token: var XlsxXmlToken): bool =
   ## Parse attributes. Returns false when the input is incomplete.
   var pos = t.pos
   while true:
@@ -441,7 +441,7 @@ proc parseAttributes(t: XlXmlTokenizer, token: var XlXmlToken): bool =
     let nameEnd =
       try:
         t.parseName(nameStart)
-      except XlXmlLimitError:
+      except XlsxXmlLimitError:
         return false
     t.pos = nameEnd
     var nameSlice = sliceAt(t.buffer, nameStart, nameEnd - nameStart)
@@ -485,7 +485,7 @@ proc parseAttributes(t: XlXmlTokenizer, token: var XlXmlToken): bool =
         decoded.data = nil
         decoded.len = 0
     let split = splitName(nameSlice)
-    token.attrs.add XlXmlAttr(name: nameSlice, localName: split.local,
+    token.attrs.add XlsxXmlAttr(name: nameSlice, localName: split.local,
                               value: decoded, ownedValue: ownedValue)
 
     let lowered = sliceString(split.local)
@@ -495,7 +495,7 @@ proc parseAttributes(t: XlXmlTokenizer, token: var XlXmlToken): bool =
       t.namespaces[sliceString(split.local)] = sliceString(decoded)
     pos = t.pos
 
-proc registerNamespaces(t: XlXmlTokenizer, token: var XlXmlToken) =
+proc registerNamespaces(t: XlsxXmlTokenizer, token: var XlsxXmlToken) =
   for attr in token.attrs:
     let key = sliceString(attr.name)
     if key == "xmlns":
@@ -507,13 +507,13 @@ proc registerNamespaces(t: XlXmlTokenizer, token: var XlXmlToken) =
       t.strict = true
   token.isStrict = t.strict
 
-proc next*(t: XlXmlTokenizer): XlXmlToken =
+proc next*(t: XlsxXmlTokenizer): XlsxXmlToken =
   ## Return the next event. `xtNeedMore` means call `addChunk` and retry.
-  result = XlXmlToken(kind: xtEof)
+  result = XlsxXmlToken(kind: xtEof)
   t.validateEncoding()
   if t.hasPendingEnd:
     t.hasPendingEnd = false
-    result = XlXmlToken(kind: xtEnd, name: t.pendingEnd,
+    result = XlsxXmlToken(kind: xtEnd, name: t.pendingEnd,
                         localName: splitName(t.pendingEnd).local,
                         syntheticEnd: true)
     dec t.depth
@@ -534,7 +534,7 @@ proc next*(t: XlXmlTokenizer): XlXmlToken =
       t.pos = eventStart
       result.kind = xtNeedMore
       return
-    result = XlXmlToken(kind: xtText,
+    result = XlsxXmlToken(kind: xtText,
       text: t.decodeSlice(sliceAt(t.buffer, textStart, t.pos - textStart)))
     return
 
@@ -544,7 +544,7 @@ proc next*(t: XlXmlTokenizer): XlXmlToken =
       t.pos = eventStart
       result.kind = xtNeedMore
       return
-    result = XlXmlToken(kind: xtComment,
+    result = XlsxXmlToken(kind: xtComment,
       text: sliceAt(t.buffer, t.pos + 4, endPos - t.pos - 4))
     t.pos = endPos + 3
     return
@@ -555,7 +555,7 @@ proc next*(t: XlXmlTokenizer): XlXmlToken =
       t.pos = eventStart
       result.kind = xtNeedMore
       return
-    result = XlXmlToken(kind: xtCData,
+    result = XlsxXmlToken(kind: xtCData,
       text: t.normalizeEol(sliceAt(t.buffer, t.pos + 9, endPos - t.pos - 9)))
     t.pos = endPos + 3
     return
@@ -566,7 +566,7 @@ proc next*(t: XlXmlTokenizer): XlXmlToken =
       t.pos = eventStart
       result.kind = xtNeedMore
       return
-    result = XlXmlToken(kind: xtPi,
+    result = XlsxXmlToken(kind: xtPi,
       text: sliceAt(t.buffer, t.pos + 2, endPos - t.pos - 2))
     t.pos = endPos + 2
     return
@@ -588,7 +588,7 @@ proc next*(t: XlXmlTokenizer): XlXmlToken =
     var nameEnd: int
     try:
       nameEnd = t.parseName(nameStart)
-    except XlXmlLimitError:
+    except XlsxXmlLimitError:
       t.pos = eventStart
       result.kind = xtNeedMore
       return
@@ -610,7 +610,7 @@ proc next*(t: XlXmlTokenizer): XlXmlToken =
     dec t.depth
     if t.depth < 0:
       failXml("unbalanced closing tag")
-    result = XlXmlToken(kind: xtEnd, name: name, localName: splitName(name).local,
+    result = XlsxXmlToken(kind: xtEnd, name: name, localName: splitName(name).local,
                         isStrict: t.strict)
     return
 
@@ -619,7 +619,7 @@ proc next*(t: XlXmlTokenizer): XlXmlToken =
   var nameEnd: int
   try:
     nameEnd = t.parseName(nameStart)
-  except XlXmlLimitError:
+  except XlsxXmlLimitError:
     t.pos = eventStart
     result.kind = xtNeedMore
     return
@@ -629,7 +629,7 @@ proc next*(t: XlXmlTokenizer): XlXmlToken =
     return
   let name = sliceAt(t.buffer, nameStart, nameEnd - nameStart)
   t.pos = nameEnd
-  result = XlXmlToken(kind: xtStart, name: name, isStrict: t.strict)
+  result = XlsxXmlToken(kind: xtStart, name: name, isStrict: t.strict)
   let split = splitName(name)
   result.prefix = split.prefix
   result.localName = split.local

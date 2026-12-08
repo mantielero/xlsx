@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -19,7 +19,7 @@ import std/[algorithm, math, os, sequtils, strutils, tables]
 import ../src/xlsx/reader
 
 type
-  XlCliResult* = object
+  XlsxCliResult* = object
     ## Output and process status of one CLI command.
     text*: string
       ## Text written to stdout.
@@ -84,7 +84,7 @@ proc positionalArgs(args: seq[string]): seq[string] =
       result.add args[index]
       inc index
 
-proc selectSheet(reader: XlReader, selector: string): XlStreamSheet =
+proc selectSheet(reader: XlsxReader, selector: string): XlsxStreamSheet =
   ## Select a worksheet by one-based index or by exact name.
   if selector.len == 0:
     return reader.sheet(0)
@@ -167,7 +167,7 @@ proc csvText*(path: string, selector = ""): string =
       result.add "\n"
       nextRow = row.index + 1
 
-proc snapshot(cell: XlStreamCell): string =
+proc snapshot(cell: XlsxStreamCell): string =
   ## Compact representation of a cell used by `diff`.
   result = $cell.kind & ":" & cell.value
   if cell.formula.len > 0:
@@ -184,7 +184,7 @@ proc cellMap(path: string): Table[string, string] =
           continue
         result[$sheet.index & "!" & cell.reference] = snapshot(cell)
 
-proc diffText*(leftPath, rightPath: string): XlCliResult =
+proc diffText*(leftPath, rightPath: string): XlsxCliResult =
   ## Compare cell values and formulas in workbook order.
   let left = cellMap(leftPath)
   let right = cellMap(rightPath)
@@ -205,7 +205,7 @@ proc diffText*(leftPath, rightPath: string): XlCliResult =
   if result.code == 0:
     result.text = "identical\n"
 
-proc validateText*(path: string): XlCliResult =
+proc validateText*(path: string): XlsxCliResult =
   ## Read every cell and report structural or numeric problems.
   var cells = 0
   var sheets = 0

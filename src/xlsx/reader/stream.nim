@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -11,7 +11,7 @@
 ## `rows` yields one row at a time with typed cells, including empty
 ## placeholders for gaps inside and between rows. Shared strings can be kept in
 ## memory, decoded lazily from indexed spans, or indexed from a memory-mapped
-## temporary file with `XlReaderOptions`. Worksheets also expose workbook and
+## temporary file with `XlsxReaderOptions`. Worksheets also expose workbook and
 ## worksheet metadata (visibility, dimension, merges, hidden rows and columns,
 ## outlines, sheet views, panes, autoFilters, page settings, print areas,
 ## defined names, tables, legacy notes and image geometry),
@@ -34,7 +34,7 @@ const
   ChunkSize = 64 * 1024
 
 type
-  XlSharedStringMode* = enum
+  XlsxSharedStringMode* = enum
     ## Storage strategy for `sharedStrings.xml`.
     ssmMemory
       ## Decode all shared strings eagerly into memory (default).
@@ -43,9 +43,9 @@ type
     ssmMmap
       ## Inflate the part to a temporary file and map it on demand.
 
-  XlReaderOptions* = object
+  XlsxReaderOptions* = object
     ## Options for `openReader`.
-    sharedStrings*: XlSharedStringMode = ssmMemory
+    sharedStrings*: XlsxSharedStringMode = ssmMemory
       ## How shared strings are stored and decoded.
     tempDir*: string = ""
       ## Directory for the mmap mode's temporary file; empty means the system
@@ -54,19 +54,19 @@ type
       ## Collect dimension, column and merge metadata in an initial bounded pass.
       ## Set to false when only rows are consumed.
     readImageData*: bool = false
-      ## Load related image bytes into `XlImage.data`. Metadata is always read;
+      ## Load related image bytes into `XlsxImage.data`. Metadata is always read;
       ## bytes are opt-in so image-heavy workbooks stay bounded by default.
     readChartData*: bool = false
-      ## Load raw chart XML into `XlChart.data`. Chart metadata is always read;
+      ## Load raw chart XML into `XlsxChart.data`. Chart metadata is always read;
       ## keeping the XML opt-in bounds memory for chart-heavy workbooks.
     readDocumentProperties*: bool = true
       ## Read `docProps/core.xml`, `app.xml` and `custom.xml` into
-      ## `XlReader.properties`; disable when only cell data is needed.
+      ## `XlsxReader.properties`; disable when only cell data is needed.
     password*: string = ""
       ## Password for MS-OFFCRYPTO Agile encrypted packages. Empty means no
-      ## password; encrypted files without a password raise `XlCryptoPasswordError`.
+      ## password; encrypted files without a password raise `XlsxCryptoPasswordError`.
 
-  XlStreamCellType* = enum
+  XlsxStreamCellType* = enum
     ## Typed value of a streamed cell.
     sctEmpty
     sctSharedString
@@ -77,20 +77,20 @@ type
     sctDate
     sctNumber
 
-  XlStreamFormulaType* = enum
+  XlsxStreamFormulaType* = enum
     ## Kind of formula attached to a streamed cell.
     sftNone
     sftNormal
     sftShared
     sftArray
 
-  XlSheetVisibility* = enum
+  XlsxSheetVisibility* = enum
     ## Visibility of a worksheet in the workbook.
     svVisible
     svHidden
     svVeryHidden
 
-  XlCellRange* = object
+  XlsxCellRange* = object
     ## Rectangular A1 range with zero-based, inclusive bounds.
     reference*: string = ""
       ## Original A1 reference, possibly with absolute `$` markers.
@@ -103,7 +103,7 @@ type
     lastCol*: int = -1
       ## Right column.
 
-  XlColumnRange* = object
+  XlsxColumnRange* = object
     ## A contiguous `<col>` definition from a worksheet.
     first*: int = -1
       ## Zero-based first column.
@@ -118,7 +118,7 @@ type
     collapsed*: bool = false
       ## Whether the outline group is collapsed.
 
-  XlOutlinePr* = object
+  XlsxOutlinePr* = object
     ## Typed `<sheetPr><outlinePr>` settings.
     summaryBelow*: bool = true
       ## Show outline summaries below details.
@@ -127,7 +127,7 @@ type
     applyStyles*: bool = false
       ## Apply outline styles to summary rows and columns.
 
-  XlSheetFormatPr* = object
+  XlsxSheetFormatPr* = object
     ## Typed `<sheetFormatPr>` settings.
     defaultRowHeight*: float = -1
       ## Default row height in points, or -1 when unspecified.
@@ -136,7 +136,7 @@ type
     outlineLevelCol*: int = -1
       ## Maximum column outline level, or -1 when unspecified.
 
-  XlPrintOptions* = object
+  XlsxPrintOptions* = object
     ## Typed `<printOptions>` settings.
     headings*: bool = false
     gridLines*: bool = false
@@ -144,7 +144,7 @@ type
     horizontalCentered*: bool = false
     verticalCentered*: bool = false
 
-  XlPageMargins* = object
+  XlsxPageMargins* = object
     ## Typed `<pageMargins>` settings in inches; -1 means unspecified.
     left*: float = -1
     right*: float = -1
@@ -153,21 +153,21 @@ type
     header*: float = -1
     footer*: float = -1
 
-  XlOrientation* = enum
+  XlsxOrientation* = enum
     ## Page orientation. `xoUnspecified` means the attribute was absent.
     xoUnspecified
     xoDefault
     xoPortrait
     xoLandscape
 
-  XlPageOrder* = enum
+  XlsxPageOrder* = enum
     ## Order in which pages are numbered. `xpoUnspecified` means the
     ## attribute was absent.
     xpoUnspecified
     xpoDownThenOver
     xpoOverThenDown
 
-  XlPageSetup* = object
+  XlsxPageSetup* = object
     ## Typed `<pageSetup>` settings; negative integers mean unspecified.
     paperSize*: int = -1
     scale*: int = -1
@@ -177,8 +177,8 @@ type
     horizontalDpi*: int = -1
     verticalDpi*: int = -1
     copies*: int = -1
-    orientation*: XlOrientation = xoUnspecified
-    pageOrder*: XlPageOrder = xpoUnspecified
+    orientation*: XlsxOrientation = xoUnspecified
+    pageOrder*: XlsxPageOrder = xpoUnspecified
     blackAndWhite*: bool = false
     draft*: bool = false
     useFirstPageNumber*: bool = false
@@ -189,7 +189,7 @@ type
     relationshipId*: string
       ## Opaque `r:id` pointing at printer settings, when present.
 
-  XlHeaderFooter* = object
+  XlsxHeaderFooter* = object
     ## Typed `<headerFooter>` settings and decoded header/footer codes.
     differentFirst*: bool = false
     differentOddEven*: bool = false
@@ -202,14 +202,14 @@ type
     firstHeader*: string
     firstFooter*: string
 
-  XlPrintArea* = object
+  XlsxPrintArea* = object
     ## Typed view of a sheet-scoped `_xlnm.Print_Area` defined name.
     value*: string
       ## Decoded defined-name text, kept for an exact round trip.
-    ranges*: seq[XlCellRange]
+    ranges*: seq[XlsxCellRange]
       ## Print ranges parsed from `value`.
 
-  XlPrintTitles* = object
+  XlsxPrintTitles* = object
     ## Typed view of a sheet-scoped `_xlnm.Print_Titles` defined name.
     value*: string
       ## Decoded defined-name text, kept for an exact round trip.
@@ -218,7 +218,7 @@ type
     columns*: seq[string]
       ## Absolute whole-column references such as `$A:$C`.
 
-  XlPaneState* = enum
+  XlsxPaneState* = enum
     ## Value of the `<pane state>` attribute.
     xpsNone
       ## No `<pane>` element was present.
@@ -229,14 +229,14 @@ type
     xpsFrozenSplit
       ## A frozen split with a non-default active pane.
 
-  XlPanePosition* = enum
+  XlsxPanePosition* = enum
     ## Named pane targeted by `<pane activePane>` or `<selection pane>`.
     xppTopLeft
     xppTopRight
     xppBottomLeft
     xppBottomRight
 
-  XlPane* = object
+  XlsxPane* = object
     ## A `<pane>` child of `<sheetView>`.
     xSplit*: float = -1
       ## Horizontal split position, or -1 when not specified.
@@ -244,14 +244,14 @@ type
       ## Vertical split position, or -1 when not specified.
     topLeftCell*: string
       ## First visible cell of the active pane.
-    activePane*: XlPanePosition = xppTopLeft
+    activePane*: XlsxPanePosition = xppTopLeft
       ## Pane that is active when the sheet opens.
-    state*: XlPaneState = xpsNone
+    state*: XlsxPaneState = xpsNone
       ## Freeze or split mode.
 
-  XlSelection* = object
+  XlsxSelection* = object
     ## A `<selection>` child of `<sheetView>`.
-    pane*: XlPanePosition = xppTopLeft
+    pane*: XlsxPanePosition = xppTopLeft
       ## Pane described by this selection.
     hasPane*: bool = false
       ## Whether the `pane` attribute was present.
@@ -260,7 +260,7 @@ type
     sqref*: string
       ## Selected range.
 
-  XlSheetView* = object
+  XlsxSheetView* = object
     ## A worksheet `<sheetView>` and its typed pane metadata.
     workbookViewId*: int = -1
       ## Index of the owning workbook view.
@@ -281,12 +281,12 @@ type
     zoomScaleNormal*: int = -1
     zoomScaleSheetLayoutView*: int = -1
     zoomScalePageLayoutView*: int = -1
-    pane*: XlPane
+    pane*: XlsxPane
       ## Empty pane when the view has no `<pane>` child.
-    selections*: seq[XlSelection]
+    selections*: seq[XlsxSelection]
       ## Selections declared for this view.
 
-  XlFilterOperator* = enum
+  XlsxFilterOperator* = enum
     ## Operator of a `<customFilter>` record.
     xfoEqual
     xfoNotEqual
@@ -295,37 +295,37 @@ type
     xfoGreaterThanOrEqual
     xfoLessThanOrEqual
 
-  XlCustomFilter* = object
+  XlsxCustomFilter* = object
     ## One `<customFilter>` condition.
-    operator*: XlFilterOperator = xfoEqual
+    operator*: XlsxFilterOperator = xfoEqual
     value*: string
       ## Operand from the `val` attribute.
 
-  XlFilterValues* = object
+  XlsxFilterValues* = object
     ## Explicit values from `<filters>`.
     blank*: bool = false
       ## Whether blank cells pass the filter.
     values*: seq[string]
       ## Values from `<filter val="..."/>` children.
 
-  XlCustomFilters* = object
+  XlsxCustomFilters* = object
     ## Conditions from `<customFilters>`.
     useAnd*: bool = false
       ## Whether the two conditions are joined with AND instead of OR.
-    filters*: seq[XlCustomFilter]
+    filters*: seq[XlsxCustomFilter]
       ## One or two conditions.
 
-  XlFilterColumn* = object
+  XlsxFilterColumn* = object
     ## A `<filterColumn>` record within a worksheet autoFilter.
     colId*: int = -1
       ## Zero-based column offset from the first column of the filter range.
     hiddenButton*: bool = false
     showButton*: bool = true
-    filters*: XlFilterValues
+    filters*: XlsxFilterValues
       ## Explicit filter values.
     hasFilters*: bool = false
       ## Whether a `<filters>` element was present.
-    customFilters*: XlCustomFilters
+    customFilters*: XlsxCustomFilters
       ## Custom comparison conditions.
     hasCustomFilters*: bool = false
       ## Whether a `<customFilters>` element was present.
@@ -336,19 +336,19 @@ type
     hasExtensions*: bool = false
       ## Whether a nested `<extLst>` was present.
 
-  XlAutoFilter* = object
+  XlsxAutoFilter* = object
     ## A worksheet `<autoFilter>` and its typed filter columns.
-    range*: XlCellRange
+    range*: XlsxCellRange
       ## Filter range.
     disableFilter*: bool = false
-    columns*: seq[XlFilterColumn]
+    columns*: seq[XlsxFilterColumn]
     hasExtensions*: bool = false
       ## Whether a sheet-level `<extLst>` was present.
     extensionXml*: string
       ## Caller-supplied raw `<extLst>` fragment for the writer; readers only
       ## report `hasExtensions` because tokens do not preserve raw markup.
 
-  XlDataValidationType* = enum
+  XlsxDataValidationType* = enum
     ## Value constraint of a `<dataValidation>` rule.
     xdvNone
     xdvWhole
@@ -359,7 +359,7 @@ type
     xdvList
     xdvCustom
 
-  XlDataValidationOperator* = enum
+  XlsxDataValidationOperator* = enum
     ## Comparison operator of a `<dataValidation>` rule.
     xdvoNone
     xdvoBetween
@@ -371,18 +371,18 @@ type
     xdvoGreaterThanOrEqual
     xdvoLessThanOrEqual
 
-  XlDataValidationErrorStyle* = enum
+  XlsxDataValidationErrorStyle* = enum
     ## Icon shown when an invalid value is entered.
     xdveStop
     xdveWarning
     xdveInformation
 
-  XlDataValidation* = object
+  XlsxDataValidation* = object
     ## A worksheet `<dataValidation>` rule.
     sqref*: string
       ## Comma-separated A1 cell ranges the rule applies to.
-    kind*: XlDataValidationType = xdvNone
-    operator*: XlDataValidationOperator = xdvoNone
+    kind*: XlsxDataValidationType = xdvNone
+    operator*: XlsxDataValidationOperator = xdvoNone
     allowBlank*: bool = false
     showDropDown*: bool = false
       ## Raw OOXML flag; `1` suppresses the in-cell dropdown.
@@ -392,7 +392,7 @@ type
     prompt*: string
     errorTitle*: string
     error*: string
-    errorStyle*: XlDataValidationErrorStyle = xdveStop
+    errorStyle*: XlsxDataValidationErrorStyle = xdveStop
     formula1*: string
       ## Decoded first formula or list literal.
     formula2*: string
@@ -403,7 +403,7 @@ type
       ## Caller-supplied raw `<extLst>` fragment for the writer; readers only
       ## report `hasExtensions` because tokens do not preserve raw markup.
 
-  XlCfRuleType* = enum
+  XlsxCfRuleType* = enum
     ## Kind of a `<cfRule>` record. Compatibility rule types are recognised so
     ## a sheet can be read without losing them; typed writing is added in
     ## later phases.
@@ -419,7 +419,7 @@ type
     xcfUniqueValues
     xcfContainsText
 
-  XlCfOperator* = enum
+  XlsxCfOperator* = enum
     ## Operator of a conditional formatting comparison rule.
     xcfopNone
     xcfopBetween
@@ -435,7 +435,7 @@ type
     xcfopBeginsWith
     xcfopEndsWith
 
-  XlCfvoType* = enum
+  XlsxCfvoType* = enum
     ## Value source of a `<cfvo>` threshold.
     xcfvoNone
     xcfvoNum
@@ -447,47 +447,47 @@ type
     xcfvoAutoMin
     xcfvoAutoMax
 
-  XlCfvo* = object
+  XlsxCfvo* = object
     ## One threshold in a color scale, data bar or icon set.
-    kind*: XlCfvoType = xcfvoNone
+    kind*: XlsxCfvoType = xcfvoNone
     typeText*: string
       ## Raw type used by the writer when `kind` is `xcfvoNone`.
     value*: string
       ## Decoded `val` attribute, empty for `min`, `max` and automatic types.
 
-  XlCfColor* = object
+  XlsxCfColor* = object
     ## A color inside a conditional formatting rule.
     rgb*: string
     theme*: string
     indexed*: string
     tint*: string
 
-  XlCfColorScale* = object
+  XlsxCfColorScale* = object
     ## A `<colorScale>` rule body.
-    cfvos*: seq[XlCfvo]
-    colors*: seq[XlCfColor]
+    cfvos*: seq[XlsxCfvo]
+    colors*: seq[XlsxCfColor]
 
-  XlCfDataBar* = object
+  XlsxCfDataBar* = object
     ## A `<dataBar>` rule body.
-    cfvos*: seq[XlCfvo]
-    color*: XlCfColor
+    cfvos*: seq[XlsxCfvo]
+    color*: XlsxCfColor
     showValue*: bool = true
 
-  XlCfIconSet* = object
+  XlsxCfIconSet* = object
     ## An `<iconSet>` rule body.
     iconSet*: string
     showValue*: bool = true
     reverse*: bool = false
-    cfvos*: seq[XlCfvo]
+    cfvos*: seq[XlsxCfvo]
 
-  XlCfRule* = object
+  XlsxCfRule* = object
     ## One `<cfRule>` inside a `<conditionalFormatting>` block.
-    kind*: XlCfRuleType = xcfUnknown
+    kind*: XlsxCfRuleType = xcfUnknown
     typeText*: string
       ## Raw type used by the writer when `kind` is `xcfUnknown`.
     priority*: int = -1
     dxfId*: int = -1
-    operator*: XlCfOperator = xcfopNone
+    operator*: XlsxCfOperator = xcfopNone
     operatorText*: string
       ## Raw operator used by the writer when `operator` is `xcfopNone`.
     text*: string
@@ -507,29 +507,29 @@ type
       ## Raw `equalAverage` flag of an `aboveAverage` rule.
     stdDev*: int = -1
       ## Raw `stdDev` value of an `aboveAverage` rule.
-    colorScale*: XlCfColorScale
-    dataBar*: XlCfDataBar
-    iconSet*: XlCfIconSet
+    colorScale*: XlsxCfColorScale
+    dataBar*: XlsxCfDataBar
+    iconSet*: XlsxCfIconSet
     hasExtensions*: bool = false
       ## Whether a nested `<extLst>` was present in the source sheet.
     extensionXml*: string
       ## Caller-supplied raw `<extLst>` fragment for the writer; readers only
       ## report `hasExtensions` because tokens do not preserve raw markup.
 
-  XlConditionalFormatting* = object
+  XlsxConditionalFormatting* = object
     ## A worksheet `<conditionalFormatting>` block and its rules.
     sqref*: string
       ## Comma-separated A1 ranges the rules apply to.
-    rules*: seq[XlCfRule]
+    rules*: seq[XlsxCfRule]
 
-  XlTableColumn* = object
+  XlsxTableColumn* = object
     ## One `<tableColumn>` in a worksheet table.
     id*: int = -1
     name*: string
     totalsRowFunction*: string
     totalsRowLabel*: string
 
-  XlTableStyleInfo* = object
+  XlsxTableStyleInfo* = object
     ## A `<tableStyleInfo>` record. Empty `name` means no explicit style.
     name*: string
     showFirstColumn*: bool = false
@@ -537,7 +537,7 @@ type
     showRowStripes*: bool = false
     showColumnStripes*: bool = false
 
-  XlTable* = object
+  XlsxTable* = object
     ## A worksheet table read from a related `tableN.xml` part.
     id*: int = -1
     name*: string
@@ -546,15 +546,15 @@ type
       ## Raw A1 reference of the table.
     autoFilterRef*: string
       ## Raw `<autoFilter ref>` inside the table, empty when absent.
-    columns*: seq[XlTableColumn]
-    styleInfo*: XlTableStyleInfo
+    columns*: seq[XlsxTableColumn]
+    styleInfo*: XlsxTableStyleInfo
     totalsRowShown*: bool = false
     hasExtensions*: bool = false
       ## Whether a table-level `<extLst>` was present in the source part.
     partName*: string
       ## OPC part that supplied this table.
 
-  XlComment* = object
+  XlsxComment* = object
     ## One legacy note read from a related `commentsN.xml` part.
     reference*: string
       ## A1 cell reference of the anchored note.
@@ -573,11 +573,11 @@ type
     partName*: string
       ## OPC part that supplied this note.
 
-  XlCustomPropertyType* = DocPropertyKind
-  XlCustomProperty* = CustomProperty
-  XlDocumentProperties* = DocProperties
+  XlsxCustomPropertyType* = DocPropertyKind
+  XlsxCustomProperty* = CustomProperty
+  XlsxDocumentProperties* = DocProperties
 
-  XlImageAnchorKind* = enum
+  XlsxImageAnchorKind* = enum
     ## Anchor model used by a worksheet picture.
     xiakUnknown
       ## Unrecognised anchor element; raw XML is still available.
@@ -588,9 +588,9 @@ type
     xiakAbsolute
       ## `<xdr:absoluteAnchor>` with an absolute position and extent.
 
-  XlImageAnchor* = object
+  XlsxImageAnchor* = object
     ## Geometry of one worksheet picture. All lengths are EMU units.
-    kind*: XlImageAnchorKind
+    kind*: XlsxImageAnchorKind
       ## Anchor model declared by the drawing.
     editAs*: string
       ## `editAs` value of a two-cell anchor.
@@ -607,7 +607,7 @@ type
     width*: int64 = -1
     height*: int64 = -1
 
-  XlImage* = object
+  XlsxImage* = object
     ## One picture read from a related `drawingN.xml` part.
     id*: int = -1
       ## `cNvPr id`, or -1 when absent.
@@ -615,7 +615,7 @@ type
       ## `cNvPr name`.
     description*: string
       ## `cNvPr descr`.
-    anchor*: XlImageAnchor
+    anchor*: XlsxImageAnchor
       ## Parsed anchor geometry.
     drawingPart*: string
       ## OPC part that supplied this picture.
@@ -628,7 +628,7 @@ type
     rawXml*: string
       ## Raw anchor subtree, including unknown extensions.
 
-  XlChartType* = enum
+  XlsxChartType* = enum
     ## Supported chart kinds reported by the typed reader.
     xctUnknown
       ## Chart kind not in the supported set; raw XML is still available.
@@ -641,7 +641,7 @@ type
     xctScatter
       ## Scatter (XY) chart.
 
-  XlChartSeries* = object
+  XlsxChartSeries* = object
     ## One series of a chart.
     name*: string
       ## Cached series title text, or an empty string when unavailable.
@@ -656,15 +656,15 @@ type
     order*: int = -1
       ## `c:order`, or -1 when absent.
 
-  XlChart* = object
+  XlsxChart* = object
     ## One chart read from a related `drawingN.xml` graphic frame.
-    chartType*: XlChartType
+    chartType*: XlsxChartType
       ## Chart kind derived from the plot area.
     title*: string
       ## Cached chart title text, or an empty string when unavailable.
-    series*: seq[XlChartSeries]
+    series*: seq[XlsxChartSeries]
       ## Series declared by the chart.
-    anchor*: XlImageAnchor
+    anchor*: XlsxImageAnchor
       ## Parsed anchor geometry.
     id*: int = -1
       ## `cNvPr id`, or -1 when absent.
@@ -681,7 +681,7 @@ type
     rawXml*: string
       ## Raw anchor subtree, including unknown extensions.
 
-  XlDefinedName* = object
+  XlsxDefinedName* = object
     ## A workbook-scoped or sheet-scoped defined name.
     name*: string
       ## Defined name, including `_xlnm.` prefixes for built-in names.
@@ -692,7 +692,7 @@ type
     hidden*: bool = false
       ## Whether the name is hidden in Excel's Name Manager.
 
-  XlSparklineKind* = enum
+  XlsxSparklineKind* = enum
     ## Sparkline chart type from `x14:sparklineGroup/@type`.
     xskUnknown
       ## Unrecognised type; `kindText` keeps the original value.
@@ -703,7 +703,7 @@ type
     xskStacked
       ## Stacked column sparkline.
 
-  XlSparklineAxisKind* = enum
+  XlsxSparklineAxisKind* = enum
     ## Vertical scale mode of a sparkline group.
     xsakUnknown
       ## Unrecognised mode; the raw text is kept for writing.
@@ -714,7 +714,7 @@ type
     xsakCustom
       ## All sparklines share the explicit `min`/`max` scale.
 
-  XlSparklineColorKind* = enum
+  XlsxSparklineColorKind* = enum
     ## Role of a colour inside a sparkline group.
     xsckSeries
       ## Main series colour (`x14:colorSeries`).
@@ -733,9 +733,9 @@ type
     xsckLow
       ## Low-point colour (`x14:colorLow`).
 
-  XlSparklineColor* = object
+  XlsxSparklineColor* = object
     ## One coloured role of a sparkline group.
-    kind*: XlSparklineColorKind
+    kind*: XlsxSparklineColorKind
       ## Role whose colour is described.
     rgb*: string
       ## ARGB value from `rgb`, when present.
@@ -746,24 +746,24 @@ type
     tint*: string
       ## Colour tint, when present.
 
-  XlSparkline* = object
+  XlsxSparkline* = object
     ## One sparkline: a source range and its destination cell.
     formula*: string
       ## Decoded `xm:f` formula text.
     location*: string
       ## Decoded `xm:sqref` destination reference.
 
-  XlSparklineGroup* = object
+  XlsxSparklineGroup* = object
     ## An `x14:sparklineGroup` and its sparklines.
-    kind*: XlSparklineKind = xskLine
+    kind*: XlsxSparklineKind = xskLine
       ## Sparkline type.
     kindText*: string
       ## Raw `type` value; kept for unrecognised types.
-    minAxis*: XlSparklineAxisKind = xsakIndividual
+    minAxis*: XlsxSparklineAxisKind = xsakIndividual
       ## Scale mode selected by `minAxisType`.
     minAxisText*: string
       ## Raw `minAxisType` value.
-    maxAxis*: XlSparklineAxisKind = xsakGroup
+    maxAxis*: XlsxSparklineAxisKind = xsakGroup
       ## Scale mode selected by `maxAxisType`.
     maxAxisText*: string
       ## Raw `maxAxisType` value.
@@ -793,24 +793,24 @@ type
       ## Whether the horizontal axis is drawn.
     rightToLeft*: bool = false
       ## Whether the series is drawn right to left.
-    colors*: seq[XlSparklineColor]
+    colors*: seq[XlsxSparklineColor]
       ## Colours declared for this group, in document order.
-    sparklines*: seq[XlSparkline]
+    sparklines*: seq[XlsxSparkline]
       ## Source ranges and destination cells in document order.
 
-  XlStreamCell* = object
+  XlsxStreamCell* = object
     ## One cell yielded by a streaming row.
     col*: int
       ## Zero-based column index.
     reference*: string
       ## A1 reference, or the generated reference when `r` is absent.
-    kind*: XlStreamCellType
+    kind*: XlsxStreamCellType
       ## Cell value type.
     value*: string
       ## Decoded value, including the cached result of a formula cell.
     formula*: string
       ## Formula text. Shared formulas are expanded for the owning cell.
-    formulaType*: XlStreamFormulaType
+    formulaType*: XlsxStreamFormulaType
       ## Whether the cell has no formula, a normal, shared or array formula.
     formulaRef*: string
       ## `ref` range of an array formula or of the owning shared formula.
@@ -823,13 +823,13 @@ type
     date1904*: bool
       ## Date system of the workbook; used by `dateTimeValue` for serial dates.
 
-  XlStreamRow* = object
+  XlsxStreamRow* = object
     ## One streamed row. Missing columns are represented by `sctEmpty` cells.
     index*: int
       ## Zero-based row index.
     number*: int
       ## One-based Excel row number.
-    cells*: seq[XlStreamCell]
+    cells*: seq[XlsxStreamCell]
       ## Cells from column A up to the last cell present in this row.
     hidden*: bool = false
       ## Whether the row has `hidden="1"`.
@@ -838,67 +838,67 @@ type
     collapsed*: bool = false
       ## Whether the outline group is collapsed.
 
-  XlStreamSheetProtection* = SheetProtection
+  XlsxStreamSheetProtection* = SheetProtection
     ## Sheet protection from `<sheetProtection>` (see `xlsx/core/sheetprotection`).
 
-  XlStreamWorkbookProtection* = WorkbookProtection
+  XlsxStreamWorkbookProtection* = WorkbookProtection
     ## Workbook protection from `<workbookProtection>`.
 
-  XlStreamSheet* = ref object
+  XlsxStreamSheet* = ref object
     ## A worksheet that can be streamed.
     name*: string
     part*: string
     index*: int
       ## Zero-based position in workbook order.
-    visibility*: XlSheetVisibility
+    visibility*: XlsxSheetVisibility
       ## Visibility from `workbook.xml`.
-    dimension*: XlCellRange
+    dimension*: XlsxCellRange
       ## Declared `<dimension>` range, or an empty range when absent.
-    mergedCells*: seq[XlCellRange]
+    mergedCells*: seq[XlsxCellRange]
       ## Merged ranges declared after `sheetData`.
-    columns*: seq[XlColumnRange]
+    columns*: seq[XlsxColumnRange]
       ## Column definitions from `<cols>`.
-    outlinePr*: XlOutlinePr
+    outlinePr*: XlsxOutlinePr
       ## Worksheet outline settings from `<sheetPr>`.
-    sheetFormatPr*: XlSheetFormatPr
+    sheetFormatPr*: XlsxSheetFormatPr
       ## Default row height and outline depth from `<sheetFormatPr>`.
-    views*: seq[XlSheetView]
+    views*: seq[XlsxSheetView]
       ## Worksheet views from `<sheetViews>`.
-    autoFilter*: Option[XlAutoFilter]
+    autoFilter*: Option[XlsxAutoFilter]
       ## Worksheet autoFilter, when `<autoFilter>` declares a range.
-    dataValidations*: seq[XlDataValidation]
+    dataValidations*: seq[XlsxDataValidation]
       ## Data validation rules from `<dataValidations>`.
-    conditionalFormatting*: seq[XlConditionalFormatting]
+    conditionalFormatting*: seq[XlsxConditionalFormatting]
       ## Conditional formatting blocks from `<conditionalFormatting>`.
-    tables*: seq[XlTable]
+    tables*: seq[XlsxTable]
       ## Tables from the worksheet's table relationships.
-    comments*: seq[XlComment]
+    comments*: seq[XlsxComment]
       ## Legacy notes from the worksheet's comments relationships.
-    images*: seq[XlImage]
+    images*: seq[XlsxImage]
       ## Pictures from the worksheet's drawing relationships.
-    charts*: seq[XlChart]
+    charts*: seq[XlsxChart]
       ## Charts from the worksheet's drawing relationships.
-    sparklines*: seq[XlSparklineGroup]
+    sparklines*: seq[XlsxSparklineGroup]
       ## Sparkline groups from the worksheet's x14 extension.
     hasExtensions*: bool = false
       ## Whether a worksheet-level `<extLst>` was present in the source sheet.
     extensionXml*: string
       ## Caller-supplied raw worksheet `<extLst>` fragment for the writer.
-    printOptions*: Option[XlPrintOptions]
+    printOptions*: Option[XlsxPrintOptions]
       ## Worksheet print options, when `<printOptions>` is present.
-    pageMargins*: Option[XlPageMargins]
+    pageMargins*: Option[XlsxPageMargins]
       ## Page margins in inches, when `<pageMargins>` is present.
-    pageSetup*: Option[XlPageSetup]
+    pageSetup*: Option[XlsxPageSetup]
       ## Page setup settings, when `<pageSetup>` is present.
-    headerFooter*: Option[XlHeaderFooter]
+    headerFooter*: Option[XlsxHeaderFooter]
       ## Header and footer codes, when `<headerFooter>` is present.
-    printArea*: Option[XlPrintArea]
+    printArea*: Option[XlsxPrintArea]
       ## Sheet-scoped `_xlnm.Print_Area`, when present.
-    printTitles*: Option[XlPrintTitles]
+    printTitles*: Option[XlsxPrintTitles]
       ## Sheet-scoped `_xlnm.Print_Titles`, when present.
-    protection*: Option[XlStreamSheetProtection]
+    protection*: Option[XlsxStreamSheetProtection]
       ## Sheet protection from `<sheetProtection>`, when present.
-    reader: XlReader
+    reader: XlsxReader
 
   SharedStringSpan = tuple[start, length: int, hasRuns: bool]
 
@@ -906,17 +906,17 @@ type
     start: int
     hasRuns: bool
 
-  XlReader* = ref object
+  XlsxReader* = ref object
     ## Open streaming reader. Call `close` when finished.
-    pkg: XlOpcPackage
-    sheets: seq[XlStreamSheet]
-    options: XlReaderOptions
+    pkg: XlsxOpcPackage
+    sheets: seq[XlsxStreamSheet]
+    options: XlsxReaderOptions
     date1904: bool
-    definedNames*: seq[XlDefinedName]
+    definedNames*: seq[XlsxDefinedName]
       ## All workbook and sheet-scoped defined names in workbook order.
-    properties*: XlDocumentProperties
+    properties*: XlsxDocumentProperties
       ## Core, extended and custom document properties; empty when disabled.
-    workbookProtection*: XlStreamWorkbookProtection
+    workbookProtection*: XlsxStreamWorkbookProtection
       ## Workbook protection from `<workbookProtection>`, when present.
     styleIsDate: seq[bool]
     sharedValues: seq[string]
@@ -927,14 +927,14 @@ type
     hasSharedMemFile: bool
     sharedTempPath: string
 
-proc defaultReaderOptions*(): XlReaderOptions {.inline.} =
+proc defaultReaderOptions*(): XlsxReaderOptions {.inline.} =
   ## Default options: `ssmMemory` and the system temporary directory.
-  XlReaderOptions()
+  XlsxReaderOptions()
 
 proc failStream(message: string) {.noreturn.} =
-  raise newException(XlXmlFormatError, message)
+  raise newException(XlsxXmlFormatError, message)
 
-proc sliceEquals(slice: XlSlice, value: string): bool {.inline.} =
+proc sliceEquals(slice: XlsxSlice, value: string): bool {.inline.} =
   if slice.len != value.len:
     return false
   for i in 0 ..< value.len:
@@ -942,27 +942,27 @@ proc sliceEquals(slice: XlSlice, value: string): bool {.inline.} =
       return false
   true
 
-proc localIs(token: XlXmlToken, name: string): bool {.inline.} =
+proc localIs(token: XlsxXmlToken, name: string): bool {.inline.} =
   sliceEquals(token.localName, name)
 
-proc attrSlice(token: XlXmlToken, name: string): XlSlice =
+proc attrSlice(token: XlsxXmlToken, name: string): XlsxSlice =
   for attr in token.attrs:
     if sliceEquals(attr.localName, name):
       return attr.value
   result.data = nil
   result.len = 0
 
-proc hasAttr(token: XlXmlToken, name: string): bool =
+proc hasAttr(token: XlsxXmlToken, name: string): bool =
   for attr in token.attrs:
     if sliceEquals(attr.localName, name):
       return true
   false
 
-proc attrString(token: XlXmlToken, name: string): string =
+proc attrString(token: XlsxXmlToken, name: string): string =
   let slice = token.attrSlice(name)
   if slice.len == 0: "" else: slice.sliceString
 
-proc attrInt(token: XlXmlToken, name: string, default: int): int =
+proc attrInt(token: XlsxXmlToken, name: string, default: int): int =
   let value = token.attrString(name)
   if value.len == 0:
     return default
@@ -971,7 +971,7 @@ proc attrInt(token: XlXmlToken, name: string, default: int): int =
   except ValueError:
     failStream("invalid integer attribute " & name & ": " & value)
 
-proc attrBool(token: XlXmlToken, name: string, default: bool): bool =
+proc attrBool(token: XlsxXmlToken, name: string, default: bool): bool =
   let value = token.attrString(name).toLowerAscii
   if value.len == 0:
     return default
@@ -980,7 +980,7 @@ proc attrBool(token: XlXmlToken, name: string, default: bool): bool =
   of "0", "false": false
   else: failStream("invalid boolean attribute " & name & ": " & value)
 
-proc attrFloat(token: XlXmlToken, name: string, default: float): float =
+proc attrFloat(token: XlsxXmlToken, name: string, default: float): float =
   let value = token.attrString(name)
   if value.len == 0:
     return default
@@ -989,7 +989,7 @@ proc attrFloat(token: XlXmlToken, name: string, default: float): float =
   except ValueError:
     failStream("invalid float attribute " & name & ": " & value)
 
-proc parsePanePosition(value, part: string): XlPanePosition =
+proc parsePanePosition(value, part: string): XlsxPanePosition =
   case value.toLowerAscii
   of "", "topleft": xppTopLeft
   of "topright": xppTopRight
@@ -997,7 +997,7 @@ proc parsePanePosition(value, part: string): XlPanePosition =
   of "bottomright": xppBottomRight
   else: failStream("invalid pane position in " & part & ": " & value)
 
-proc parsePaneState(value, part: string): XlPaneState =
+proc parsePaneState(value, part: string): XlsxPaneState =
   case value.toLowerAscii
   of "", "none": xpsNone
   of "frozen": xpsFrozen
@@ -1005,8 +1005,8 @@ proc parsePaneState(value, part: string): XlPaneState =
   of "frozensplit": xpsFrozenSplit
   else: failStream("invalid pane state in " & part & ": " & value)
 
-proc parseSheetView(token: XlXmlToken): XlSheetView =
-  result = XlSheetView(
+proc parseSheetView(token: XlsxXmlToken): XlsxSheetView =
+  result = XlsxSheetView(
     workbookViewId: token.attrInt("workbookViewId", -1),
     showFormulas: token.attrBool("showFormulas", false),
     showGridLines: token.attrBool("showGridLines", true),
@@ -1024,23 +1024,23 @@ proc parseSheetView(token: XlXmlToken): XlSheetView =
     zoomScaleSheetLayoutView: token.attrInt("zoomScaleSheetLayoutView", -1),
     zoomScalePageLayoutView: token.attrInt("zoomScalePageLayoutView", -1))
 
-proc parsePane(token: XlXmlToken, part: string): XlPane =
-  result = XlPane(
+proc parsePane(token: XlsxXmlToken, part: string): XlsxPane =
+  result = XlsxPane(
     xSplit: token.attrFloat("xSplit", -1),
     ySplit: token.attrFloat("ySplit", -1),
     topLeftCell: token.attrString("topLeftCell"),
     activePane: parsePanePosition(token.attrString("activePane"), part),
     state: parsePaneState(token.attrString("state"), part))
 
-proc parseSelection(token: XlXmlToken, part: string): XlSelection =
+proc parseSelection(token: XlsxXmlToken, part: string): XlsxSelection =
   let paneText = token.attrString("pane")
-  result = XlSelection(
+  result = XlsxSelection(
     pane: parsePanePosition(paneText, part),
     hasPane: paneText.len > 0,
     activeCell: token.attrString("activeCell"),
     sqref: token.attrString("sqref"))
 
-proc `$`*(kind: XlStreamCellType): string =
+proc `$`*(kind: XlsxStreamCellType): string =
   ## XML type code: `s`, `str`, `inlineStr`, `b`, `e`, `d`, `n` or the empty
   ## string for a gap cell.
   case kind
@@ -1053,7 +1053,7 @@ proc `$`*(kind: XlStreamCellType): string =
   of sctDate: "d"
   of sctNumber: "n"
 
-proc `$`*(kind: XlStreamFormulaType): string =
+proc `$`*(kind: XlsxStreamFormulaType): string =
   ## XML formula type code: empty, `normal`, `shared` or `array`.
   case kind
   of sftNone: ""
@@ -1061,22 +1061,22 @@ proc `$`*(kind: XlStreamFormulaType): string =
   of sftShared: "shared"
   of sftArray: "array"
 
-proc `$`*(visibility: XlSheetVisibility): string =
+proc `$`*(visibility: XlsxSheetVisibility): string =
   ## XML sheet state: `visible`, `hidden` or `veryHidden`.
   case visibility
   of svVisible: "visible"
   of svHidden: "hidden"
   of svVeryHidden: "veryHidden"
 
-proc isHidden*(sheet: XlStreamSheet): bool {.inline.} =
+proc isHidden*(sheet: XlsxStreamSheet): bool {.inline.} =
   ## Whether the worksheet is hidden or very hidden.
   sheet.visibility != svVisible
 
-proc isHidden*(row: XlStreamRow): bool {.inline.} =
+proc isHidden*(row: XlsxStreamRow): bool {.inline.} =
   ## Whether the row has `hidden="1"`.
   row.hidden
 
-proc isHidden*(sheet: XlStreamSheet, col: int): bool =
+proc isHidden*(sheet: XlsxStreamSheet, col: int): bool =
   ## Whether `col` falls inside a hidden `<col>` range. Later ranges override
   ## earlier ones, as in the worksheet schema.
   if col < 0 or col >= MaxCols:
@@ -1085,34 +1085,34 @@ proc isHidden*(sheet: XlStreamSheet, col: int): bool =
     if col >= span.first and col <= span.last:
       result = span.hidden
 
-proc isColumnHidden*(sheet: XlStreamSheet, col: int): bool {.inline.} =
+proc isColumnHidden*(sheet: XlsxStreamSheet, col: int): bool {.inline.} =
   ## Alias for `sheet.isHidden(col)`.
   sheet.isHidden(col)
 
-proc isEmpty*(cell: XlStreamCell): bool {.inline.} =
+proc isEmpty*(cell: XlsxStreamCell): bool {.inline.} =
   ## Whether `cell` is an empty placeholder.
   cell.kind == sctEmpty
 
-proc hasFormula*(cell: XlStreamCell): bool {.inline.} =
+proc hasFormula*(cell: XlsxStreamCell): bool {.inline.} =
   ## Whether the cell contains a formula, even when its source text is empty.
   cell.formulaType != sftNone
 
-proc cachedValue*(cell: XlStreamCell): string {.inline.} =
+proc cachedValue*(cell: XlsxStreamCell): string {.inline.} =
   ## Cached result text of a formula cell; empty when no `<v>` was present.
   cell.value
 
-proc textValue*(cell: XlStreamCell): string {.inline.} =
+proc textValue*(cell: XlsxStreamCell): string {.inline.} =
   ## The decoded cell text.
   cell.value
 
-proc numberValue*(cell: XlStreamCell): float =
+proc numberValue*(cell: XlsxStreamCell): float =
   ## Parse a numeric cell value.
   try:
     parseFloatFast(cell.value)
   except ValueError:
     failStream("invalid number in cell " & cell.reference & ": " & cell.value)
 
-proc boolValue*(cell: XlStreamCell): bool =
+proc boolValue*(cell: XlsxStreamCell): bool =
   ## Interpret a boolean cell value (`1`/`0` or `TRUE`/`FALSE`).
   case cell.value.toUpperAscii
   of "1", "TRUE": true
@@ -1146,17 +1146,17 @@ proc parseCellRef(value: string): tuple[row, col: int] =
      result.col < 0 or result.col >= MaxCols:
     failStream("cell reference outside Excel limits: " & value)
 
-proc parseCellRange(value: string): XlCellRange =
+proc parseCellRange(value: string): XlsxCellRange =
   ## Parse an A1 cell reference or range into normalized zero-based bounds.
   let colon = value.find(':')
   if colon < 0:
     let cell = parseCellRef(value)
-    return XlCellRange(reference: value, firstRow: cell.row, firstCol: cell.col,
+    return XlsxCellRange(reference: value, firstRow: cell.row, firstCol: cell.col,
                        lastRow: cell.row, lastCol: cell.col)
   let
     first = parseCellRef(value[0 ..< colon])
     last = parseCellRef(value[colon + 1 .. ^1])
-  result = XlCellRange(
+  result = XlsxCellRange(
     reference: value,
     firstRow: min(first.row, last.row),
     firstCol: min(first.col, last.col),
@@ -1191,13 +1191,13 @@ proc stripSheetQualifier(value: string): string =
   if result.len == 0:
     failStream("print setting without a reference: " & value)
 
-proc parsePrintArea(value: string): XlPrintArea =
+proc parsePrintArea(value: string): XlsxPrintArea =
   result.value = value
   for part in splitDefinedValue(value):
     if part.len > 0:
       result.ranges.add parseCellRange(stripSheetQualifier(part))
 
-proc parsePrintTitles(value: string): XlPrintTitles =
+proc parsePrintTitles(value: string): XlsxPrintTitles =
   result.value = value
   for part in splitDefinedValue(value):
     if part.len == 0:
@@ -1211,7 +1211,7 @@ proc parsePrintTitles(value: string): XlPrintTitles =
     else:
       failStream("print titles need absolute references: " & reference)
 
-proc attachPrintSettings(reader: XlReader) =
+proc attachPrintSettings(reader: XlsxReader) =
   ## Expose sheet-scoped print names as typed worksheet views.
   for item in reader.definedNames:
     if item.sheetIndex < 0 or item.sheetIndex >= reader.sheets.len:
@@ -1222,12 +1222,12 @@ proc attachPrintSettings(reader: XlReader) =
     of "_xlnm.Print_Titles": sheet.printTitles = some(parsePrintTitles(item.value))
     else: discard
 
-proc parseOutlinePr(token: XlXmlToken): XlOutlinePr =
+proc parseOutlinePr(token: XlsxXmlToken): XlsxOutlinePr =
   result.summaryBelow = token.attrBool("summaryBelow", true)
   result.summaryRight = token.attrBool("summaryRight", true)
   result.applyStyles = token.attrBool("applyStyles", false)
 
-proc parseSheetFormatPr(token: XlXmlToken, part: string): XlSheetFormatPr =
+proc parseSheetFormatPr(token: XlsxXmlToken, part: string): XlsxSheetFormatPr =
   let height = token.attrString("defaultRowHeight")
   if height.len > 0:
     try:
@@ -1237,7 +1237,7 @@ proc parseSheetFormatPr(token: XlXmlToken, part: string): XlSheetFormatPr =
   result.outlineLevelRow = token.attrInt("outlineLevelRow", -1)
   result.outlineLevelCol = token.attrInt("outlineLevelCol", -1)
 
-proc parseOrientation(value, part: string): XlOrientation =
+proc parseOrientation(value, part: string): XlsxOrientation =
   case value.toLowerAscii
   of "": xoUnspecified
   of "default": xoDefault
@@ -1245,21 +1245,21 @@ proc parseOrientation(value, part: string): XlOrientation =
   of "landscape": xoLandscape
   else: failStream("invalid page orientation in " & part & ": " & value)
 
-proc parsePageOrder(value, part: string): XlPageOrder =
+proc parsePageOrder(value, part: string): XlsxPageOrder =
   case value.toLowerAscii
   of "": xpoUnspecified
   of "downthenover": xpoDownThenOver
   of "overthendown": xpoOverThenDown
   else: failStream("invalid page order in " & part & ": " & value)
 
-proc parsePrintOptions(token: XlXmlToken): XlPrintOptions =
+proc parsePrintOptions(token: XlsxXmlToken): XlsxPrintOptions =
   result.headings = token.attrBool("headings", false)
   result.gridLines = token.attrBool("gridLines", false)
   result.gridLinesSet = token.attrBool("gridLinesSet", true)
   result.horizontalCentered = token.attrBool("horizontalCentered", false)
   result.verticalCentered = token.attrBool("verticalCentered", false)
 
-proc parsePageMargins(token: XlXmlToken): XlPageMargins =
+proc parsePageMargins(token: XlsxXmlToken): XlsxPageMargins =
   result.left = token.attrFloat("left", -1)
   result.right = token.attrFloat("right", -1)
   result.top = token.attrFloat("top", -1)
@@ -1267,7 +1267,7 @@ proc parsePageMargins(token: XlXmlToken): XlPageMargins =
   result.header = token.attrFloat("header", -1)
   result.footer = token.attrFloat("footer", -1)
 
-proc parsePageSetup(token: XlXmlToken, part: string): XlPageSetup =
+proc parsePageSetup(token: XlsxXmlToken, part: string): XlsxPageSetup =
   result.paperSize = token.attrInt("paperSize", -1)
   result.scale = token.attrInt("scale", -1)
   result.fitToWidth = token.attrInt("fitToWidth", -1)
@@ -1285,13 +1285,13 @@ proc parsePageSetup(token: XlXmlToken, part: string): XlPageSetup =
   result.errors = token.attrString("errors")
   result.relationshipId = token.attrString("id")
 
-proc parseHeaderFooter(token: XlXmlToken): XlHeaderFooter =
+proc parseHeaderFooter(token: XlsxXmlToken): XlsxHeaderFooter =
   result.differentFirst = token.attrBool("differentFirst", false)
   result.differentOddEven = token.attrBool("differentOddEven", false)
   result.alignWithMargins = token.attrBool("alignWithMargins", true)
   result.scaleWithDoc = token.attrBool("scaleWithDoc", true)
 
-proc parseFilterOperator(value, part: string): XlFilterOperator =
+proc parseFilterOperator(value, part: string): XlsxFilterOperator =
   case value.toLowerAscii
   of "equal": xfoEqual
   of "notequal": xfoNotEqual
@@ -1301,7 +1301,7 @@ proc parseFilterOperator(value, part: string): XlFilterOperator =
   of "lessthanorequal": xfoLessThanOrEqual
   else: failStream("invalid filter operator in " & part & ": " & value)
 
-proc parseAutoFilter(token: XlXmlToken, part: string): XlAutoFilter =
+proc parseAutoFilter(token: XlsxXmlToken, part: string): XlsxAutoFilter =
   result.disableFilter = token.attrBool("disableFilter", false)
   let reference = token.attrString("ref")
   if reference.len > 0:
@@ -1309,14 +1309,14 @@ proc parseAutoFilter(token: XlXmlToken, part: string): XlAutoFilter =
   else:
     failStream("autoFilter without a ref in " & part)
 
-proc parseFilterColumn(token: XlXmlToken, part: string): XlFilterColumn =
+proc parseFilterColumn(token: XlsxXmlToken, part: string): XlsxFilterColumn =
   result.colId = token.attrInt("colId", -1)
   if result.colId < 0 or result.colId >= MaxCols:
     failStream("invalid filter column in " & part & ": " & $result.colId)
   result.hiddenButton = token.attrBool("hiddenButton", false)
   result.showButton = token.attrBool("showButton", true)
 
-proc parseValidationType(value, part: string): XlDataValidationType =
+proc parseValidationType(value, part: string): XlsxDataValidationType =
   case value.toLowerAscii
   of "", "none": xdvNone
   of "whole": xdvWhole
@@ -1328,7 +1328,7 @@ proc parseValidationType(value, part: string): XlDataValidationType =
   of "custom": xdvCustom
   else: failStream("invalid data validation type in " & part & ": " & value)
 
-proc parseValidationOperator(value, part: string): XlDataValidationOperator =
+proc parseValidationOperator(value, part: string): XlsxDataValidationOperator =
   case value.toLowerAscii
   of "": xdvoNone
   of "between": xdvoBetween
@@ -1341,14 +1341,14 @@ proc parseValidationOperator(value, part: string): XlDataValidationOperator =
   of "lessthanorequal": xdvoLessThanOrEqual
   else: failStream("invalid data validation operator in " & part & ": " & value)
 
-proc parseValidationErrorStyle(value, part: string): XlDataValidationErrorStyle =
+proc parseValidationErrorStyle(value, part: string): XlsxDataValidationErrorStyle =
   case value.toLowerAscii
   of "", "stop": xdveStop
   of "warning": xdveWarning
   of "information": xdveInformation
   else: failStream("invalid data validation error style in " & part & ": " & value)
 
-proc parseDataValidation(token: XlXmlToken, part: string): XlDataValidation =
+proc parseDataValidation(token: XlsxXmlToken, part: string): XlsxDataValidation =
   result.sqref = token.attrString("sqref")
   if result.sqref.len == 0:
     failStream("dataValidation without sqref in " & part)
@@ -1373,7 +1373,7 @@ proc parseDataValidation(token: XlXmlToken, part: string): XlDataValidation =
   result.error = token.attrString("error")
   result.errorStyle = parseValidationErrorStyle(token.attrString("errorStyle"), part)
 
-proc parseCfRuleType(value, part: string, raw: var string): XlCfRuleType =
+proc parseCfRuleType(value, part: string, raw: var string): XlsxCfRuleType =
   if value.len == 0:
     failStream("cfRule without type in " & part)
   case value.toLowerAscii
@@ -1391,7 +1391,7 @@ proc parseCfRuleType(value, part: string, raw: var string): XlCfRuleType =
     raw = value
     xcfUnknown
 
-proc parseCfOperator(value: string, raw: var string): XlCfOperator =
+proc parseCfOperator(value: string, raw: var string): XlsxCfOperator =
   case value.toLowerAscii
   of "": xcfopNone
   of "between": xcfopBetween
@@ -1410,7 +1410,7 @@ proc parseCfOperator(value: string, raw: var string): XlCfOperator =
     raw = value
     xcfopNone
 
-proc parseCfvoType(value: string, raw: var string): XlCfvoType =
+proc parseCfvoType(value: string, raw: var string): XlsxCfvoType =
   case value.toLowerAscii
   of "": xcfvoNone
   of "num": xcfvoNum
@@ -1425,17 +1425,17 @@ proc parseCfvoType(value: string, raw: var string): XlCfvoType =
     raw = value
     xcfvoNone
 
-proc parseCfvo(token: XlXmlToken): XlCfvo =
+proc parseCfvo(token: XlsxXmlToken): XlsxCfvo =
   result.kind = parseCfvoType(token.attrString("type"), result.typeText)
   result.value = token.attrString("val")
 
-proc parseCfColor(token: XlXmlToken): XlCfColor =
+proc parseCfColor(token: XlsxXmlToken): XlsxCfColor =
   result.rgb = token.attrString("rgb")
   result.theme = token.attrString("theme")
   result.indexed = token.attrString("indexed")
   result.tint = token.attrString("tint")
 
-proc parseSparklineKind(value: string, raw: var string): XlSparklineKind =
+proc parseSparklineKind(value: string, raw: var string): XlsxSparklineKind =
   raw = value
   case value.toLowerAscii
   of "", "line": xskLine
@@ -1444,7 +1444,7 @@ proc parseSparklineKind(value: string, raw: var string): XlSparklineKind =
   else: xskUnknown
 
 proc parseSparklineAxis(value: string, raw: var string,
-                        default: XlSparklineAxisKind): XlSparklineAxisKind =
+                        default: XlsxSparklineAxisKind): XlsxSparklineAxisKind =
   raw = value
   if value.len == 0:
     return default
@@ -1454,7 +1454,7 @@ proc parseSparklineAxis(value: string, raw: var string,
   of "custom": xsakCustom
   else: xsakUnknown
 
-proc parseSparklineGroup(token: XlXmlToken): XlSparklineGroup =
+proc parseSparklineGroup(token: XlsxXmlToken): XlsxSparklineGroup =
   result.kind = parseSparklineKind(token.attrString("type"), result.kindText)
   result.minAxis = parseSparklineAxis(token.attrString("minAxisType"),
                                       result.minAxisText, xsakIndividual)
@@ -1474,8 +1474,8 @@ proc parseSparklineGroup(token: XlXmlToken): XlSparklineGroup =
   result.displayXAxis = token.attrBool("displayXAxis", false)
   result.rightToLeft = token.attrBool("rightToLeft", false)
 
-proc parseSparklineColor(token: XlXmlToken,
-                         kind: XlSparklineColorKind): XlSparklineColor =
+proc parseSparklineColor(token: XlsxXmlToken,
+                         kind: XlsxSparklineColorKind): XlsxSparklineColor =
   result.kind = kind
   let color = parseCfColor(token)
   result.rgb = color.rgb
@@ -1483,7 +1483,7 @@ proc parseSparklineColor(token: XlXmlToken,
   result.indexed = color.indexed
   result.tint = color.tint
 
-proc parseCfRule(token: XlXmlToken, part: string): XlCfRule =
+proc parseCfRule(token: XlsxXmlToken, part: string): XlsxCfRule =
   result.kind = parseCfRuleType(token.attrString("type"), part, result.typeText)
   result.priority = token.attrInt("priority", -1)
   result.dxfId = token.attrInt("dxfId", -1)
@@ -1498,15 +1498,15 @@ proc parseCfRule(token: XlXmlToken, part: string): XlCfRule =
   result.equalAverage = token.attrBool("equalAverage", false)
   result.stdDev = token.attrInt("stdDev", -1)
 
-proc parseCfDataBar(token: XlXmlToken): XlCfDataBar =
+proc parseCfDataBar(token: XlsxXmlToken): XlsxCfDataBar =
   result.showValue = token.attrBool("showValue", true)
 
-proc parseCfIconSet(token: XlXmlToken): XlCfIconSet =
+proc parseCfIconSet(token: XlsxXmlToken): XlsxCfIconSet =
   result.iconSet = token.attrString("iconSet")
   result.showValue = token.attrBool("showValue", true)
   result.reverse = token.attrBool("reverse", false)
 
-proc mergedRangeAt*(sheet: XlStreamSheet, reference: string): XlCellRange =
+proc mergedRangeAt*(sheet: XlsxStreamSheet, reference: string): XlsxCellRange =
   ## First merged range that contains `reference`, or an empty range.
   let cell = parseCellRef(reference)
   for span in sheet.mergedCells:
@@ -1647,26 +1647,26 @@ proc translateSharedFormula(formula, masterRef, targetRef: string): string =
     result.add c
     inc i
 
-proc cell*(row: XlStreamRow, col: int): XlStreamCell =
+proc cell*(row: XlsxStreamRow, col: int): XlsxStreamCell =
   ## Return `col` from the row or an empty placeholder when it is a gap.
   if col >= 0 and col < row.cells.len:
     row.cells[col]
   elif col >= 0 and col < MaxCols:
-    XlStreamCell(col: col, reference: cellRef(row.index, col),
+    XlsxStreamCell(col: col, reference: cellRef(row.index, col),
                  kind: sctEmpty, style: -1, sharedIndex: -1)
   else:
-    XlStreamCell(col: col, style: -1, sharedIndex: -1)
+    XlsxStreamCell(col: col, style: -1, sharedIndex: -1)
 
-proc cell*(row: XlStreamRow, reference: string): XlStreamCell =
+proc cell*(row: XlsxStreamRow, reference: string): XlsxStreamCell =
   ## Return the cell named by an A1 reference.
   let rc = parseCellRef(reference)
   if rc.row == row.index:
     row.cell(rc.col)
   else:
-    XlStreamCell(col: rc.col, reference: reference, kind: sctEmpty,
+    XlsxStreamCell(col: rc.col, reference: reference, kind: sctEmpty,
                  style: -1, sharedIndex: -1)
 
-proc parseCellKind(value: string): XlStreamCellType =
+proc parseCellKind(value: string): XlsxStreamCellType =
   case value
   of "", "n": sctNumber
   of "s": sctSharedString
@@ -1772,7 +1772,7 @@ proc serialToDateTime(serial: float, date1904: bool): DateTime =
   let seconds = round((adjusted - whole) * 86400.0).int
   result = base + whole.int.days + seconds.seconds
 
-proc dateTimeValue*(cell: XlStreamCell): DateTime =
+proc dateTimeValue*(cell: XlsxStreamCell): DateTime =
   ## Convert a date cell to UTC. Serial numbers use the workbook's date system;
   ## ISO values from `t="d"` cells are parsed as UTC (timezone offsets, when
   ## present, are converted to UTC).
@@ -1791,21 +1791,21 @@ proc dateTimeValue*(cell: XlStreamCell): DateTime =
                    cell.value)
     result = serialToDateTime(serial, cell.date1904)
 
-proc timeValue*(cell: XlStreamCell): Time =
+proc timeValue*(cell: XlsxStreamCell): Time =
   ## The same instant as `dateTimeValue`, as a `Time`.
   cell.dateTimeValue.toTime()
 
 proc parseWorkbookSheets(xml: string, date1904: var bool,
-                         definedNames: var seq[XlDefinedName],
-                         workbookProtection: var XlStreamWorkbookProtection):
-    seq[tuple[name, rid: string, visibility: XlSheetVisibility]] =
+                         definedNames: var seq[XlsxDefinedName],
+                         workbookProtection: var XlsxStreamWorkbookProtection):
+    seq[tuple[name, rid: string, visibility: XlsxSheetVisibility]] =
   var
     tokenizer = newXmlTokenizer()
     inSheets = false
     inDefinedNames = false
     inDefinedName = false
     definedText = ""
-    current = XlDefinedName()
+    current = XlsxDefinedName()
   tokenizer.addChunk(xml, final = true)
   while true:
     let token = tokenizer.next()
@@ -1845,7 +1845,7 @@ proc parseWorkbookSheets(xml: string, date1904: var bool,
       elif inDefinedNames and token.localIs("definedName"):
         inDefinedName = true
         definedText = ""
-        current = XlDefinedName(
+        current = XlsxDefinedName(
           name: token.attrString("name"),
           sheetIndex: token.attrInt("localSheetId", -1),
           hidden: token.attrBool("hidden", false)
@@ -1871,13 +1871,13 @@ proc parseWorkbookSheets(xml: string, date1904: var bool,
       failStream("defined name " & item.name & " has invalid localSheetId " &
                  $item.sheetIndex)
 
-proc relationshipTarget(rels: seq[XlRelationship], rid, suffix: string): string =
+proc relationshipTarget(rels: seq[XlsxRelationship], rid, suffix: string): string =
   for rel in rels:
     if rel.id == rid and rel.mode == tmInternal and rel.kind.endsWith(suffix):
       return rel.target
   failStream("relationship " & rid & " of type " & suffix & " not found")
 
-proc collectSpans(tokenizer: XlXmlTokenizer, state: var SpanIndexState,
+proc collectSpans(tokenizer: XlsxXmlTokenizer, state: var SpanIndexState,
                   spans: var seq[SharedStringSpan]) =
   while true:
     let token = tokenizer.next()
@@ -1969,7 +1969,7 @@ proc decodeSharedString(data: ptr UncheckedArray[byte],
   var ignored: RichTexts
   decodeSharedString(data, span, ignored)
 
-proc cleanupSharedStrings(reader: XlReader) =
+proc cleanupSharedStrings(reader: XlsxReader) =
   if reader.hasSharedMemFile:
     reader.sharedMemFile.close()
     reader.hasSharedMemFile = false
@@ -1980,7 +1980,7 @@ proc cleanupSharedStrings(reader: XlReader) =
       discard
     reader.sharedTempPath = ""
 
-proc writeSharedStringsTemp(reader: XlReader, part: string) =
+proc writeSharedStringsTemp(reader: XlsxReader, part: string) =
   let (cfile, path) = createTempFile("xl-sharedstrings-", ".xml",
                                      reader.options.tempDir)
   reader.sharedTempPath = path
@@ -2001,7 +2001,7 @@ proc writeSharedStringsTemp(reader: XlReader, part: string) =
     reader.sharedTempPath = ""
     raise
 
-proc loadStyles(reader: XlReader, workbookPart: string) =
+proc loadStyles(reader: XlsxReader, workbookPart: string) =
   let rels = reader.pkg.relationships(workbookPart)
   var part = ""
   for rel in rels:
@@ -2055,7 +2055,7 @@ proc loadStyles(reader: XlReader, workbookPart: string) =
       (id >= 14 and id <= 22) or (id >= 45 and id <= 47) or
       (custom.hasKey(id) and isDateFormatCode(custom[id]))
 
-proc loadSharedStrings(reader: XlReader, workbookPart: string) =
+proc loadSharedStrings(reader: XlsxReader, workbookPart: string) =
   let rels = reader.pkg.relationships(workbookPart)
   var part = ""
   for rel in rels:
@@ -2091,12 +2091,12 @@ proc loadSharedStrings(reader: XlReader, workbookPart: string) =
       reader.cleanupSharedStrings()
       raise
 
-proc sharedStringCount(reader: XlReader): int =
+proc sharedStringCount(reader: XlsxReader): int =
   case reader.options.sharedStrings
   of ssmMemory: reader.sharedValues.len
   of ssmLazy, ssmMmap: reader.sharedSpans.len
 
-proc sharedStringAt(reader: XlReader, index: int): string =
+proc sharedStringAt(reader: XlsxReader, index: int): string =
   case reader.options.sharedStrings
   of ssmMemory:
     reader.sharedValues[index]
@@ -2106,7 +2106,7 @@ proc sharedStringAt(reader: XlReader, index: int): string =
     let data = cast[ptr UncheckedArray[byte]](reader.sharedMemFile.mem)
     decodeSharedString(data, reader.sharedSpans[index])
 
-proc hasSharedStringRuns*(reader: XlReader, index: int): bool =
+proc hasSharedStringRuns*(reader: XlsxReader, index: int): bool =
   ## Whether shared string `index` contains formatted runs.
   if index < 0 or index >= reader.sharedStringCount:
     failStream("shared string index out of range: " & $index)
@@ -2114,7 +2114,7 @@ proc hasSharedStringRuns*(reader: XlReader, index: int): bool =
   of ssmMemory: reader.sharedRiches[index].len > 0
   of ssmLazy, ssmMmap: reader.sharedSpans[index].hasRuns
 
-proc sharedStringRiches*(reader: XlReader, index: int): RichTexts =
+proc sharedStringRiches*(reader: XlsxReader, index: int): RichTexts =
   ## Run-level text and fonts of shared string `index`.
   ##
   ## Plain strings return an empty sequence. In memory mode the runs are
@@ -2135,7 +2135,7 @@ proc sharedStringRiches*(reader: XlReader, index: int): RichTexts =
     let data = cast[ptr UncheckedArray[byte]](reader.sharedMemFile.mem)
     discard decodeSharedString(data, reader.sharedSpans[index], result)
 
-proc tableAttrInt(node: XlSpandomNode, name, part: string): int =
+proc tableAttrInt(node: XlsxSpandomNode, name, part: string): int =
   let value = node.attrValue(name)
   if value.len == 0: return -1
   try:
@@ -2143,13 +2143,13 @@ proc tableAttrInt(node: XlSpandomNode, name, part: string): int =
   except ValueError:
     failStream("invalid table attribute " & name & " in " & part)
 
-proc tableAttrBool(node: XlSpandomNode, name: string): bool =
+proc tableAttrBool(node: XlsxSpandomNode, name: string): bool =
   let value = node.attrValue(name)
   result = value == "1" or value == "true"
 
-proc parseTablePart(partName, xml: string): XlTable =
+proc parseTablePart(partName, xml: string): XlsxTable =
   ## Parse one small `tableN.xml` part into typed table metadata.
-  var doc: XlXmlSpanDom
+  var doc: XlsxXmlSpanDom
   try:
     doc = parseSpandom(xml)
   except CatchableError:
@@ -2180,13 +2180,13 @@ proc parseTablePart(partName, xml: string): XlTable =
       for columnNode in child.children:
         if columnNode.name.len == 0 or columnNode.localName != "tableColumn":
           continue
-        result.columns.add XlTableColumn(
+        result.columns.add XlsxTableColumn(
           id: columnNode.tableAttrInt("id", partName),
           name: columnNode.attrValue("name"),
           totalsRowFunction: columnNode.attrValue("totalsRowFunction"),
           totalsRowLabel: columnNode.attrValue("totalsRowLabel"))
     of "tableStyleInfo":
-      result.styleInfo = XlTableStyleInfo(
+      result.styleInfo = XlsxTableStyleInfo(
         name: child.attrValue("name"),
         showFirstColumn: child.tableAttrBool("showFirstColumn"),
         showLastColumn: child.tableAttrBool("showLastColumn"),
@@ -2194,7 +2194,7 @@ proc parseTablePart(partName, xml: string): XlTable =
         showColumnStripes: child.tableAttrBool("showColumnStripes"))
     else: discard
 
-proc loadTables(reader: XlReader, sheet: XlStreamSheet) =
+proc loadTables(reader: XlsxReader, sheet: XlsxStreamSheet) =
   ## Read small table parts related to `sheet` without touching `sheetData`.
   for rel in reader.pkg.relationships(sheet.part):
     if rel.mode != tmInternal or not rel.kind.endsWith("/table"):
@@ -2203,7 +2203,7 @@ proc loadTables(reader: XlReader, sheet: XlStreamSheet) =
       failStream("table relationship target not found: " & rel.target)
     sheet.tables.add parseTablePart(rel.target, reader.pkg.readPart(rel.target))
 
-proc commentTextOf(node: XlSpandomNode): string =
+proc commentTextOf(node: XlsxSpandomNode): string =
   ## Concatenate decoded text from a node and all of its descendants.
   if node == nil: return ""
   for child in node.children:
@@ -2212,9 +2212,9 @@ proc commentTextOf(node: XlSpandomNode): string =
     else:
       result.add commentTextOf(child)
 
-proc parseCommentsPart(partName, xml: string): seq[XlComment] =
+proc parseCommentsPart(partName, xml: string): seq[XlsxComment] =
   ## Parse one small `commentsN.xml` part into typed legacy notes.
-  var doc: XlXmlSpanDom
+  var doc: XlsxXmlSpanDom
   try:
     doc = parseSpandom(xml)
   except CatchableError:
@@ -2249,7 +2249,7 @@ proc parseCommentsPart(partName, xml: string): seq[XlComment] =
     if authorId < 0 or authorId >= authors.len:
       failStream("comment authorId out of range in " & partName)
     let textNode = node.findChild("text")
-    result.add XlComment(
+    result.add XlsxComment(
       reference: reference,
       author: authors[authorId],
       authorId: authorId,
@@ -2258,7 +2258,7 @@ proc parseCommentsPart(partName, xml: string): seq[XlComment] =
       textXml: (if textNode == nil: "" else: doc.serializeNode(textNode)),
       partName: partName)
 
-proc findDescendant(node: XlSpandomNode, localName: string): XlSpandomNode =
+proc findDescendant(node: XlsxSpandomNode, localName: string): XlsxSpandomNode =
   ## First descendant element with `localName`, or nil.
   if node == nil: return nil
   for child in node.children:
@@ -2268,7 +2268,7 @@ proc findDescendant(node: XlSpandomNode, localName: string): XlSpandomNode =
     if found != nil: return found
   nil
 
-proc parseVmlInt(node: XlSpandomNode, part: string): int =
+proc parseVmlInt(node: XlsxSpandomNode, part: string): int =
   ## Parse an integer from a decoded VML `<x:Row>` or `<x:Column>` node.
   if node == nil: return -1
   try:
@@ -2276,9 +2276,9 @@ proc parseVmlInt(node: XlSpandomNode, part: string): int =
   except ValueError:
     failStream("invalid VML anchor in " & part)
 
-proc parseVmlDrawing(partName, xml: string, comments: var seq[XlComment]) =
+proc parseVmlDrawing(partName, xml: string, comments: var seq[XlsxComment]) =
   ## Attach raw note shapes to comments by their zero-based row and column.
-  var doc: XlXmlSpanDom
+  var doc: XlsxXmlSpanDom
   try:
     doc = parseSpandom(xml)
   except CatchableError:
@@ -2301,7 +2301,7 @@ proc parseVmlDrawing(partName, xml: string, comments: var seq[XlComment]) =
         comment.shapeXml = doc.serializeNode(shape)
         break
 
-proc loadComments(reader: XlReader, sheet: XlStreamSheet) =
+proc loadComments(reader: XlsxReader, sheet: XlsxStreamSheet) =
   ## Read small comments parts related to `sheet` without touching `sheetData`.
   let rels = reader.pkg.relationships(sheet.part)
   for rel in rels:
@@ -2321,7 +2321,7 @@ proc loadComments(reader: XlReader, sheet: XlStreamSheet) =
     for comment in partComments:
       sheet.comments.add comment
 
-proc imageChildInt64(node: XlSpandomNode, name, part: string): int64 =
+proc imageChildInt64(node: XlsxSpandomNode, name, part: string): int64 =
   ## Parse an integer child such as `<xdr:colOff>` into EMU units.
   let child = node.findChild(name)
   if child == nil: return -1
@@ -2332,7 +2332,7 @@ proc imageChildInt64(node: XlSpandomNode, name, part: string): int64 =
   except ValueError:
     failStream("invalid image child " & name & " in " & part)
 
-proc imagePoint(node: XlSpandomNode, part: string): tuple[col, row: int,
+proc imagePoint(node: XlsxSpandomNode, part: string): tuple[col, row: int,
                                                           colOff, rowOff: int64] =
   ## Parse a direct `<xdr:from>` or `<xdr:to>` child of an anchor.
   if node == nil:
@@ -2344,7 +2344,7 @@ proc imagePoint(node: XlSpandomNode, part: string): tuple[col, row: int,
   if result.col < 0 or result.row < 0:
     failStream("image anchor has an invalid cell position in " & part)
 
-proc imageAttrInt64(node: XlSpandomNode, name, part: string): int64 =
+proc imageAttrInt64(node: XlsxSpandomNode, name, part: string): int64 =
   let value = node.attrValue(name)
   if value.len == 0: return -1
   try:
@@ -2352,7 +2352,7 @@ proc imageAttrInt64(node: XlSpandomNode, name, part: string): int64 =
   except ValueError:
     failStream("invalid image attribute " & name & " in " & part)
 
-proc imageExtent(node: XlSpandomNode, part: string): tuple[width, height: int64] =
+proc imageExtent(node: XlsxSpandomNode, part: string): tuple[width, height: int64] =
   if node == nil:
     failStream("image anchor is missing an extent in " & part)
   result.width = imageAttrInt64(node, "cx", part)
@@ -2360,7 +2360,7 @@ proc imageExtent(node: XlSpandomNode, part: string): tuple[width, height: int64]
   if result.width < 0 or result.height < 0:
     failStream("image anchor has an invalid extent in " & part)
 
-proc parseImageAnchor(node: XlSpandomNode, part: string): XlImageAnchor =
+proc parseImageAnchor(node: XlsxSpandomNode, part: string): XlsxImageAnchor =
   ## Convert one `xdr:*Anchor` element into typed geometry.
   ##
   ## Unspecified fields stay at -1 so callers can distinguish them from zero.
@@ -2391,7 +2391,7 @@ proc parseImageAnchor(node: XlSpandomNode, part: string): XlImageAnchor =
     result.toRow = toPoint.row
     result.toColOffset = toPoint.colOff
     result.toRowOffset = toPoint.rowOff
-    var extentNode: XlSpandomNode = nil
+    var extentNode: XlsxSpandomNode = nil
     let picNode = node.findChild("pic")
     if picNode != nil:
       let shape = findDescendant(picNode, "spPr")
@@ -2429,7 +2429,7 @@ proc parseImageAnchor(node: XlSpandomNode, part: string): XlImageAnchor =
     result.height = extent.height
   else: discard
 
-proc drawingInt(node: XlSpandomNode, part: string): int =
+proc drawingInt(node: XlsxSpandomNode, part: string): int =
   let value = node.attrValue("val")
   if value.len == 0: return -1
   try:
@@ -2437,7 +2437,7 @@ proc drawingInt(node: XlSpandomNode, part: string): int =
   except ValueError:
     failStream("invalid integer attribute in " & part)
 
-proc chartText(node: XlSpandomNode): string =
+proc chartText(node: XlsxSpandomNode): string =
   ## Concatenate every cached text run below `node`.
   if node == nil: return ""
   for child in node.children:
@@ -2446,14 +2446,14 @@ proc chartText(node: XlSpandomNode): string =
     else:
       result.add chartText(child)
 
-proc chartReference(parent: XlSpandomNode, name: string): string =
+proc chartReference(parent: XlsxSpandomNode, name: string): string =
   let node = parent.findChild(name)
   if node == nil: return ""
   let formula = findDescendant(node, "f")
   if formula == nil: return ""
   chartText(formula)
 
-proc chartSeriesOf(node: XlSpandomNode, part: string): XlChartSeries =
+proc chartSeriesOf(node: XlsxSpandomNode, part: string): XlsxChartSeries =
   result.index = drawingInt(node.findChild("idx"), part)
   result.order = drawingInt(node.findChild("order"), part)
   let title = node.findChild("tx")
@@ -2465,10 +2465,10 @@ proc chartSeriesOf(node: XlSpandomNode, part: string): XlChartSeries =
   result.categoryRef = chartReference(node, "cat")
   result.valueRef = chartReference(node, "val")
 
-proc parseChartPart(partName, xml: string): (XlChartType, string,
-                                            seq[XlChartSeries]) =
+proc parseChartPart(partName, xml: string): (XlsxChartType, string,
+                                            seq[XlsxChartSeries]) =
   ## Parse chart kind, cached title and series from one small chart part.
-  var doc: XlXmlSpanDom
+  var doc: XlsxXmlSpanDom
   try:
     doc = parseSpandom(xml)
   except CatchableError:
@@ -2497,8 +2497,8 @@ proc parseChartPart(partName, xml: string): (XlChartType, string,
   if title != nil:
     result[1] = chartText(findDescendant(title, "tx"))
 
-proc findDrawingRel(reader: XlReader, rels: seq[XlRelationship],
-                    rid, kind, partName: string): XlRelationship =
+proc findDrawingRel(reader: XlsxReader, rels: seq[XlsxRelationship],
+                    rid, kind, partName: string): XlsxRelationship =
   for rel in rels:
     if rel.id == rid:
       if rel.mode != tmInternal or not rel.kind.endsWith(kind):
@@ -2508,10 +2508,10 @@ proc findDrawingRel(reader: XlReader, rels: seq[XlRelationship],
       return rel
   failStream("drawing relationship not found in " & partName & ": " & rid)
 
-proc parseDrawingPart(reader: XlReader, partName,
-                      xml: string): (seq[XlImage], seq[XlChart]) =
+proc parseDrawingPart(reader: XlsxReader, partName,
+                      xml: string): (seq[XlsxImage], seq[XlsxChart]) =
   ## Parse one small `drawingN.xml` part and resolve its image/chart relations.
-  var doc: XlXmlSpanDom
+  var doc: XlsxXmlSpanDom
   try:
     doc = parseSpandom(xml)
   except CatchableError:
@@ -2544,7 +2544,7 @@ proc parseDrawingPart(reader: XlReader, partName,
             id = parseInt(idValue)
           except ValueError:
             failStream("invalid image id in " & partName)
-      result[0].add XlImage(
+      result[0].add XlsxImage(
         id: id,
         name: (if properties == nil: "" else: properties.attrValue("name")),
         description: (if properties == nil: "" else: properties.attrValue("descr")),
@@ -2575,7 +2575,7 @@ proc parseDrawingPart(reader: XlReader, partName,
           id = parseInt(idValue)
         except ValueError:
           failStream("invalid chart id in " & partName)
-    result[1].add XlChart(
+    result[1].add XlsxChart(
       chartType: parsed[0],
       title: parsed[1],
       series: parsed[2],
@@ -2588,7 +2588,7 @@ proc parseDrawingPart(reader: XlReader, partName,
       data: (if reader.options.readChartData: chartXml else: ""),
       rawXml: doc.serializeNode(node))
 
-proc loadDrawings(reader: XlReader, sheet: XlStreamSheet) =
+proc loadDrawings(reader: XlsxReader, sheet: XlsxStreamSheet) =
   ## Read picture and chart metadata from small drawing parts related to `sheet`.
   for rel in reader.pkg.relationships(sheet.part):
     if rel.mode != tmInternal or not rel.kind.endsWith("/drawing"):
@@ -2602,7 +2602,7 @@ proc loadDrawings(reader: XlReader, sheet: XlStreamSheet) =
     for chart in parsed[1]:
       sheet.charts.add chart
 
-proc loadSheetMetadata(reader: XlReader, sheet: XlStreamSheet) =
+proc loadSheetMetadata(reader: XlsxReader, sheet: XlsxStreamSheet) =
   ## Read `<dimension>`, `<sheetPr>`, `<sheetFormatPr>`, `<cols>`,
   ## `<sheetViews>`, `<autoFilter>`, `<mergeCells>`, `<dataValidations>`,
   ## `<conditionalFormatting>` and page settings in one bounded pass. The
@@ -2619,12 +2619,12 @@ proc loadSheetMetadata(reader: XlReader, sheet: XlStreamSheet) =
     inMerges = false
     inViews = false
     inView = false
-    view: XlSheetView
+    view: XlsxSheetView
     inAutoFilter = false
     inFilterColumn = false
     inFilters = false
     inCustomFilters = false
-    filter: XlAutoFilter
+    filter: XlsxAutoFilter
     filterColumnIndex = -1
     inDataValidations = false
     validationIndex = -1
@@ -2639,7 +2639,7 @@ proc loadSheetMetadata(reader: XlReader, sheet: XlStreamSheet) =
     sparklineIndex = -1
     sparkField = ""
     inHeaderFooter = false
-    headerFooter: XlHeaderFooter
+    headerFooter: XlsxHeaderFooter
     headerField = ""
     running = true
 
@@ -2694,7 +2694,7 @@ proc loadSheetMetadata(reader: XlReader, sheet: XlStreamSheet) =
             sheet.sparklines[sparkGroupIndex].colors.add parseSparklineColor(
               token, xsckLow)
           elif sparkGroupIndex >= 0 and token.localIs("sparkline"):
-            sheet.sparklines[sparkGroupIndex].sparklines.add XlSparkline()
+            sheet.sparklines[sparkGroupIndex].sparklines.add XlsxSparkline()
             sparklineIndex = sheet.sparklines[sparkGroupIndex].sparklines.high
             sparkField = ""
           elif sparklineIndex >= 0 and token.localIs("f"):
@@ -2709,7 +2709,7 @@ proc loadSheetMetadata(reader: XlReader, sheet: XlStreamSheet) =
           inSheetPr = true
         elif token.localIs("sheetProtection"):
           inSheetProtection = true
-          var p: XlStreamSheetProtection
+          var p: XlsxStreamSheetProtection
           p.enabled = token.attrBool("sheet", false)
           p.objects = token.attrBool("objects", false)
           p.scenarios = token.attrBool("scenarios", false)
@@ -2760,7 +2760,7 @@ proc loadSheetMetadata(reader: XlReader, sheet: XlStreamSheet) =
           inCustomFilters = true
         elif inCustomFilters and token.localIs("customFilter"):
           filter.columns[filterColumnIndex].customFilters.filters.add(
-            XlCustomFilter(
+            XlsxCustomFilter(
               operator: parseFilterOperator(
                 token.attrString("operator"), sheet.part),
               value: token.attrString("val")))
@@ -2794,7 +2794,7 @@ proc loadSheetMetadata(reader: XlReader, sheet: XlStreamSheet) =
             except ValueError:
               failStream("invalid column width in " & sheet.part & ": " &
                          widthText)
-          sheet.columns.add XlColumnRange(
+          sheet.columns.add XlsxColumnRange(
             first: first - 1,
             last: last - 1,
             hidden: token.attrBool("hidden", false),
@@ -2822,7 +2822,7 @@ proc loadSheetMetadata(reader: XlReader, sheet: XlStreamSheet) =
             found = true
           if not found:
             failStream("conditionalFormatting without sqref in " & sheet.part)
-          sheet.conditionalFormatting.add XlConditionalFormatting(
+          sheet.conditionalFormatting.add XlsxConditionalFormatting(
             sqref: reference)
           inConditionalFormatting = true
           formatIndex = sheet.conditionalFormatting.high
@@ -2837,7 +2837,7 @@ proc loadSheetMetadata(reader: XlReader, sheet: XlStreamSheet) =
           formulaIndex = -1
         elif ruleIndex >= 0 and token.localIs("colorScale"):
           sheet.conditionalFormatting[formatIndex].rules[ruleIndex].colorScale =
-            XlCfColorScale()
+            XlsxCfColorScale()
           ruleElement = "colorScale"
         elif ruleIndex >= 0 and token.localIs("dataBar"):
           sheet.conditionalFormatting[formatIndex].rules[ruleIndex].dataBar =
@@ -3022,7 +3022,7 @@ proc loadSheetMetadata(reader: XlReader, sheet: XlStreamSheet) =
   if tokenizer.next().kind == xtNeedMore:
     failStream("incomplete worksheet XML: " & sheet.part)
 
-proc documentPropertyPart(reader: XlReader, suffix, fallback: string): string =
+proc documentPropertyPart(reader: XlsxReader, suffix, fallback: string): string =
   ## Resolve a document-property part through package relationships, falling
   ## back to the conventional OPC name when the relationship is absent.
   for rel in reader.pkg.relationships():
@@ -3031,7 +3031,7 @@ proc documentPropertyPart(reader: XlReader, suffix, fallback: string): string =
       return rel.target
   if reader.pkg.hasPart(fallback): fallback else: ""
 
-proc propertyNodeText(node: XlSpandomNode): string =
+proc propertyNodeText(node: XlsxSpandomNode): string =
   ## Concatenate decoded text from a property node and its descendants.
   if node == nil: return ""
   for child in node.children:
@@ -3040,7 +3040,7 @@ proc propertyNodeText(node: XlSpandomNode): string =
     else:
       result.add propertyNodeText(child)
 
-proc customPropertyKind(localName: string): XlCustomPropertyType =
+proc customPropertyKind(localName: string): XlsxCustomPropertyType =
   case localName
   of "lpstr", "lpwstr": dpText
   of "i1", "i2", "i4", "i8", "int", "r4", "r8", "decimal": dpNumber
@@ -3048,8 +3048,8 @@ proc customPropertyKind(localName: string): XlCustomPropertyType =
   of "date", "filetime": dpDate
   else: dpText
 
-proc parseCustomProperties(partName, xml: string): seq[XlCustomProperty] =
-  var doc: XlXmlSpanDom
+proc parseCustomProperties(partName, xml: string): seq[XlsxCustomProperty] =
+  var doc: XlsxXmlSpanDom
   try:
     doc = parseSpandom(xml)
   except CatchableError:
@@ -3057,7 +3057,7 @@ proc parseCustomProperties(partName, xml: string): seq[XlCustomProperty] =
   for node in doc.root.children:
     if node.name.len == 0 or node.localName != "property":
       continue
-    var item = XlCustomProperty(name: node.attrValue("name"))
+    var item = XlsxCustomProperty(name: node.attrValue("name"))
     for valueNode in node.children:
       if valueNode.name.len == 0:
         continue
@@ -3074,8 +3074,8 @@ proc parseCustomProperties(partName, xml: string): seq[XlCustomProperty] =
     result.add item
 
 proc readCoreProperties(partName, xml: string,
-                        props: var XlDocumentProperties) =
-  var doc: XlXmlSpanDom
+                        props: var XlsxDocumentProperties) =
+  var doc: XlsxXmlSpanDom
   try:
     doc = parseSpandom(xml)
   except CatchableError:
@@ -3099,8 +3099,8 @@ proc readCoreProperties(partName, xml: string,
   props.contentStatus = propertyNodeText(root.findChild("contentStatus"))
 
 proc readAppProperties(partName, xml: string,
-                       props: var XlDocumentProperties) =
-  var doc: XlXmlSpanDom
+                       props: var XlsxDocumentProperties) =
+  var doc: XlsxXmlSpanDom
   try:
     doc = parseSpandom(xml)
   except CatchableError:
@@ -3110,7 +3110,7 @@ proc readAppProperties(partName, xml: string,
   props.manager = propertyNodeText(root.findChild("Manager"))
   props.company = propertyNodeText(root.findChild("Company"))
 
-proc loadDocumentProperties(reader: XlReader) =
+proc loadDocumentProperties(reader: XlsxReader) =
   let corePart = reader.documentPropertyPart("/metadata/core-properties",
                                              "docProps/core.xml")
   if corePart.len > 0:
@@ -3126,10 +3126,10 @@ proc loadDocumentProperties(reader: XlReader) =
     reader.properties.custom = parseCustomProperties(customPart,
       reader.pkg.readPart(customPart))
 
-proc openReader*(path: string, options = defaultReaderOptions()): XlReader =
+proc openReader*(path: string, options = defaultReaderOptions()): XlsxReader =
   ## Open `path` for streaming reads without loading whole worksheets.
   ## `options` selects how `sharedStrings.xml` is stored and decoded.
-  result = XlReader(options: options)
+  result = XlsxReader(options: options)
   result.pkg = openPackage(path, password = options.password)
   try:
     var workbookPart = ""
@@ -3150,7 +3150,7 @@ proc openReader*(path: string, options = defaultReaderOptions()): XlReader =
     for item in parseWorkbookSheets(workbookXml, date1904,
                                     result.definedNames,
                                     result.workbookProtection):
-      result.sheets.add XlStreamSheet(
+      result.sheets.add XlsxStreamSheet(
         name: item.name,
         part: relationshipTarget(rels, item.rid, "/worksheet"),
         index: result.sheets.len,
@@ -3174,50 +3174,50 @@ proc openReader*(path: string, options = defaultReaderOptions()): XlReader =
     result.pkg.close()
     raise
 
-proc close*(reader: XlReader) =
+proc close*(reader: XlsxReader) =
   ## Release the underlying package mapping and mmap temporary file.
   ## Calls after this one are undefined.
   reader.cleanupSharedStrings()
   reader.pkg.close()
 
-proc count*(reader: XlReader): int {.inline.} =
+proc count*(reader: XlsxReader): int {.inline.} =
   ## Number of worksheets.
   reader.sheets.len
 
-iterator sheets*(reader: XlReader): XlStreamSheet =
+iterator sheets*(reader: XlsxReader): XlsxStreamSheet =
   ## Iterate over all worksheets in workbook order.
   for sheet in reader.sheets:
     yield sheet
 
-iterator sheetNames*(reader: XlReader): string =
+iterator sheetNames*(reader: XlsxReader): string =
   ## Iterate over worksheet names in workbook order.
   for sheet in reader.sheets:
     yield sheet.name
 
-proc sheet*(reader: XlReader, name: string): XlStreamSheet =
+proc sheet*(reader: XlsxReader, name: string): XlsxStreamSheet =
   ## Return the worksheet named `name`.
   for candidate in reader.sheets:
     if candidate.name == name:
       return candidate
   failStream("sheet not found: " & name)
 
-proc sheet*(reader: XlReader, index: int): XlStreamSheet =
+proc sheet*(reader: XlsxReader, index: int): XlsxStreamSheet =
   ## Return the worksheet at `index`; negative indices count from the end.
   let normalized = if index < 0: reader.sheets.len + index else: index
   if normalized < 0 or normalized >= reader.sheets.len:
     failStream("sheet index out of range: " & $index)
   reader.sheets[normalized]
 
-proc definedNamesFor*(sheet: XlStreamSheet): seq[XlDefinedName] =
+proc definedNamesFor*(sheet: XlsxStreamSheet): seq[XlsxDefinedName] =
   ## Defined names visible from `sheet`: workbook-scoped names plus names whose
   ## `localSheetId` points at this worksheet.
   for item in sheet.reader.definedNames:
     if item.sheetIndex == -1 or item.sheetIndex == sheet.index:
       result.add item
 
-proc buildRow(index: int, cells: Table[int, XlStreamCell],
+proc buildRow(index: int, cells: Table[int, XlsxStreamCell],
               hidden: bool, outlineLevel: int,
-              collapsed: bool): XlStreamRow =
+              collapsed: bool): XlsxStreamRow =
   result.index = index
   result.number = index + 1
   result.hidden = hidden
@@ -3228,12 +3228,12 @@ proc buildRow(index: int, cells: Table[int, XlStreamCell],
     if col > maxCol:
       maxCol = col
   if maxCol >= 0:
-    result.cells = newSeq[XlStreamCell](maxCol + 1)
+    result.cells = newSeq[XlsxStreamCell](maxCol + 1)
     for col in 0 .. maxCol:
       if cells.hasKey(col):
         result.cells[col] = cells[col]
       else:
-        result.cells[col] = XlStreamCell(
+        result.cells[col] = XlsxStreamCell(
           col: col,
           reference: cellRef(index, col),
           kind: sctEmpty,
@@ -3241,9 +3241,9 @@ proc buildRow(index: int, cells: Table[int, XlStreamCell],
           sharedIndex: -1
         )
 
-proc storeCell(sheet: XlStreamSheet, cells: var Table[int, XlStreamCell],
-               col: int, refText: string, kind: XlStreamCellType,
-               value, formula: string, formulaType: XlStreamFormulaType,
+proc storeCell(sheet: XlsxStreamSheet, cells: var Table[int, XlsxStreamCell],
+               col: int, refText: string, kind: XlsxStreamCellType,
+               value, formula: string, formulaType: XlsxStreamFormulaType,
                formulaRef: string, sharedIndex, style: int,
                inlineRiches: RichTexts) =
   var finalKind = kind
@@ -3264,7 +3264,7 @@ proc storeCell(sheet: XlStreamSheet, cells: var Table[int, XlStreamCell],
   elif finalKind == sctNumber and finalValue.len > 0 and style >= 0 and
        style < sheet.reader.styleIsDate.len and sheet.reader.styleIsDate[style]:
     finalKind = sctDate
-  cells[col] = XlStreamCell(
+  cells[col] = XlsxStreamCell(
     col: col,
     reference: refText,
     kind: finalKind,
@@ -3278,7 +3278,7 @@ proc storeCell(sheet: XlStreamSheet, cells: var Table[int, XlStreamCell],
     date1904: sheet.reader.date1904
   )
 
-iterator rows*(sheet: XlStreamSheet): XlStreamRow =
+iterator rows*(sheet: XlsxStreamSheet): XlsxStreamRow =
   ## Stream worksheet rows in document order.
   ##
   ## Cells hold decoded values; missing columns are `sctEmpty` placeholders.
@@ -3310,7 +3310,7 @@ iterator rows*(sheet: XlStreamSheet): XlStreamRow =
     sharedIndex = -1
     inlineText = ""
     style = -1
-    cells = initTable[int, XlStreamCell]()
+    cells = initTable[int, XlsxStreamCell]()
     sharedMasters = initTable[int, tuple[formula, reference: string]]()
     running = true
 
@@ -3343,7 +3343,7 @@ iterator rows*(sheet: XlStreamSheet): XlStreamRow =
             failStream("row index outside Excel limits: " & $rowIndex)
           if rowIndex > nextRow:
             for gap in nextRow ..< rowIndex:
-              yield XlStreamRow(index: gap, number: gap + 1, cells: @[])
+              yield XlsxStreamRow(index: gap, number: gap + 1, cells: @[])
           rowHidden = token.attrBool("hidden", false)
           rowOutline = token.attrInt("outlineLevel", -1)
           rowCollapsed = token.attrBool("collapsed", false)

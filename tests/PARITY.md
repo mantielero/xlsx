@@ -22,7 +22,7 @@ documents onto the elements and attributes the writer owns:
   compared directly, and calamine header/footer text is compared after decoding.
 - **Rows**: only `r` is kept. Excel's `spans` and revision attributes are
   outside the writer surface. `hidden`, heights, outline levels and `collapsed`
-  are covered by the typed `XlWriteRowOptions` path in
+  are covered by the typed `XlsxWriteRowOptions` path in
   `tests/unit/thiddenoutline.nim`, but `tparity.nim` projects them out because
   it compares the original raw-fragment path.
 - **Cells**: `r`, `t` and, in the style test, `s` are kept. A `t="s"` cell is
@@ -77,7 +77,7 @@ documents onto the elements and attributes the writer owns:
 | Empty drawing | `calamine/empty_sheet.xlsx` | `drawing1.xml`, `<drawing>`, worksheet relationships, content types | empty `wsDr` part unchanged after edit; XML fragment and OPC metadata preserved semantically |
 | Chart drawing | `openpyxl/sample.xlsx` | `drawing1.xml`, drawing relationships, `chart1..6.xml`, `<drawing>`, content types | drawing, relationships and chart bytes unchanged after edit; XML fragment and OPC metadata preserved semantically |
 | Synthetic anchors and headers | synthetic parts based on `libxlsxwriter/image04.xlsx` | `drawing1.xml`, drawing relationships, BMP/PNG/JPEG/GIF media, content types | `twoCellAnchor`, `oneCellAnchor` and `absoluteAnchor` parts and media bytes unchanged after edit; OPC metadata preserved semantically |
-| Typed image geometry | `libxlsxwriter/image04.xlsx` and synthetic anchors | `drawing1.xml`, drawing relationships, media parts | `XlImage` geometry, anchor kind, media part/content type and raw XML match the source anchors; media bytes match when `readImageData` is enabled |
+| Typed image geometry | `libxlsxwriter/image04.xlsx` and synthetic anchors | `drawing1.xml`, drawing relationships, media parts | `XlsxImage` geometry, anchor kind, media part/content type and raw XML match the source anchors; media bytes match when `readImageData` is enabled |
 | Image header dimensions | synthetic PNG/JPEG/GIF headers and licensed `image1.bmp` | media bytes | `imageSize` reports 2×3 for synthetic headers, 32×32 for the licensed BMP and top-down BMP height as positive; malformed or unknown bytes follow the documented contract |
 | Streaming image writer | `libxlsxwriter/image04.xlsx` and synthetic anchors | `drawing1.xml`, drawing relationships, `image1.bmp`, `<drawing>`, content types | generated drawing and worksheet fragment match the fixture semantically; all anchor kinds round-trip, extents can be derived from headers and relationship ids coexist with tables and notes |
 | Sheet copy drawing contract | `libxlsxwriter/image04.xlsx` and `openpyxl/comments.xlsx` | `drawing1.xml`, drawing relationships, `image1.bmp`, `comments1.xml`, `vmlDrawing1.vml`, worksheet `<drawing>`/`<legacyDrawing>` | copied sheet has no drawing element or relationships; source drawing, note and media parts stay byte-identical and both files still load |
@@ -91,7 +91,7 @@ documents onto the elements and attributes the writer owns:
 | Slicers, controls and OLE | synthetic parts from `calamine/empty_sheet.xlsx` | slicer/cache, control properties, ActiveX binary, OLE embedding, drawing/worksheet/workbook relationships | all parts and the drawing relationship file are byte-identical after a legacy edit; every relationship target still resolves |
 | Document property preservation | `openpyxl/sample.xlsx`, `calamine/date_1904.xlsx`, `apache_poi/SampleSS.strict.xlsx` | `core.xml`, `app.xml`, `custom.xml` | legacy cell edit leaves all property parts byte-identical; changing one field keeps unknown fields and empty elements; Strict parts are copied verbatim by the OPC layer |
 | Typed property reading | licensed transitional, Strict and custom-property fixtures | `core.xml`, `app.xml`, `custom.xml` | core/extended fields and custom values match the source parts, including Strict namespaces and all four supported `vt` kinds; dangling relationships and the disable option are handled |
-| Typed property writing | Excel-shaped reference parts based on licensed fixtures | `core.xml`, `app.xml`, `custom.xml`, package relationships and content types | generated parts match reference XML semantically, round-trip through `XlReader.properties`, and the default output remains the fixed minimal property set |
+| Typed property writing | Excel-shaped reference parts based on licensed fixtures | `core.xml`, `app.xml`, `custom.xml`, package relationships and content types | generated parts match reference XML semantically, round-trip through `XlsxReader.properties`, and the default output remains the fixed minimal property set |
 | Sparkline preservation | Excel-shaped x14 extension synthesized into `calamine/empty_sheet.xlsx` | worksheet `<extLst>` | a legacy cell edit leaves the sparkline extension byte-identical; nested rule-level `<extLst>` blocks in `openpyxl/conditional_formatting.xlsx` are not mistaken for the worksheet extension |
 | Typed sparkline reading/writing | Excel-shaped extension synthesized from licensed fixtures | worksheet `<extLst>` | typed groups, axis modes, eight colour roles, formulas and destination cells round-trip; generated extension has XML parity with the reference fragment and merges with the x14 conditional-formatting `<ext>` without changing its bytes |
 
@@ -128,7 +128,7 @@ every formula cell (25 fixtures, 113 formulas), failing on any parse error.
 `tests/unit/tfullcalc.nim` checks that the streaming writer emits
 `<calcPr calcId="124519" fullCalcOnLoad="1"/>` by default (the exact fragment
 jmcnamara/XlsxWriter produces for a default workbook), that
-`XlWriteOptions.fullCalcOnLoad: false` omits it, and that it follows the
+`XlsxWriteOptions.fullCalcOnLoad: false` omits it, and that it follows the
 `definedNames` block in schema order.
 
 ## Dynamic arrays (Phase 7.3b)

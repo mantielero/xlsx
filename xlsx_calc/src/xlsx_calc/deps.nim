@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -15,7 +15,7 @@ import std/tables
 import xlsx/formula/parser
 
 type
-  XlCellKey* = object
+  XlsxCellKey* = object
     ## Identity of one cell in the dependency graph.
     sheet*: string
       ## Sheet name; empty means the formula's own sheet.
@@ -24,19 +24,19 @@ type
     col*: int
       ## Zero-based column.
 
-  XlDependencyError* = object of CatchableError
+  XlsxDependencyError* = object of CatchableError
     ## Raised when the graph cannot be ordered (a circular reference).
 
-proc keyText*(key: XlCellKey): string {.inline.} =
+proc keyText*(key: XlsxCellKey): string {.inline.} =
   ## Stable text form of `key`, used in error messages.
   (if key.sheet.len > 0: key.sheet else: "<self>") & "!" & $key.row & ":" &
     $key.col
 
-proc sameCell*(a, b: XlCellKey): bool {.inline.} =
+proc sameCell*(a, b: XlsxCellKey): bool {.inline.} =
   a.sheet == b.sheet and a.row == b.row and a.col == b.col
 
-proc collectCells(node: XlFormulaNode, sheet, ownSheet: string,
-                  into: var seq[XlCellKey]) =
+proc collectCells(node: XlsxFormulaNode, sheet, ownSheet: string,
+                  into: var seq[XlsxCellKey]) =
   if node == nil: return
   case node.kind
   of xfnReference:
@@ -44,11 +44,11 @@ proc collectCells(node: XlFormulaNode, sheet, ownSheet: string,
     let target = if r.sheet.len > 0: r.sheet else: ownSheet
     case r.kind
     of xfrCell, xfrR1C1:
-      into.add XlCellKey(sheet: target, row: r.firstRow, col: r.firstCol)
+      into.add XlsxCellKey(sheet: target, row: r.firstRow, col: r.firstCol)
     of xfrCellRange:
       for row in r.firstRow .. r.lastRow:
         for col in r.firstCol .. r.lastCol:
-          into.add XlCellKey(sheet: target, row: row, col: col)
+          into.add XlsxCellKey(sheet: target, row: row, col: col)
     of xfrColRange:
       discard
         # Whole-column ranges are unbounded; the caller supplies resolved values
@@ -72,15 +72,15 @@ proc collectCells(node: XlFormulaNode, sheet, ownSheet: string,
   else:
     discard
 
-proc collectSingleCells(node: XlFormulaNode, ownSheet: string,
-                        into: var seq[XlCellKey]) =
+proc collectSingleCells(node: XlsxFormulaNode, ownSheet: string,
+                        into: var seq[XlsxCellKey]) =
   if node == nil: return
   case node.kind
   of xfnReference:
     let r = node.reference
     if r.kind in {xfrCell, xfrR1C1}:
       let target = if r.sheet.len > 0: r.sheet else: ownSheet
-      into.add XlCellKey(sheet: target, row: r.firstRow, col: r.firstCol)
+      into.add XlsxCellKey(sheet: target, row: r.firstRow, col: r.firstCol)
   of xfnBinary:
     collectSingleCells(node.left, ownSheet, into)
     collectSingleCells(node.right, ownSheet, into)
@@ -97,7 +97,7 @@ proc collectSingleCells(node: XlFormulaNode, ownSheet: string,
     discard
 
 proc formulaReferences*(formula, ownSheet: string,
-                        rangeCells: bool = true): seq[XlCellKey] =
+                        rangeCells: bool = true): seq[XlsxCellKey] =
   ## Cells `formula` reads directly. Range references are expanded to every cell
   ## when `rangeCells` is true.
   let tree = parseFormula(formula)
@@ -112,7 +112,7 @@ type
     edges*: Table[string, seq[string]]
       ## `keyText` of a cell mapped to the `keyText` of the cells it needs.
 
-proc addDependency*(graph: var DependencyGraph, dependent: XlCellKey,
+proc addDependency*(graph: var DependencyGraph, dependent: XlsxCellKey,
                     formula, ownSheet: string) =
   ## Record that `dependent` needs the cells read by `formula`.
   let dependentKey = dependent.keyText
@@ -125,14 +125,14 @@ proc addDependency*(graph: var DependencyGraph, dependent: XlCellKey,
     if key notin graph.edges[dependentKey]:
       graph.edges[dependentKey].add key
 
-proc dependenciesOf*(graph: DependencyGraph, cell: XlCellKey): seq[string] =
+proc dependenciesOf*(graph: DependencyGraph, cell: XlsxCellKey): seq[string] =
   ## The `keyText` of the cells `cell` depends on.
   graph.edges.getOrDefault(cell.keyText, @[])
 
 proc topologicalOrder*(graph: DependencyGraph): seq[string] =
   ## Return `keyText` values so that dependencies come before dependents.
   ##
-  ## Raises `XlDependencyError` when the graph contains a cycle.
+  ## Raises `XlsxDependencyError` when the graph contains a cycle.
   var
     state: Table[string, int] # 0 = unvisited, 1 = visiting, 2 = done
     order: seq[string]
@@ -140,7 +140,7 @@ proc topologicalOrder*(graph: DependencyGraph): seq[string] =
   proc visit(key: string) =
     let current = state.getOrDefault(key, 0)
     if current == 1:
-      raise newException(XlDependencyError, "circular reference at " & key)
+      raise newException(XlsxDependencyError, "circular reference at " & key)
     if current == 2:
       return
     state[key] = 1

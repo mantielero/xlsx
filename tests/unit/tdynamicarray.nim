@@ -79,7 +79,7 @@ block: # dynamic array round-trips through the reader as an array formula
 
   var reader = openReader(path)
   try:
-    var rows: seq[XlStreamRow] = @[]
+    var rows: seq[XlsxStreamRow] = @[]
     for row in reader.sheet(0).rows:
       rows.add row
     let cell = rows[0].cells[0]

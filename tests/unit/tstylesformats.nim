@@ -18,8 +18,8 @@ proc tempPath(name: string): string =
 proc expectStylesError(body: proc()) =
   try:
     body()
-    doAssert false, "expected XlStylesError"
-  except XlStylesError:
+    doAssert false, "expected XlsxStylesError"
+  except XlsxStylesError:
     discard
 
 proc rawFragment(xml, tag: string): string =

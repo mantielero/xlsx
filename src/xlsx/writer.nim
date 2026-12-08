@@ -1,14 +1,14 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
 ## Public entry point for the constant-memory writer modules.
 ##
 ## Writer modules are added here as Phase 3 progresses. The legacy
-## `XlWorkbook.save` API remains available and unchanged.
+## `XlsxWorkbook.save` API remains available and unchanged.
 
 import writer/styles
 export styles

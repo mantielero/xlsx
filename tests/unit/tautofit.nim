@@ -10,15 +10,15 @@ proc tempPath(name: string): string =
 proc expectAutofitError(body: proc()) =
   try:
     body()
-    doAssert false, "expected XlAutofitError"
-  except XlAutofitError:
+    doAssert false, "expected XlsxAutofitError"
+  except XlsxAutofitError:
     discard
 
 proc expectWriteError(body: proc()) =
   try:
     body()
-    doAssert false, "expected XlWriteError"
-  except XlWriteError:
+    doAssert false, "expected XlsxWriteError"
+  except XlsxWriteError:
     discard
 
 proc testEmbeddedMetrics() =
@@ -32,7 +32,7 @@ proc testEmbeddedMetrics() =
   doAssert textPixelWidth("a\nb") == textPixelWidth("ab")
 
 proc testSpecFormula() =
-  let raw = XlAutofitOptions(minWidth: 0.0)
+  let raw = XlsxAutofitOptions(minWidth: 0.0)
   doAssert columnWidthFromPixels(56, raw) == 8.7109375
   doAssert columnWidthFromPixels(0, raw) == 0.7109375
   let defaults = defaultAutofitOptions()
@@ -45,7 +45,7 @@ proc testLineCounts() =
   doAssert textLineCount("one\r\ntwo\rthree") == 3
 
 proc testComputedDimensions() =
-  let raw = XlAutofitOptions(minWidth: 0.0)
+  let raw = XlsxAutofitOptions(minWidth: 0.0)
   let widths = autoFitColumnWidths(
     @["Header"],
     @[@[textCell("hello"), numberCell(12345678)], @[textCell("x")]], raw)
@@ -58,7 +58,7 @@ proc testComputedDimensions() =
 proc testWriterIntegration() =
   let path = tempPath("writer")
   var writer = openStreamingWriter(
-    path, options = XlWriteOptions(compression: false))
+    path, options = XlsxWriteOptions(compression: false))
   writer.setColumnWidths(@[12.5, 12.5, 20.0])
   writer.writeRow(1, @[textCell("A"), textCell("B")], 30.0)
   writer.writeRow(2, @[numberCell(1), numberCell(2)])
@@ -81,8 +81,8 @@ proc testTypemapIntegration() =
   let data = toSheet(people)
   let path = tempPath("typemap")
   var writer = openStreamingWriter(
-    path, options = XlWriteOptions(compression: false))
-  writer.writeSheet(data, 1, XlAutoFitOptions(enabled: true))
+    path, options = XlsxWriteOptions(compression: false))
+  writer.writeSheet(data, 1, XlsxAutoFitOptions(enabled: true))
   writer.close()
   let xml = openZip(path).readEntry("xl/worksheets/sheet1.xml")
   doAssert xml.contains("<cols>"), "typemap autofit must emit column widths"
@@ -92,14 +92,14 @@ proc testTypemapIntegration() =
 
 proc testValidation() =
   expectAutofitError(proc() =
-    discard columnWidthFromPixels(0, XlAutofitOptions(minWidth: -1.0)))
+    discard columnWidthFromPixels(0, XlsxAutofitOptions(minWidth: -1.0)))
   expectAutofitError(proc() =
-    discard columnWidthFromPixels(0, XlAutofitOptions(maxWidth: 256.0)))
+    discard columnWidthFromPixels(0, XlsxAutofitOptions(maxWidth: 256.0)))
   expectAutofitError(proc() =
-    discard autoFitRowHeights(@[], XlAutofitOptions(rowHeight: 0.0)))
+    discard autoFitRowHeights(@[], XlsxAutofitOptions(rowHeight: 0.0)))
   let path = tempPath("invalid")
   var writer = openStreamingWriter(
-    path, options = XlWriteOptions(compression: false))
+    path, options = XlsxWriteOptions(compression: false))
   writer.writeRow(1, @[textCell("A")])
   expectWriteError(proc() = writer.setColumnWidths(@[10.0]))
   expectWriteError(proc() = writer.writeRow(2, @[textCell("B")], 500.0))

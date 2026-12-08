@@ -11,9 +11,9 @@ block: # sparse storage keeps only used cells and sorts columns
   let sheet = newSheetModel()
   doAssert sheet.isEmpty
 
-  sheet.setCell(0, 0, XlCellValue(kind: xckNumber, number: 42, stringIndex: -1))
-  sheet.setCell(0, 2, XlCellValue(kind: xckInlineString, text: "hi", stringIndex: -1))
-  sheet.setCell(5, 1, XlCellValue(kind: xckBoolean, boolean: true, stringIndex: -1))
+  sheet.setCell(0, 0, XlsxCellValue(kind: xckNumber, number: 42, stringIndex: -1))
+  sheet.setCell(0, 2, XlsxCellValue(kind: xckInlineString, text: "hi", stringIndex: -1))
+  sheet.setCell(5, 1, XlsxCellValue(kind: xckBoolean, boolean: true, stringIndex: -1))
 
   doAssert not sheet.isEmpty
   doAssert sheet.usedRowCount == 2
@@ -32,17 +32,17 @@ block: # sparse storage keeps only used cells and sorts columns
 
 block: # overwrite, delete and empty-value removal
   let sheet = newSheetModel()
-  sheet.setCell(2, 2, XlCellValue(kind: xckNumber, number: 1, stringIndex: -1))
-  sheet.setCell(2, 2, XlCellValue(kind: xckNumber, number: 2, stringIndex: -1))
+  sheet.setCell(2, 2, XlsxCellValue(kind: xckNumber, number: 1, stringIndex: -1))
+  sheet.setCell(2, 2, XlsxCellValue(kind: xckNumber, number: 2, stringIndex: -1))
   doAssert sheet.cell(2, 2).number == 2
-  sheet.setCell(2, 2, XlCellValue(kind: xckEmpty, stringIndex: -1))
+  sheet.setCell(2, 2, XlsxCellValue(kind: xckEmpty, stringIndex: -1))
   doAssert sheet.cell(2, 2).kind == xckEmpty
   doAssert sheet.isEmpty
 
 block: # iterating rows and cells
   let sheet = newSheetModel()
-  sheet.setCell(3, 0, XlCellValue(kind: xckNumber, number: 1, stringIndex: -1))
-  sheet.setCell(1, 0, XlCellValue(kind: xckNumber, number: 2, stringIndex: -1))
+  sheet.setCell(3, 0, XlsxCellValue(kind: xckNumber, number: 1, stringIndex: -1))
+  sheet.setCell(1, 0, XlsxCellValue(kind: xckNumber, number: 2, stringIndex: -1))
   var rowOrder: seq[int]
   for row in sheet.rows:
     rowOrder.add row
@@ -56,7 +56,7 @@ block: # iterating rows and cells
 block: # deleteRow and deleteColumn shift cells
   let sheet = newSheetModel()
   for row in 0 .. 2:
-    sheet.setCell(row, 0, XlCellValue(kind: xckNumber, number: row.float,
+    sheet.setCell(row, 0, XlsxCellValue(kind: xckNumber, number: row.float,
                                       stringIndex: -1))
   sheet.deleteRow(1)
   doAssert sheet.usedRowCount == 2
@@ -64,8 +64,8 @@ block: # deleteRow and deleteColumn shift cells
   doAssert sheet.cell(1, 0).number == 2
 
   let sheet2 = newSheetModel()
-  sheet2.setCell(0, 0, XlCellValue(kind: xckNumber, number: 1, stringIndex: -1))
-  sheet2.setCell(0, 2, XlCellValue(kind: xckNumber, number: 3, stringIndex: -1))
+  sheet2.setCell(0, 0, XlsxCellValue(kind: xckNumber, number: 1, stringIndex: -1))
+  sheet2.setCell(0, 2, XlsxCellValue(kind: xckNumber, number: 3, stringIndex: -1))
   sheet2.deleteColumn(1)
   doAssert sheet2.cell(0, 1).number == 3
   doAssert sheet2.cell(0, 2).kind == xckEmpty

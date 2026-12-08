@@ -61,9 +61,9 @@
   <details open>
     <summary><a class="reference reference-toplevel" href="#7" id="57">Types</a></summary>
     <ul class="simple simple-toc-section">
-      <li><a class="reference" href="#XlCryptoError" title="XlCryptoError = object of CatchableError">XlCryptoError</a></li>
-<li><a class="reference" href="#XlCryptoFormatError" title="XlCryptoFormatError = object of XlCryptoError">XlCryptoFormatError</a></li>
-<li><a class="reference" href="#XlCryptoPasswordError" title="XlCryptoPasswordError = object of XlCryptoError">XlCryptoPasswordError</a></li>
+      <li><a class="reference" href="#XlsxCryptoError" title="XlsxCryptoError = object of CatchableError">XlsxCryptoError</a></li>
+<li><a class="reference" href="#XlsxCryptoFormatError" title="XlsxCryptoFormatError = object of XlsxCryptoError">XlsxCryptoFormatError</a></li>
+<li><a class="reference" href="#XlsxCryptoPasswordError" title="XlsxCryptoPasswordError = object of XlsxCryptoError">XlsxCryptoPasswordError</a></li>
 
     </ul>
   </details>
@@ -100,24 +100,24 @@
 <div class="section" id="7">
   <h1><a class="toc-backref" href="#7">Types</a></h1>
   <dl class="item">
-    <div id="XlCryptoError">
-  <dt><pre><a href="#XlCryptoError"><span class="Identifier">XlCryptoError</span></a> <span class="Other">=</span> <span class="Keyword">object</span> <span class="Keyword">of</span> <span class="Identifier">CatchableError</span></pre></dt>
+    <div id="XlsxCryptoError">
+  <dt><pre><a href="#XlsxCryptoError"><span class="Identifier">XlsxCryptoError</span></a> <span class="Other">=</span> <span class="Keyword">object</span> <span class="Keyword">of</span> <span class="Identifier">CatchableError</span></pre></dt>
   <dd>
     
     Base error for encryption/decryption failures.
     
   </dd>
 </div>
-<div id="XlCryptoFormatError">
-  <dt><pre><a href="#XlCryptoFormatError"><span class="Identifier">XlCryptoFormatError</span></a> <span class="Other">=</span> <span class="Keyword">object</span> <span class="Keyword">of</span> <a href="#XlCryptoError"><span class="Identifier">XlCryptoError</span></a></pre></dt>
+<div id="XlsxCryptoFormatError">
+  <dt><pre><a href="#XlsxCryptoFormatError"><span class="Identifier">XlsxCryptoFormatError</span></a> <span class="Other">=</span> <span class="Keyword">object</span> <span class="Keyword">of</span> <a href="#XlsxCryptoError"><span class="Identifier">XlsxCryptoError</span></a></pre></dt>
   <dd>
     
     The encryption metadata is malformed or unsupported.
     
   </dd>
 </div>
-<div id="XlCryptoPasswordError">
-  <dt><pre><a href="#XlCryptoPasswordError"><span class="Identifier">XlCryptoPasswordError</span></a> <span class="Other">=</span> <span class="Keyword">object</span> <span class="Keyword">of</span> <a href="#XlCryptoError"><span class="Identifier">XlCryptoError</span></a></pre></dt>
+<div id="XlsxCryptoPasswordError">
+  <dt><pre><a href="#XlsxCryptoPasswordError"><span class="Identifier">XlsxCryptoPasswordError</span></a> <span class="Other">=</span> <span class="Keyword">object</span> <span class="Keyword">of</span> <a href="#XlsxCryptoError"><span class="Identifier">XlsxCryptoError</span></a></pre></dt>
   <dd>
     
     The password is missing or incorrect.
@@ -133,9 +133,9 @@
     <div id="decryptEncryptedPackage-procs-all">
   <div id="decryptEncryptedPackage,string,string">
   <dt><pre><span class="Keyword">proc</span> <a href="#decryptEncryptedPackage%2Cstring%2Cstring"><span class="Identifier">decryptEncryptedPackage</span></a><span class="Other">(</span><span class="Identifier">path</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span> <span class="Identifier">password</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">byte</span><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span>
-    <span class="Identifier">XlCryptoPasswordError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">,</span> <span class="Identifier">OSError</span><span class="Other">,</span> <span class="Identifier">CatchableError</span><span class="Other">,</span>
-    <span class="Identifier">XlCryptoFormatError</span><span class="Other">,</span> <span class="Identifier">XlCfbFormatError</span><span class="Other">,</span> <span class="Identifier">KeyError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">,</span> <span class="Identifier">OSError</span><span class="Other">,</span>
-    <span class="Identifier">ValueError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">,</span> <span class="Identifier">XmlError</span><span class="Other">,</span> <span class="Identifier">XlCryptoPasswordError</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">XlsxCryptoPasswordError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">,</span> <span class="Identifier">OSError</span><span class="Other">,</span> <span class="Identifier">CatchableError</span><span class="Other">,</span>
+    <span class="Identifier">XlsxCryptoFormatError</span><span class="Other">,</span> <span class="Identifier">XlsxCfbFormatError</span><span class="Other">,</span> <span class="Identifier">KeyError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">,</span> <span class="Identifier">OSError</span><span class="Other">,</span>
+    <span class="Identifier">ValueError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">,</span> <span class="Identifier">XmlError</span><span class="Other">,</span> <span class="Identifier">XlsxCryptoPasswordError</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">ReadIOEffect</span><span class="Other">,</span> <span class="Identifier">RootEffect</span><span class="Other">,</span> <span class="Identifier">WriteIOEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -155,7 +155,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-07 21:32:07 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-08 13:22:16 UTC</small>
       </div>
     </div>
   </div>

@@ -5,7 +5,7 @@ import ../../src/xlsx/opc
 import ../../src/xlsx/book/model
 import ../../src/xlsx/book/sheetxml
 
-func sameKind(a, b: XlCellKind): bool =
+func sameKind(a, b: XlsxCellKind): bool =
   ## Number and date cells are both numeric and may interchange on round-trip.
   a == b or (a in {xckNumber, xckDate} and b in {xckNumber, xckDate})
 
@@ -91,7 +91,7 @@ block: # serialize is idempotent
 block: # text and attribute escaping
   let doc = parseSheetXml("<worksheet><sheetData/></worksheet>")
   var model = doc.model
-  model.setCell(0, 0, XlCellValue(kind: xckInlineString, text: "a<b&c>d",
+  model.setCell(0, 0, XlsxCellValue(kind: xckInlineString, text: "a<b&c>d",
                                   stringIndex: -1))
   doAssert "<t>a&lt;b&amp;c&gt;d</t>" in serializeBody(model)
 

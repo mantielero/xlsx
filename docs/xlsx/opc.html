@@ -61,20 +61,20 @@
   <details open>
     <summary><a class="reference reference-toplevel" href="#7" id="57">Types</a></summary>
     <ul class="simple simple-toc-section">
-      <li><a class="reference" href="#XlOpcError" title="XlOpcError = object of CatchableError">XlOpcError</a></li>
-<li><a class="reference" href="#XlOpcFormatError" title="XlOpcFormatError = object of XlOpcError">XlOpcFormatError</a></li>
-<li><a class="reference" href="#XlOpcPackage" title="XlOpcPackage = ref object">XlOpcPackage</a></li>
-<li><a class="reference" href="#XlOpcPart" title="XlOpcPart = object
+      <li><a class="reference" href="#XlsxOpcError" title="XlsxOpcError = object of CatchableError">XlsxOpcError</a></li>
+<li><a class="reference" href="#XlsxOpcFormatError" title="XlsxOpcFormatError = object of XlsxOpcError">XlsxOpcFormatError</a></li>
+<li><a class="reference" href="#XlsxOpcPackage" title="XlsxOpcPackage = ref object">XlsxOpcPackage</a></li>
+<li><a class="reference" href="#XlsxOpcPart" title="XlsxOpcPart = object
   name*: string              ## Normalized part name without a leading slash.
   contentType*: string       ## Declared content type, or `application/octet-stream` when unknown.
-  size*: int                 ## Uncompressed size in bytes.">XlOpcPart</a></li>
-<li><a class="reference" href="#XlRelationship" title="XlRelationship = object
+  size*: int                 ## Uncompressed size in bytes.">XlsxOpcPart</a></li>
+<li><a class="reference" href="#XlsxRelationship" title="XlsxRelationship = object
   id*: string                ## The `Id` used by `r:id` attributes in the source part.
   kind*: string              ## The `Type` URI.
   target*: string            ## Resolved internal part name, or the original URI for external targets.
-  mode*: XlTargetMode        ## Internal or external target.">XlRelationship</a></li>
-<li><a class="reference" href="#XlTargetMode" title="XlTargetMode = enum
-  tmInternal, tmExternal">XlTargetMode</a></li>
+  mode*: XlsxTargetMode      ## Internal or external target.">XlsxRelationship</a></li>
+<li><a class="reference" href="#XlsxTargetMode" title="XlsxTargetMode = enum
+  tmInternal, tmExternal">XlsxTargetMode</a></li>
 
     </ul>
   </details>
@@ -84,56 +84,56 @@
     <summary><a class="reference reference-toplevel" href="#12" id="62">Procs</a></summary>
     <ul class="simple simple-toc-section">
       <ul class="simple nested-toc-section">addPart
-  <li><a class="reference" href="#addPart%2CXlOpcPackage%2Cstring%2Cstring%2Cstring" title="addPart(pkg: XlOpcPackage; name, contentType, content: string): XlOpcPart">addPart(pkg: XlOpcPackage; name, contentType, content: string): XlOpcPart</a></li>
+  <li><a class="reference" href="#addPart%2CXlsxOpcPackage%2Cstring%2Cstring%2Cstring" title="addPart(pkg: XlsxOpcPackage; name, contentType, content: string): XlsxOpcPart">addPart(pkg: XlsxOpcPackage; name, contentType, content: string): XlsxOpcPart</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">addRelationship
-  <li><a class="reference" href="#addRelationship%2CXlOpcPackage%2Cstring%2Cstring%2Cstring%2Cstring" title="addRelationship(pkg: XlOpcPackage; sourcePart, kind, target: string; id = &quot;&quot;): string">addRelationship(pkg: XlOpcPackage; sourcePart, kind, target: string; id = &quot;&quot;): string</a></li>
+  <li><a class="reference" href="#addRelationship%2CXlsxOpcPackage%2Cstring%2Cstring%2Cstring%2Cstring" title="addRelationship(pkg: XlsxOpcPackage; sourcePart, kind, target: string; id = &quot;&quot;): string">addRelationship(pkg: XlsxOpcPackage; sourcePart, kind, target: string; id = &quot;&quot;): string</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">close
-  <li><a class="reference" href="#close%2CXlOpcPackage" title="close(pkg: XlOpcPackage)">close(pkg: XlOpcPackage)</a></li>
+  <li><a class="reference" href="#close%2CXlsxOpcPackage" title="close(pkg: XlsxOpcPackage)">close(pkg: XlsxOpcPackage)</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">contentTypeOf
-  <li><a class="reference" href="#contentTypeOf%2CXlOpcPackage%2Cstring" title="contentTypeOf(pkg: XlOpcPackage; name: string): string">contentTypeOf(pkg: XlOpcPackage; name: string): string</a></li>
+  <li><a class="reference" href="#contentTypeOf%2CXlsxOpcPackage%2Cstring" title="contentTypeOf(pkg: XlsxOpcPackage; name: string): string">contentTypeOf(pkg: XlsxOpcPackage; name: string): string</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">count
-  <li><a class="reference" href="#count%2CXlOpcPackage" title="count(pkg: XlOpcPackage): int">count(pkg: XlOpcPackage): int</a></li>
+  <li><a class="reference" href="#count%2CXlsxOpcPackage" title="count(pkg: XlsxOpcPackage): int">count(pkg: XlsxOpcPackage): int</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">hasPart
-  <li><a class="reference" href="#hasPart%2CXlOpcPackage%2Cstring" title="hasPart(pkg: XlOpcPackage; name: string): bool">hasPart(pkg: XlOpcPackage; name: string): bool</a></li>
+  <li><a class="reference" href="#hasPart%2CXlsxOpcPackage%2Cstring" title="hasPart(pkg: XlsxOpcPackage; name: string): bool">hasPart(pkg: XlsxOpcPackage; name: string): bool</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">isDirty
-  <li><a class="reference" href="#isDirty%2CXlOpcPackage%2Cstring" title="isDirty(pkg: XlOpcPackage; name: string): bool">isDirty(pkg: XlOpcPackage; name: string): bool</a></li>
+  <li><a class="reference" href="#isDirty%2CXlsxOpcPackage%2Cstring" title="isDirty(pkg: XlsxOpcPackage; name: string): bool">isDirty(pkg: XlsxOpcPackage; name: string): bool</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">markDirty
-  <li><a class="reference" href="#markDirty%2CXlOpcPackage%2Cstring%2Cstring" title="markDirty(pkg: XlOpcPackage; name, content: string)">markDirty(pkg: XlOpcPackage; name, content: string)</a></li>
+  <li><a class="reference" href="#markDirty%2CXlsxOpcPackage%2Cstring%2Cstring" title="markDirty(pkg: XlsxOpcPackage; name, content: string)">markDirty(pkg: XlsxOpcPackage; name, content: string)</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">openPackage
-  <li><a class="reference" href="#openPackage%2Cstring%2Cstring" title="openPackage(path: string; limits = defaultZipLimits(); password = &quot;&quot;): XlOpcPackage">openPackage(path: string; limits = defaultZipLimits(); password = &quot;&quot;): XlOpcPackage</a></li>
+  <li><a class="reference" href="#openPackage%2Cstring%2Cstring" title="openPackage(path: string; limits = defaultZipLimits(); password = &quot;&quot;): XlsxOpcPackage">openPackage(path: string; limits = defaultZipLimits(); password = &quot;&quot;): XlsxOpcPackage</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">openPartStream
-  <li><a class="reference" href="#openPartStream%2CXlOpcPackage%2Cstring" title="openPartStream(pkg: XlOpcPackage; name: string): XlZipReader">openPartStream(pkg: XlOpcPackage; name: string): XlZipReader</a></li>
+  <li><a class="reference" href="#openPartStream%2CXlsxOpcPackage%2Cstring" title="openPartStream(pkg: XlsxOpcPackage; name: string): XlsxZipReader">openPartStream(pkg: XlsxOpcPackage; name: string): XlsxZipReader</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">part
-  <li><a class="reference" href="#part%2CXlOpcPackage%2Cstring" title="part(pkg: XlOpcPackage; name: string): XlOpcPart">part(pkg: XlOpcPackage; name: string): XlOpcPart</a></li>
+  <li><a class="reference" href="#part%2CXlsxOpcPackage%2Cstring" title="part(pkg: XlsxOpcPackage; name: string): XlsxOpcPart">part(pkg: XlsxOpcPackage; name: string): XlsxOpcPart</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">readPart
-  <li><a class="reference" href="#readPart%2CXlOpcPackage%2Cstring" title="readPart(pkg: XlOpcPackage; name: string): string">readPart(pkg: XlOpcPackage; name: string): string</a></li>
-<li><a class="reference" href="#readPart%2CXlOpcPackage%2CXlOpcPart" title="readPart(pkg: XlOpcPackage; part: XlOpcPart): string">readPart(pkg: XlOpcPackage; part: XlOpcPart): string</a></li>
+  <li><a class="reference" href="#readPart%2CXlsxOpcPackage%2Cstring" title="readPart(pkg: XlsxOpcPackage; name: string): string">readPart(pkg: XlsxOpcPackage; name: string): string</a></li>
+<li><a class="reference" href="#readPart%2CXlsxOpcPackage%2CXlsxOpcPart" title="readPart(pkg: XlsxOpcPackage; part: XlsxOpcPart): string">readPart(pkg: XlsxOpcPackage; part: XlsxOpcPart): string</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">relationships
-  <li><a class="reference" href="#relationships%2CXlOpcPackage%2Cstring" title="relationships(pkg: XlOpcPackage; sourcePart = &quot;&quot;): seq[XlRelationship]">relationships(pkg: XlOpcPackage; sourcePart = &quot;&quot;): seq[XlRelationship]</a></li>
+  <li><a class="reference" href="#relationships%2CXlsxOpcPackage%2Cstring" title="relationships(pkg: XlsxOpcPackage; sourcePart = &quot;&quot;): seq[XlsxRelationship]">relationships(pkg: XlsxOpcPackage; sourcePart = &quot;&quot;): seq[XlsxRelationship]</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">resolveTarget
@@ -141,11 +141,11 @@
 
 </ul>
 <ul class="simple nested-toc-section">save
-  <li><a class="reference" href="#save%2CXlOpcPackage%2Cstring" title="save(pkg: XlOpcPackage; path: string)">save(pkg: XlOpcPackage; path: string)</a></li>
+  <li><a class="reference" href="#save%2CXlsxOpcPackage%2Cstring" title="save(pkg: XlsxOpcPackage; path: string)">save(pkg: XlsxOpcPackage; path: string)</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">setContentType
-  <li><a class="reference" href="#setContentType%2CXlOpcPackage%2Cstring%2Cstring" title="setContentType(pkg: XlOpcPackage; name, contentType: string)">setContentType(pkg: XlOpcPackage; name, contentType: string)</a></li>
+  <li><a class="reference" href="#setContentType%2CXlsxOpcPackage%2Cstring%2Cstring" title="setContentType(pkg: XlsxOpcPackage; name, contentType: string)">setContentType(pkg: XlsxOpcPackage; name, contentType: string)</a></li>
 
 </ul>
 
@@ -157,7 +157,7 @@
     <summary><a class="reference reference-toplevel" href="#15" id="65">Iterators</a></summary>
     <ul class="simple simple-toc-section">
       <ul class="simple nested-toc-section">parts
-  <li><a class="reference" href="#parts.i%2CXlOpcPackage" title="parts(pkg: XlOpcPackage): XlOpcPart">parts(pkg: XlOpcPackage): XlOpcPart</a></li>
+  <li><a class="reference" href="#parts.i%2CXlsxOpcPackage" title="parts(pkg: XlsxOpcPackage): XlsxOpcPart">parts(pkg: XlsxOpcPackage): XlsxOpcPart</a></li>
 
 </ul>
 
@@ -197,32 +197,32 @@
 <div class="section" id="7">
   <h1><a class="toc-backref" href="#7">Types</a></h1>
   <dl class="item">
-    <div id="XlOpcError">
-  <dt><pre><a href="#XlOpcError"><span class="Identifier">XlOpcError</span></a> <span class="Other">=</span> <span class="Keyword">object</span> <span class="Keyword">of</span> <span class="Identifier">CatchableError</span></pre></dt>
+    <div id="XlsxOpcError">
+  <dt><pre><a href="#XlsxOpcError"><span class="Identifier">XlsxOpcError</span></a> <span class="Other">=</span> <span class="Keyword">object</span> <span class="Keyword">of</span> <span class="Identifier">CatchableError</span></pre></dt>
   <dd>
     
     Base error for malformed OPC packages.
     
   </dd>
 </div>
-<div id="XlOpcFormatError">
-  <dt><pre><a href="#XlOpcFormatError"><span class="Identifier">XlOpcFormatError</span></a> <span class="Other">=</span> <span class="Keyword">object</span> <span class="Keyword">of</span> <a href="#XlOpcError"><span class="Identifier">XlOpcError</span></a></pre></dt>
+<div id="XlsxOpcFormatError">
+  <dt><pre><a href="#XlsxOpcFormatError"><span class="Identifier">XlsxOpcFormatError</span></a> <span class="Other">=</span> <span class="Keyword">object</span> <span class="Keyword">of</span> <a href="#XlsxOpcError"><span class="Identifier">XlsxOpcError</span></a></pre></dt>
   <dd>
     
     A required OPC part is missing or malformed.
     
   </dd>
 </div>
-<div id="XlOpcPackage">
-  <dt><pre><a href="#XlOpcPackage"><span class="Identifier">XlOpcPackage</span></a> <span class="Other">=</span> <span class="Keyword">ref</span> <span class="Keyword">object</span></pre></dt>
+<div id="XlsxOpcPackage">
+  <dt><pre><a href="#XlsxOpcPackage"><span class="Identifier">XlsxOpcPackage</span></a> <span class="Other">=</span> <span class="Keyword">ref</span> <span class="Keyword">object</span></pre></dt>
   <dd>
     
     
     
   </dd>
 </div>
-<div id="XlOpcPart">
-  <dt><pre><a href="#XlOpcPart"><span class="Identifier">XlOpcPart</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
+<div id="XlsxOpcPart">
+  <dt><pre><a href="#XlsxOpcPart"><span class="Identifier">XlsxOpcPart</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
   <span class="Identifier">name</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>              <span class="Comment">## Normalized part name without a leading slash.</span>
   <span class="Identifier">contentType</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>       <span class="Comment">## Declared content type, or `application/octet-stream` when unknown.</span>
   <span class="Identifier">size</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span>                 <span class="Comment">## Uncompressed size in bytes.</span></pre></dt>
@@ -232,20 +232,20 @@
     
   </dd>
 </div>
-<div id="XlRelationship">
-  <dt><pre><a href="#XlRelationship"><span class="Identifier">XlRelationship</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
+<div id="XlsxRelationship">
+  <dt><pre><a href="#XlsxRelationship"><span class="Identifier">XlsxRelationship</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
   <span class="Identifier">id</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>                <span class="Comment">## The `Id` used by `r:id` attributes in the source part.</span>
   <span class="Identifier">kind</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>              <span class="Comment">## The `Type` URI.</span>
   <span class="Identifier">target</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>            <span class="Comment">## Resolved internal part name, or the original URI for external targets.</span>
-  <span class="Identifier">mode</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlTargetMode"><span class="Identifier">XlTargetMode</span></a>        <span class="Comment">## Internal or external target.</span></pre></dt>
+  <span class="Identifier">mode</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlsxTargetMode"><span class="Identifier">XlsxTargetMode</span></a>      <span class="Comment">## Internal or external target.</span></pre></dt>
   <dd>
     
     One <tt class="docutils literal"><span class="pre"><span class="Operator">&lt;</span><span class="Identifier">Relationship</span><span class="Operator">&gt;</span></span></tt> element.
     
   </dd>
 </div>
-<div id="XlTargetMode">
-  <dt><pre><a href="#XlTargetMode"><span class="Identifier">XlTargetMode</span></a> <span class="Other">=</span> <span class="Keyword">enum</span>
+<div id="XlsxTargetMode">
+  <dt><pre><a href="#XlsxTargetMode"><span class="Identifier">XlsxTargetMode</span></a> <span class="Other">=</span> <span class="Keyword">enum</span>
   <span class="Identifier">tmInternal</span><span class="Other">,</span> <span class="Identifier">tmExternal</span></pre></dt>
   <dd>
     
@@ -260,9 +260,9 @@
   <h1><a class="toc-backref" href="#12">Procs</a></h1>
   <dl class="item">
     <div id="addPart-procs-all">
-  <div id="addPart,XlOpcPackage,string,string,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#addPart%2CXlOpcPackage%2Cstring%2Cstring%2Cstring"><span class="Identifier">addPart</span></a><span class="Other">(</span><span class="Identifier">pkg</span><span class="Other">:</span> <a href="#XlOpcPackage"><span class="Identifier">XlOpcPackage</span></a><span class="Other">;</span> <span class="Identifier">name</span><span class="Other">,</span> <span class="Identifier">contentType</span><span class="Other">,</span> <span class="Identifier">content</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlOpcPart"><span class="Identifier">XlOpcPart</span></a> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlOpcFormatError</span><span class="Other">,</span> <span class="Identifier">KeyError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="addPart,XlsxOpcPackage,string,string,string">
+  <dt><pre><span class="Keyword">proc</span> <a href="#addPart%2CXlsxOpcPackage%2Cstring%2Cstring%2Cstring"><span class="Identifier">addPart</span></a><span class="Other">(</span><span class="Identifier">pkg</span><span class="Other">:</span> <a href="#XlsxOpcPackage"><span class="Identifier">XlsxOpcPackage</span></a><span class="Other">;</span> <span class="Identifier">name</span><span class="Other">,</span> <span class="Identifier">contentType</span><span class="Other">,</span> <span class="Identifier">content</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlsxOpcPart"><span class="Identifier">XlsxOpcPart</span></a> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxOpcFormatError</span><span class="Other">,</span> <span class="Identifier">KeyError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     <p>Add or replace part <tt class="docutils literal"><span class="pre"><span class="Identifier">name</span></span></tt> with <tt class="docutils literal"><span class="pre"><span class="Identifier">content</span></span></tt>, updating <tt class="docutils literal"><span class="pre"><span class="Punctuation">[</span><span class="Identifier">Content_Types</span><span class="Punctuation">]</span><span class="Operator">.</span><span class="Identifier">xml</span></span></tt>.</p>
@@ -274,9 +274,9 @@
 
 </div>
 <div id="addRelationship-procs-all">
-  <div id="addRelationship,XlOpcPackage,string,string,string,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#addRelationship%2CXlOpcPackage%2Cstring%2Cstring%2Cstring%2Cstring"><span class="Identifier">addRelationship</span></a><span class="Other">(</span><span class="Identifier">pkg</span><span class="Other">:</span> <a href="#XlOpcPackage"><span class="Identifier">XlOpcPackage</span></a><span class="Other">;</span> <span class="Identifier">sourcePart</span><span class="Other">,</span> <span class="Identifier">kind</span><span class="Other">,</span> <span class="Identifier">target</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span>
-                     <span class="Identifier">id</span> <span class="Other">=</span> <span class="StringLit">&quot;&quot;</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlOpcFormatError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="addRelationship,XlsxOpcPackage,string,string,string,string">
+  <dt><pre><span class="Keyword">proc</span> <a href="#addRelationship%2CXlsxOpcPackage%2Cstring%2Cstring%2Cstring%2Cstring"><span class="Identifier">addRelationship</span></a><span class="Other">(</span><span class="Identifier">pkg</span><span class="Other">:</span> <a href="#XlsxOpcPackage"><span class="Identifier">XlsxOpcPackage</span></a><span class="Other">;</span> <span class="Identifier">sourcePart</span><span class="Other">,</span> <span class="Identifier">kind</span><span class="Other">,</span> <span class="Identifier">target</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span>
+                     <span class="Identifier">id</span> <span class="Other">=</span> <span class="StringLit">&quot;&quot;</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxOpcFormatError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
                                         <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -287,9 +287,9 @@
 
 </div>
 <div id="close-procs-all">
-  <div id="close,XlOpcPackage">
-  <dt><pre><span class="Keyword">proc</span> <a href="#close%2CXlOpcPackage"><span class="Identifier">close</span></a><span class="Other">(</span><span class="Identifier">pkg</span><span class="Other">:</span> <a href="#XlOpcPackage"><span class="Identifier">XlOpcPackage</span></a><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">OSError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">WriteDirEffect</span><span class="Other">]</span><span class="Other">,</span>
-                                <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="close,XlsxOpcPackage">
+  <dt><pre><span class="Keyword">proc</span> <a href="#close%2CXlsxOpcPackage"><span class="Identifier">close</span></a><span class="Other">(</span><span class="Identifier">pkg</span><span class="Other">:</span> <a href="#XlsxOpcPackage"><span class="Identifier">XlsxOpcPackage</span></a><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">OSError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">WriteDirEffect</span><span class="Other">]</span><span class="Other">,</span>
+                                  <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Release the underlying memory mapping. Calls after this one are undefined.
@@ -299,8 +299,8 @@
 
 </div>
 <div id="contentTypeOf-procs-all">
-  <div id="contentTypeOf,XlOpcPackage,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#contentTypeOf%2CXlOpcPackage%2Cstring"><span class="Identifier">contentTypeOf</span></a><span class="Other">(</span><span class="Identifier">pkg</span><span class="Other">:</span> <a href="#XlOpcPackage"><span class="Identifier">XlOpcPackage</span></a><span class="Other">;</span> <span class="Identifier">name</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.
+  <div id="contentTypeOf,XlsxOpcPackage,string">
+  <dt><pre><span class="Keyword">proc</span> <a href="#contentTypeOf%2CXlsxOpcPackage%2Cstring"><span class="Identifier">contentTypeOf</span></a><span class="Other">(</span><span class="Identifier">pkg</span><span class="Other">:</span> <a href="#XlsxOpcPackage"><span class="Identifier">XlsxOpcPackage</span></a><span class="Other">;</span> <span class="Identifier">name</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.
     <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">KeyError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -311,8 +311,8 @@
 
 </div>
 <div id="count-procs-all">
-  <div id="count,XlOpcPackage">
-  <dt><pre><span class="Keyword">proc</span> <a href="#count%2CXlOpcPackage"><span class="Identifier">count</span></a><span class="Other">(</span><span class="Identifier">pkg</span><span class="Other">:</span> <a href="#XlOpcPackage"><span class="Identifier">XlOpcPackage</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="count,XlsxOpcPackage">
+  <dt><pre><span class="Keyword">proc</span> <a href="#count%2CXlsxOpcPackage"><span class="Identifier">count</span></a><span class="Other">(</span><span class="Identifier">pkg</span><span class="Other">:</span> <a href="#XlsxOpcPackage"><span class="Identifier">XlsxOpcPackage</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Number of parts, excluding <tt class="docutils literal"><span class="pre"><span class="Punctuation">[</span><span class="Identifier">Content_Types</span><span class="Punctuation">]</span><span class="Operator">.</span><span class="Identifier">xml</span></span></tt> and <tt class="docutils literal"><span class="pre"><span class="Operator">.</span><span class="Identifier">rels</span></span></tt> parts.
@@ -322,8 +322,8 @@
 
 </div>
 <div id="hasPart-procs-all">
-  <div id="hasPart,XlOpcPackage,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#hasPart%2CXlOpcPackage%2Cstring"><span class="Identifier">hasPart</span></a><span class="Other">(</span><span class="Identifier">pkg</span><span class="Other">:</span> <a href="#XlOpcPackage"><span class="Identifier">XlOpcPackage</span></a><span class="Other">;</span> <span class="Identifier">name</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="hasPart,XlsxOpcPackage,string">
+  <dt><pre><span class="Keyword">proc</span> <a href="#hasPart%2CXlsxOpcPackage%2Cstring"><span class="Identifier">hasPart</span></a><span class="Other">(</span><span class="Identifier">pkg</span><span class="Other">:</span> <a href="#XlsxOpcPackage"><span class="Identifier">XlsxOpcPackage</span></a><span class="Other">;</span> <span class="Identifier">name</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -334,8 +334,8 @@
 
 </div>
 <div id="isDirty-procs-all">
-  <div id="isDirty,XlOpcPackage,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#isDirty%2CXlOpcPackage%2Cstring"><span class="Identifier">isDirty</span></a><span class="Other">(</span><span class="Identifier">pkg</span><span class="Other">:</span> <a href="#XlOpcPackage"><span class="Identifier">XlOpcPackage</span></a><span class="Other">;</span> <span class="Identifier">name</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="isDirty,XlsxOpcPackage,string">
+  <dt><pre><span class="Keyword">proc</span> <a href="#isDirty%2CXlsxOpcPackage%2Cstring"><span class="Identifier">isDirty</span></a><span class="Other">(</span><span class="Identifier">pkg</span><span class="Other">:</span> <a href="#XlsxOpcPackage"><span class="Identifier">XlsxOpcPackage</span></a><span class="Other">;</span> <span class="Identifier">name</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -346,9 +346,9 @@
 
 </div>
 <div id="markDirty-procs-all">
-  <div id="markDirty,XlOpcPackage,string,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#markDirty%2CXlOpcPackage%2Cstring%2Cstring"><span class="Identifier">markDirty</span></a><span class="Other">(</span><span class="Identifier">pkg</span><span class="Other">:</span> <a href="#XlOpcPackage"><span class="Identifier">XlOpcPackage</span></a><span class="Other">;</span> <span class="Identifier">name</span><span class="Other">,</span> <span class="Identifier">content</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
-    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="markDirty,XlsxOpcPackage,string,string">
+  <dt><pre><span class="Keyword">proc</span> <a href="#markDirty%2CXlsxOpcPackage%2Cstring%2Cstring"><span class="Identifier">markDirty</span></a><span class="Other">(</span><span class="Identifier">pkg</span><span class="Other">:</span> <a href="#XlsxOpcPackage"><span class="Identifier">XlsxOpcPackage</span></a><span class="Other">;</span> <span class="Identifier">name</span><span class="Other">,</span> <span class="Identifier">content</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Replace the bytes of a part (existing or newly added). Applied by <tt class="docutils literal"><span class="pre"><span class="Identifier">save</span></span></tt>.
@@ -359,9 +359,9 @@
 </div>
 <div id="openPackage-procs-all">
   <div id="openPackage,string,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#openPackage%2Cstring%2Cstring"><span class="Identifier">openPackage</span></a><span class="Other">(</span><span class="Identifier">path</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span> <span class="Identifier">limits</span> <span class="Other">=</span> <span class="Identifier">defaultZipLimits</span><span class="Other">(</span><span class="Other">)</span><span class="Other">;</span> <span class="Identifier">password</span> <span class="Other">=</span> <span class="StringLit">&quot;&quot;</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlOpcPackage"><span class="Identifier">XlOpcPackage</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span>
-    <span class="Identifier">OSError</span><span class="Other">,</span> <span class="Identifier">XlCryptoPasswordError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">,</span> <span class="Identifier">CatchableError</span><span class="Other">,</span>
-    <span class="Identifier">XlCryptoFormatError</span><span class="Other">,</span> <span class="Identifier">XlCfbFormatError</span><span class="Other">,</span> <span class="Identifier">KeyError</span><span class="Other">,</span> <span class="Identifier">ValueError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">,</span>
+  <dt><pre><span class="Keyword">proc</span> <a href="#openPackage%2Cstring%2Cstring"><span class="Identifier">openPackage</span></a><span class="Other">(</span><span class="Identifier">path</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span> <span class="Identifier">limits</span> <span class="Other">=</span> <span class="Identifier">defaultZipLimits</span><span class="Other">(</span><span class="Other">)</span><span class="Other">;</span> <span class="Identifier">password</span> <span class="Other">=</span> <span class="StringLit">&quot;&quot;</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlsxOpcPackage"><span class="Identifier">XlsxOpcPackage</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span>
+    <span class="Identifier">OSError</span><span class="Other">,</span> <span class="Identifier">XlsxCryptoPasswordError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">,</span> <span class="Identifier">CatchableError</span><span class="Other">,</span>
+    <span class="Identifier">XlsxCryptoFormatError</span><span class="Other">,</span> <span class="Identifier">XlsxCfbFormatError</span><span class="Other">,</span> <span class="Identifier">KeyError</span><span class="Other">,</span> <span class="Identifier">ValueError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">,</span>
     <span class="Identifier">XmlError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">ReadIOEffect</span><span class="Other">,</span> <span class="Identifier">RootEffect</span><span class="Other">,</span> <span class="Identifier">WriteIOEffect</span><span class="Other">,</span> <span class="Identifier">ReadEnvEffect</span><span class="Other">,</span>
                       <span class="Identifier">WriteDirEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
@@ -373,10 +373,10 @@
 
 </div>
 <div id="openPartStream-procs-all">
-  <div id="openPartStream,XlOpcPackage,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#openPartStream%2CXlOpcPackage%2Cstring"><span class="Identifier">openPartStream</span></a><span class="Other">(</span><span class="Identifier">pkg</span><span class="Other">:</span> <a href="#XlOpcPackage"><span class="Identifier">XlOpcPackage</span></a><span class="Other">;</span> <span class="Identifier">name</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <a href="zipio.html#XlZipReader"><span class="Identifier">XlZipReader</span></a> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlOpcFormatError</span><span class="Other">,</span> <span class="Identifier">XlZipFormatError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span>
-    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="openPartStream,XlsxOpcPackage,string">
+  <dt><pre><span class="Keyword">proc</span> <a href="#openPartStream%2CXlsxOpcPackage%2Cstring"><span class="Identifier">openPartStream</span></a><span class="Other">(</span><span class="Identifier">pkg</span><span class="Other">:</span> <a href="#XlsxOpcPackage"><span class="Identifier">XlsxOpcPackage</span></a><span class="Other">;</span> <span class="Identifier">name</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <a href="zipio.html#XlsxZipReader"><span class="Identifier">XlsxZipReader</span></a> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxOpcFormatError</span><span class="Other">,</span> <span class="Identifier">XlsxZipFormatError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Stream the raw bytes of <tt class="docutils literal"><span class="pre"><span class="Identifier">name</span></span></tt> without inflating the whole part first.
@@ -386,21 +386,21 @@
 
 </div>
 <div id="part-procs-all">
-  <div id="part,XlOpcPackage,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#part%2CXlOpcPackage%2Cstring"><span class="Identifier">part</span></a><span class="Other">(</span><span class="Identifier">pkg</span><span class="Other">:</span> <a href="#XlOpcPackage"><span class="Identifier">XlOpcPackage</span></a><span class="Other">;</span> <span class="Identifier">name</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlOpcPart"><span class="Identifier">XlOpcPart</span></a> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlOpcFormatError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="part,XlsxOpcPackage,string">
+  <dt><pre><span class="Keyword">proc</span> <a href="#part%2CXlsxOpcPackage%2Cstring"><span class="Identifier">part</span></a><span class="Other">(</span><span class="Identifier">pkg</span><span class="Other">:</span> <a href="#XlsxOpcPackage"><span class="Identifier">XlsxOpcPackage</span></a><span class="Other">;</span> <span class="Identifier">name</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlsxOpcPart"><span class="Identifier">XlsxOpcPart</span></a> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxOpcFormatError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
-    Return metadata for <tt class="docutils literal"><span class="pre"><span class="Identifier">name</span></span></tt> or raise <tt class="docutils literal"><span class="pre"><span class="Identifier">XlOpcFormatError</span></span></tt>.
+    Return metadata for <tt class="docutils literal"><span class="pre"><span class="Identifier">name</span></span></tt> or raise <tt class="docutils literal"><span class="pre"><span class="Identifier">XlsxOpcFormatError</span></span></tt>.
     
   </dd>
 </div>
 
 </div>
 <div id="readPart-procs-all">
-  <div id="readPart,XlOpcPackage,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#readPart%2CXlOpcPackage%2Cstring"><span class="Identifier">readPart</span></a><span class="Other">(</span><span class="Identifier">pkg</span><span class="Other">:</span> <a href="#XlOpcPackage"><span class="Identifier">XlOpcPackage</span></a><span class="Other">;</span> <span class="Identifier">name</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">KeyError</span><span class="Other">,</span> <span class="Identifier">XlZipFormatError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="readPart,XlsxOpcPackage,string">
+  <dt><pre><span class="Keyword">proc</span> <a href="#readPart%2CXlsxOpcPackage%2Cstring"><span class="Identifier">readPart</span></a><span class="Other">(</span><span class="Identifier">pkg</span><span class="Other">:</span> <a href="#XlsxOpcPackage"><span class="Identifier">XlsxOpcPackage</span></a><span class="Other">;</span> <span class="Identifier">name</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">KeyError</span><span class="Other">,</span> <span class="Identifier">XlsxZipFormatError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -408,9 +408,9 @@
     
   </dd>
 </div>
-<div id="readPart,XlOpcPackage,XlOpcPart">
-  <dt><pre><span class="Keyword">proc</span> <a href="#readPart%2CXlOpcPackage%2CXlOpcPart"><span class="Identifier">readPart</span></a><span class="Other">(</span><span class="Identifier">pkg</span><span class="Other">:</span> <a href="#XlOpcPackage"><span class="Identifier">XlOpcPackage</span></a><span class="Other">;</span> <span class="Identifier">part</span><span class="Other">:</span> <a href="#XlOpcPart"><span class="Identifier">XlOpcPart</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlZipFormatError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+<div id="readPart,XlsxOpcPackage,XlsxOpcPart">
+  <dt><pre><span class="Keyword">proc</span> <a href="#readPart%2CXlsxOpcPackage%2CXlsxOpcPart"><span class="Identifier">readPart</span></a><span class="Other">(</span><span class="Identifier">pkg</span><span class="Other">:</span> <a href="#XlsxOpcPackage"><span class="Identifier">XlsxOpcPackage</span></a><span class="Other">;</span> <span class="Identifier">part</span><span class="Other">:</span> <a href="#XlsxOpcPart"><span class="Identifier">XlsxOpcPart</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxZipFormatError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Return the raw bytes of <tt class="docutils literal"><span class="pre"><span class="Identifier">part</span></span></tt>.
@@ -420,8 +420,8 @@
 
 </div>
 <div id="relationships-procs-all">
-  <div id="relationships,XlOpcPackage,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#relationships%2CXlOpcPackage%2Cstring"><span class="Identifier">relationships</span></a><span class="Other">(</span><span class="Identifier">pkg</span><span class="Other">:</span> <a href="#XlOpcPackage"><span class="Identifier">XlOpcPackage</span></a><span class="Other">;</span> <span class="Identifier">sourcePart</span> <span class="Other">=</span> <span class="StringLit">&quot;&quot;</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#XlRelationship"><span class="Identifier">XlRelationship</span></a><span class="Other">]</span> {.
+  <div id="relationships,XlsxOpcPackage,string">
+  <dt><pre><span class="Keyword">proc</span> <a href="#relationships%2CXlsxOpcPackage%2Cstring"><span class="Identifier">relationships</span></a><span class="Other">(</span><span class="Identifier">pkg</span><span class="Other">:</span> <a href="#XlsxOpcPackage"><span class="Identifier">XlsxOpcPackage</span></a><span class="Other">;</span> <span class="Identifier">sourcePart</span> <span class="Other">=</span> <span class="StringLit">&quot;&quot;</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#XlsxRelationship"><span class="Identifier">XlsxRelationship</span></a><span class="Other">]</span> {.
     <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -434,7 +434,7 @@
 <div id="resolveTarget-procs-all">
   <div id="resolveTarget,string,string">
   <dt><pre><span class="Keyword">proc</span> <a href="#resolveTarget%2Cstring%2Cstring"><span class="Identifier">resolveTarget</span></a><span class="Other">(</span><span class="Identifier">sourcePart</span><span class="Other">,</span> <span class="Identifier">target</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlOpcFormatError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxOpcFormatError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Resolve an internal relationship <tt class="docutils literal"><span class="pre"><span class="Identifier">target</span></span></tt> against <tt class="docutils literal"><span class="pre"><span class="Identifier">sourcePart</span></span></tt>. A leading slash means the target is relative to the package root.
@@ -444,12 +444,12 @@
 
 </div>
 <div id="save-procs-all">
-  <div id="save,XlOpcPackage,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#save%2CXlOpcPackage%2Cstring"><span class="Identifier">save</span></a><span class="Other">(</span><span class="Identifier">pkg</span><span class="Other">:</span> <a href="#XlOpcPackage"><span class="Identifier">XlOpcPackage</span></a><span class="Other">;</span> <span class="Identifier">path</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlZipLimitError</span><span class="Other">,</span> <span class="Identifier">OSError</span><span class="Other">,</span>
-    <span class="Identifier">CatchableError</span><span class="Other">,</span> <span class="Identifier">OSError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">,</span> <span class="Identifier">XlCryptoPasswordError</span><span class="Other">,</span>
-    <span class="Identifier">XlCryptoFormatError</span><span class="Other">,</span> <span class="Identifier">XlCfbFormatError</span><span class="Other">,</span> <span class="Identifier">KeyError</span><span class="Other">,</span> <span class="Identifier">ValueError</span><span class="Other">,</span> <span class="Identifier">XmlError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span>
-    <span class="Identifier">WriteIOEffect</span><span class="Other">,</span> <span class="Identifier">WriteDirEffect</span><span class="Other">,</span> <span class="Identifier">ReadDirEffect</span><span class="Other">,</span> <span class="Identifier">ReadIOEffect</span><span class="Other">,</span> <span class="Identifier">RootEffect</span><span class="Other">,</span>
-    <span class="Identifier">ReadEnvEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="save,XlsxOpcPackage,string">
+  <dt><pre><span class="Keyword">proc</span> <a href="#save%2CXlsxOpcPackage%2Cstring"><span class="Identifier">save</span></a><span class="Other">(</span><span class="Identifier">pkg</span><span class="Other">:</span> <a href="#XlsxOpcPackage"><span class="Identifier">XlsxOpcPackage</span></a><span class="Other">;</span> <span class="Identifier">path</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxZipLimitError</span><span class="Other">,</span>
+    <span class="Identifier">OSError</span><span class="Other">,</span> <span class="Identifier">CatchableError</span><span class="Other">,</span> <span class="Identifier">OSError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">,</span>
+    <span class="Identifier">XlsxCryptoPasswordError</span><span class="Other">,</span> <span class="Identifier">XlsxCryptoFormatError</span><span class="Other">,</span> <span class="Identifier">XlsxCfbFormatError</span><span class="Other">,</span>
+    <span class="Identifier">KeyError</span><span class="Other">,</span> <span class="Identifier">ValueError</span><span class="Other">,</span> <span class="Identifier">XmlError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">WriteIOEffect</span><span class="Other">,</span> <span class="Identifier">WriteDirEffect</span><span class="Other">,</span>
+    <span class="Identifier">ReadDirEffect</span><span class="Other">,</span> <span class="Identifier">ReadIOEffect</span><span class="Other">,</span> <span class="Identifier">RootEffect</span><span class="Other">,</span> <span class="Identifier">ReadEnvEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     <p>Save to <tt class="docutils literal"><span class="pre"><span class="Identifier">path</span></span></tt>, then reload from the result.</p>
@@ -461,9 +461,9 @@
 
 </div>
 <div id="setContentType-procs-all">
-  <div id="setContentType,XlOpcPackage,string,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#setContentType%2CXlOpcPackage%2Cstring%2Cstring"><span class="Identifier">setContentType</span></a><span class="Other">(</span><span class="Identifier">pkg</span><span class="Other">:</span> <a href="#XlOpcPackage"><span class="Identifier">XlOpcPackage</span></a><span class="Other">;</span> <span class="Identifier">name</span><span class="Other">,</span> <span class="Identifier">contentType</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlOpcFormatError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="setContentType,XlsxOpcPackage,string,string">
+  <dt><pre><span class="Keyword">proc</span> <a href="#setContentType%2CXlsxOpcPackage%2Cstring%2Cstring"><span class="Identifier">setContentType</span></a><span class="Other">(</span><span class="Identifier">pkg</span><span class="Other">:</span> <a href="#XlsxOpcPackage"><span class="Identifier">XlsxOpcPackage</span></a><span class="Other">;</span> <span class="Identifier">name</span><span class="Other">,</span> <span class="Identifier">contentType</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxOpcFormatError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Set the <tt class="docutils literal"><span class="pre"><span class="Operator">&lt;</span><span class="Identifier">Override</span><span class="Operator">&gt;</span></span></tt> content type of <tt class="docutils literal"><span class="pre"><span class="Identifier">name</span></span></tt> and rewrite <tt class="docutils literal"><span class="pre"><span class="Punctuation">[</span><span class="Identifier">Content_Types</span><span class="Punctuation">]</span><span class="Operator">.</span><span class="Identifier">xml</span></span></tt>.
@@ -479,8 +479,9 @@
   <h1><a class="toc-backref" href="#15">Iterators</a></h1>
   <dl class="item">
     <div id="parts-iterators-all">
-  <div id="parts.i,XlOpcPackage">
-  <dt><pre><span class="Keyword">iterator</span> <a href="#parts.i%2CXlOpcPackage"><span class="Identifier">parts</span></a><span class="Other">(</span><span class="Identifier">pkg</span><span class="Other">:</span> <a href="#XlOpcPackage"><span class="Identifier">XlOpcPackage</span></a><span class="Other">)</span><span class="Other">:</span> <a href="#XlOpcPart"><span class="Identifier">XlOpcPart</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="parts.i,XlsxOpcPackage">
+  <dt><pre><span class="Keyword">iterator</span> <a href="#parts.i%2CXlsxOpcPackage"><span class="Identifier">parts</span></a><span class="Other">(</span><span class="Identifier">pkg</span><span class="Other">:</span> <a href="#XlsxOpcPackage"><span class="Identifier">XlsxOpcPackage</span></a><span class="Other">)</span><span class="Other">:</span> <a href="#XlsxOpcPart"><span class="Identifier">XlsxOpcPart</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Iterate over all non-relationships parts.
@@ -495,7 +496,7 @@
 <div class="section" id="19">
   <h1><a class="toc-backref" href="#19">Exports</a></h1>
   <dl class="item">
-    <a href="zipio.html#XlZipEntry"><span class="Identifier">XlZipEntry</span></a>, <a href="zipio.html#hasEntry,XlZipArchive,string"><span class="Identifier">hasEntry</span></a>, <a href="zipio.html#XlZipError"><span class="Identifier">XlZipError</span></a>, <a href="zipio.html#defaultZipLimits"><span class="Identifier">defaultZipLimits</span></a>, <a href="zipio.html#XlZipRawData"><span class="Identifier">XlZipRawData</span></a>, <a href="zipio.html#XlZipReader"><span class="Identifier">XlZipReader</span></a>, <a href="zipio.html#openZip,string"><span class="Identifier">openZip</span></a>, <a href="zipio.html#entry,XlZipArchive,string"><span class="Identifier">entry</span></a>, <a href="zipio.html#XlZipArchive"><span class="Identifier">XlZipArchive</span></a>, <a href="zipio.html#validateDeflateStream,ptr.UncheckedArray[byte],int,int,uint32"><span class="Identifier">validateDeflateStream</span></a>, <a href="zipio.html#initXlCrc32"><span class="Identifier">initXlCrc32</span></a>, <a href="zipio.html#XlZipFormatError"><span class="Identifier">XlZipFormatError</span></a>, <a href="zipio.html#readEntry,XlZipArchive,string"><span class="Identifier">readEntry</span></a>, <a href="zipio.html#close,XlZipArchive"><span class="Identifier">close</span></a>, <a href="zipio.html#value,XlCrc32"><span class="Identifier">value</span></a>, <a href="zipio.html#zipCrc32,string"><span class="Identifier">zipCrc32</span></a>, <a href="zipio.html#rawEntryData,XlZipArchive,string"><span class="Identifier">rawEntryData</span></a>, <a href="zipio.html#XlZipLimitError"><span class="Identifier">XlZipLimitError</span></a>, <a href="zipio.html#entries.i,XlZipArchive"><span class="Identifier">entries</span></a>, <a href="zipio.html#read,XlZipReader,openArray[byte],int"><span class="Identifier">read</span></a>, <a href="zipio.html#XlZipEntryKind"><span class="Identifier">XlZipEntryKind</span></a>, <a href="zipio.html#count,XlZipArchive"><span class="Identifier">count</span></a>, <a href="zipio.html#XlZipMethod"><span class="Identifier">XlZipMethod</span></a>, <a href="zipio.html#XlCrc32"><span class="Identifier">XlCrc32</span></a>, <a href="zipio.html#update,XlCrc32,string"><span class="Identifier">update</span></a>, <a href="zipio.html#XlZipLimits"><span class="Identifier">XlZipLimits</span></a>, <a href="zipio.html#openEntry,XlZipArchive,string"><span class="Identifier">openEntry</span></a>, <a href="zipio.html#zipCrc32Ptr,pointer,int"><span class="Identifier">zipCrc32Ptr</span></a>, <a href="zipdeflate.html#DefaultDeflateLevel"><span class="Identifier">DefaultDeflateLevel</span></a>, <a href="zipwriter.html#addRaw,XlZipWriter,string,XlZipRawData,uint32,int"><span class="Identifier">addRaw</span></a>, <a href="zipwriter.html#close,XlZipWriter"><span class="Identifier">close</span></a>, <a href="zipio.html#XlZipArchive_2"><span class="Identifier">XlZipArchive</span></a>, <a href="zipio.html#hasEntry,XlZipArchive,string_2"><span class="Identifier">hasEntry</span></a>, <a href="zipio.html#XlZipError_2"><span class="Identifier">XlZipError</span></a>, <a href="zipio.html#defaultZipLimits_2"><span class="Identifier">defaultZipLimits</span></a>, <a href="zipwriter.html#abort,XlZipDeflateEntry"><span class="Identifier">abort</span></a>, <a href="zipio.html#XlZipRawData_2"><span class="Identifier">XlZipRawData</span></a>, <a href="zipio.html#XlZipReader_2"><span class="Identifier">XlZipReader</span></a>, <a href="zipwriter.html#XlZipWriter"><span class="Identifier">XlZipWriter</span></a>, <a href="zipio.html#openZip,string_2"><span class="Identifier">openZip</span></a>, <a href="zipio.html#entry,XlZipArchive,string_2"><span class="Identifier">entry</span></a>, <a href="zipio.html#XlZipEntry_2"><span class="Identifier">XlZipEntry</span></a>, <a href="zipio.html#update,XlCrc32,string_2"><span class="Identifier">update</span></a>, <a href="zipio.html#initXlCrc32_2"><span class="Identifier">initXlCrc32</span></a>, <a href="zipio.html#XlZipFormatError_2"><span class="Identifier">XlZipFormatError</span></a>, <a href="zipio.html#readEntry,XlZipArchive,string_2"><span class="Identifier">readEntry</span></a>, <a href="zipdeflate.html#finalBlock,pointer,int,int"><span class="Identifier">finalBlock</span></a>, <a href="zipwriter.html#writeChunk,XlZipDeflateEntry,string"><span class="Identifier">writeChunk</span></a>, <a href="zipwriter.html#beginEntry,XlZipWriter,string"><span class="Identifier">beginEntry</span></a>, <a href="zipio.html#value,XlCrc32_2"><span class="Identifier">value</span></a>, <a href="zipwriter.html#finishEntry,XlZipDeflateEntry"><span class="Identifier">finishEntry</span></a>, <a href="zipio.html#zipCrc32,string_2"><span class="Identifier">zipCrc32</span></a>, <a href="zipio.html#rawEntryData,XlZipArchive,string_2"><span class="Identifier">rawEntryData</span></a>, <a href="zipio.html#XlZipLimitError_2"><span class="Identifier">XlZipLimitError</span></a>, <a href="zipdeflate.html#nonFinalBlock,pointer,int,int"><span class="Identifier">nonFinalBlock</span></a>, <a href="zipwriter.html#addEntry,XlZipWriter,string,string"><span class="Identifier">addEntry</span></a>, <a href="zipwriter.html#beginDeflatedEntry,XlZipWriter,string,int"><span class="Identifier">beginDeflatedEntry</span></a>, <a href="zipdeflate.html#EmptyNonFinalBlock"><span class="Identifier">EmptyNonFinalBlock</span></a>, <a href="zipio.html#XlZipMethod_2"><span class="Identifier">XlZipMethod</span></a>, <a href="zipio.html#entries.i,XlZipArchive_2"><span class="Identifier">entries</span></a>, <a href="zipdeflate.html#DefaultDeflateBlockSize"><span class="Identifier">DefaultDeflateBlockSize</span></a>, <a href="zipdeflate.html#EmptyFinalBlock"><span class="Identifier">EmptyFinalBlock</span></a>, <a href="zipwriter.html#writeChunk,XlZipStreamEntry,string"><span class="Identifier">writeChunk</span></a>, <a href="zipwriter.html#openZipWriter,string"><span class="Identifier">openZipWriter</span></a>, <a href="zipio.html#read,XlZipReader,openArray[byte],int_2"><span class="Identifier">read</span></a>, <a href="zipio.html#XlZipEntryKind_2"><span class="Identifier">XlZipEntryKind</span></a>, <a href="zipio.html#close,XlZipArchive_2"><span class="Identifier">close</span></a>, <a href="zipio.html#count,XlZipArchive_2"><span class="Identifier">count</span></a>, <a href="zipwriter.html#XlZipStreamEntry"><span class="Identifier">XlZipStreamEntry</span></a>, <a href="zipwriter.html#abort,XlZipWriter"><span class="Identifier">abort</span></a>, <a href="zipwriter.html#finishEntry,XlZipStreamEntry"><span class="Identifier">finishEntry</span></a>, <a href="zipio.html#XlCrc32_2"><span class="Identifier">XlCrc32</span></a>, <a href="zipio.html#validateDeflateStream,ptr.UncheckedArray[byte],int,int,uint32_2"><span class="Identifier">validateDeflateStream</span></a>, <a href="zipio.html#XlZipLimits_2"><span class="Identifier">XlZipLimits</span></a>, <a href="zipdeflate.html#joinBlocks,openArray[string]"><span class="Identifier">joinBlocks</span></a>, <a href="zipio.html#openEntry,XlZipArchive,string_2"><span class="Identifier">openEntry</span></a>, <a href="zipwriter.html#XlZipDeflateEntry"><span class="Identifier">XlZipDeflateEntry</span></a>, <a href="zipio.html#zipCrc32Ptr,pointer,int_2"><span class="Identifier">zipCrc32Ptr</span></a>
+    <a href="zipio.html#XlsxZipError"><span class="Identifier">XlsxZipError</span></a>, <a href="zipio.html#XlsxZipArchive"><span class="Identifier">XlsxZipArchive</span></a>, <a href="zipio.html#hasEntry,XlsxZipArchive,string"><span class="Identifier">hasEntry</span></a>, <a href="zipio.html#XlsxZipReader"><span class="Identifier">XlsxZipReader</span></a>, <a href="zipio.html#validateDeflateStream,ptr.UncheckedArray[byte],int,int,uint32"><span class="Identifier">validateDeflateStream</span></a>, <a href="zipio.html#entry,XlsxZipArchive,string"><span class="Identifier">entry</span></a>, <a href="zipio.html#XlsxCrc32"><span class="Identifier">XlsxCrc32</span></a>, <a href="zipio.html#initXlCrc32"><span class="Identifier">initXlCrc32</span></a>, <a href="zipio.html#rawEntryData,XlsxZipArchive,string"><span class="Identifier">rawEntryData</span></a>, <a href="zipio.html#readEntry,XlsxZipArchive,string"><span class="Identifier">readEntry</span></a>, <a href="zipio.html#close,XlsxZipArchive"><span class="Identifier">close</span></a>, <a href="zipio.html#value,XlsxCrc32"><span class="Identifier">value</span></a>, <a href="zipio.html#zipCrc32,string"><span class="Identifier">zipCrc32</span></a>, <a href="zipio.html#defaultZipLimits"><span class="Identifier">defaultZipLimits</span></a>, <a href="zipio.html#openEntry,XlsxZipArchive,string"><span class="Identifier">openEntry</span></a>, <a href="zipio.html#XlsxZipMethod"><span class="Identifier">XlsxZipMethod</span></a>, <a href="zipio.html#XlsxZipLimitError"><span class="Identifier">XlsxZipLimitError</span></a>, <a href="zipio.html#entries.i,XlsxZipArchive"><span class="Identifier">entries</span></a>, <a href="zipio.html#XlsxZipEntryKind"><span class="Identifier">XlsxZipEntryKind</span></a>, <a href="zipio.html#XlsxZipRawData"><span class="Identifier">XlsxZipRawData</span></a>, <a href="zipio.html#read,XlsxZipReader,openArray[byte],int"><span class="Identifier">read</span></a>, <a href="zipio.html#count,XlsxZipArchive"><span class="Identifier">count</span></a>, <a href="zipio.html#update,XlsxCrc32,string"><span class="Identifier">update</span></a>, <a href="zipio.html#XlsxZipLimits"><span class="Identifier">XlsxZipLimits</span></a>, <a href="zipio.html#XlsxZipEntry"><span class="Identifier">XlsxZipEntry</span></a>, <a href="zipio.html#openZip,string"><span class="Identifier">openZip</span></a>, <a href="zipio.html#XlsxZipFormatError"><span class="Identifier">XlsxZipFormatError</span></a>, <a href="zipio.html#zipCrc32Ptr,pointer,int"><span class="Identifier">zipCrc32Ptr</span></a>, <a href="zipdeflate.html#DefaultDeflateLevel"><span class="Identifier">DefaultDeflateLevel</span></a>, <a href="zipio.html#XlsxZipError_2"><span class="Identifier">XlsxZipError</span></a>, <a href="zipio.html#XlsxZipArchive_2"><span class="Identifier">XlsxZipArchive</span></a>, <a href="zipio.html#hasEntry,XlsxZipArchive,string_2"><span class="Identifier">hasEntry</span></a>, <a href="zipwriter.html#close,XlsxZipWriter"><span class="Identifier">close</span></a>, <a href="zipwriter.html#XlsxZipWriter"><span class="Identifier">XlsxZipWriter</span></a>, <a href="zipio.html#XlsxZipReader_2"><span class="Identifier">XlsxZipReader</span></a>, <a href="zipio.html#entry,XlsxZipArchive,string_2"><span class="Identifier">entry</span></a>, <a href="zipio.html#update,XlsxCrc32,string_2"><span class="Identifier">update</span></a>, <a href="zipio.html#initXlCrc32_2"><span class="Identifier">initXlCrc32</span></a>, <a href="zipio.html#rawEntryData,XlsxZipArchive,string_2"><span class="Identifier">rawEntryData</span></a>, <a href="zipio.html#readEntry,XlsxZipArchive,string_2"><span class="Identifier">readEntry</span></a>, <a href="zipdeflate.html#finalBlock,pointer,int,int"><span class="Identifier">finalBlock</span></a>, <a href="zipwriter.html#beginDeflatedEntry,XlsxZipWriter,string,int"><span class="Identifier">beginDeflatedEntry</span></a>, <a href="zipio.html#close,XlsxZipArchive_2"><span class="Identifier">close</span></a>, <a href="zipwriter.html#beginEntry,XlsxZipWriter,string"><span class="Identifier">beginEntry</span></a>, <a href="zipio.html#value,XlsxCrc32_2"><span class="Identifier">value</span></a>, <a href="zipwriter.html#finishEntry,XlsxZipDeflateEntry"><span class="Identifier">finishEntry</span></a>, <a href="zipio.html#zipCrc32,string_2"><span class="Identifier">zipCrc32</span></a>, <a href="zipio.html#defaultZipLimits_2"><span class="Identifier">defaultZipLimits</span></a>, <a href="zipio.html#openEntry,XlsxZipArchive,string_2"><span class="Identifier">openEntry</span></a>, <a href="zipdeflate.html#nonFinalBlock,pointer,int,int"><span class="Identifier">nonFinalBlock</span></a>, <a href="zipio.html#XlsxZipMethod_2"><span class="Identifier">XlsxZipMethod</span></a>, <a href="zipwriter.html#addEntry,XlsxZipWriter,string,string"><span class="Identifier">addEntry</span></a>, <a href="zipio.html#XlsxZipLimitError_2"><span class="Identifier">XlsxZipLimitError</span></a>, <a href="zipdeflate.html#EmptyNonFinalBlock"><span class="Identifier">EmptyNonFinalBlock</span></a>, <a href="zipio.html#entries.i,XlsxZipArchive_2"><span class="Identifier">entries</span></a>, <a href="zipio.html#XlsxZipFormatError_2"><span class="Identifier">XlsxZipFormatError</span></a>, <a href="zipdeflate.html#DefaultDeflateBlockSize"><span class="Identifier">DefaultDeflateBlockSize</span></a>, <a href="zipio.html#XlsxZipEntryKind_2"><span class="Identifier">XlsxZipEntryKind</span></a>, <a href="zipdeflate.html#EmptyFinalBlock"><span class="Identifier">EmptyFinalBlock</span></a>, <a href="zipwriter.html#XlsxZipStreamEntry"><span class="Identifier">XlsxZipStreamEntry</span></a>, <a href="zipwriter.html#writeChunk,XlsxZipStreamEntry,string"><span class="Identifier">writeChunk</span></a>, <a href="zipio.html#XlsxZipRawData_2"><span class="Identifier">XlsxZipRawData</span></a>, <a href="zipwriter.html#XlsxZipDeflateEntry"><span class="Identifier">XlsxZipDeflateEntry</span></a>, <a href="zipwriter.html#openZipWriter,string"><span class="Identifier">openZipWriter</span></a>, <a href="zipio.html#read,XlsxZipReader,openArray[byte],int_2"><span class="Identifier">read</span></a>, <a href="zipio.html#count,XlsxZipArchive_2"><span class="Identifier">count</span></a>, <a href="zipio.html#XlsxCrc32_2"><span class="Identifier">XlsxCrc32</span></a>, <a href="zipwriter.html#abort,XlsxZipDeflateEntry"><span class="Identifier">abort</span></a>, <a href="zipwriter.html#finishEntry,XlsxZipStreamEntry"><span class="Identifier">finishEntry</span></a>, <a href="zipio.html#XlsxZipLimits_2"><span class="Identifier">XlsxZipLimits</span></a>, <a href="zipwriter.html#addRaw,XlsxZipWriter,string,XlsxZipRawData,uint32,int"><span class="Identifier">addRaw</span></a>, <a href="zipwriter.html#abort,XlsxZipWriter"><span class="Identifier">abort</span></a>, <a href="zipio.html#validateDeflateStream,ptr.UncheckedArray[byte],int,int,uint32_2"><span class="Identifier">validateDeflateStream</span></a>, <a href="zipwriter.html#writeChunk,XlsxZipDeflateEntry,string"><span class="Identifier">writeChunk</span></a>, <a href="zipdeflate.html#joinBlocks,openArray[string]"><span class="Identifier">joinBlocks</span></a>, <a href="zipio.html#XlsxZipEntry_2"><span class="Identifier">XlsxZipEntry</span></a>, <a href="zipio.html#openZip,string_2"><span class="Identifier">openZip</span></a>, <a href="zipio.html#zipCrc32Ptr,pointer,int_2"><span class="Identifier">zipCrc32Ptr</span></a>
   </dl>
 </div>
 
@@ -505,7 +506,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-07 21:32:11 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-08 13:22:19 UTC</small>
       </div>
     </div>
   </div>

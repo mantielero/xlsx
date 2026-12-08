@@ -228,7 +228,7 @@ proc testErrorAndFormulaCells() =
     ("[1]Feuil8!A1", "#REF!"), ("SQRT(-4)", "#NUM!"),
     ("VLOOKUP(B1,B1,B1,3)", "#N/A")]
   for rowNumber, item in formulas:
-    writer.writeRow(rowNumber + 1, @[XlWriteCell(kind: wckError,
+    writer.writeRow(rowNumber + 1, @[XlsxWriteCell(kind: wckError,
       text: item[1], formula: item[0])])
   writer.writeRow(20, @[])
   writer.close()
@@ -243,7 +243,7 @@ proc testArrayFormulaText() =
   var writer = openStreamingWriter(path)
   writer.setDimension("A1:C3")
   for rowNumber in 1 .. 3:
-    var cells: seq[XlWriteCell] = @[]
+    var cells: seq[XlsxWriteCell] = @[]
     for column in 1 .. 3:
       let formula = if rowNumber == 1 and column == 1:
         "SUM(B1:C1*B2:C2)" else: ""
@@ -263,7 +263,7 @@ proc testSharedStringsAndTableParts() =
     readPart(fixture, "xl/worksheets/sheet1.xml"), sst, options)
   let path = tempPath("table")
   var writer = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(stringMode: wsmSharedTemp))
+    XlsxWriteOptions(stringMode: wsmSharedTemp))
   writer.setDimension("C3:F3")
   writer.writeSheetElement(sekTableParts,
     "<tableParts count=\"1\"><tablePart r:id=\"rId1\"/></tableParts>")
@@ -295,7 +295,7 @@ proc testNumberParity() =
   let path = tempPath("numbers")
   var reader = openReader(fixture)
   var writer = openStreamingWriter(path, "ml_out",
-    XlWriteOptions(stringMode: wsmSharedTemp))
+    XlsxWriteOptions(stringMode: wsmSharedTemp))
   writer.setDimension(reader.sheet(0).dimension.reference)
   for row in reader.sheet(0).rows:
     writer.beginRow(row.number)
@@ -366,7 +366,7 @@ proc testStyledStringCell() =
 
   let path = tempPath("styles")
   var writer = openStreamingWriter(path, "Sheet1",
-    XlWriteOptions(stringMode: wsmSharedTemp))
+    XlsxWriteOptions(stringMode: wsmSharedTemp))
   var redFont = Font()
   redFont.name = "Calibri"
   redFont.size = 11.0

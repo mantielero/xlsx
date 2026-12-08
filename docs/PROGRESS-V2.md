@@ -143,7 +143,7 @@ after each gate.
 ## Phase 5 migration status (legacy → v2)
 
 Migrated tests now drive the v2 facade (`openWorkbook`/`wb[i]`/`save`) instead of
-`xl.load`/`XlCell`: tpreserve, tcomments, ttables, tdocprops, tsparklines,
+`xl.load`/`XlsxCell`: tpreserve, tcomments, ttables, tdocprops, tsparklines,
 tcharts, timages, tconditionalFormatting, tdataValidations, tdefinednames,
 tpagesetup, tprintareas, thiddenoutline, tstreamingwriter, tschemaorder,
 tencrypted, trefrewrite, tfuturewriter, tarrayformula, tdates, tformatregistry,

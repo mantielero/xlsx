@@ -61,8 +61,8 @@
   <details open>
     <summary><a class="reference reference-toplevel" href="#7" id="57">Types</a></summary>
     <ul class="simple simple-toc-section">
-      <li><a class="reference" href="#XlSheetCell" title="XlSheetCell = object
-  value*: XlWriteCell        ## Typed value produced by `toSheet`.
+      <li><a class="reference" href="#XlsxSheetCell" title="XlsxSheetCell = object
+  value*: XlsxWriteCell      ## Typed value produced by `toSheet`.
   format*: Option[Style] = (val: (numFmt: (code: &quot;&quot;), font: (name: &quot;&quot;,
       charset: 0, family: 0, size: 0.0, hasBold: false, bold: false,
       hasItalic: false, italic: false, hasStrike: false, strike: false,
@@ -97,11 +97,11 @@
       relativeIndent: 0, hasJustifyLastLine: false, justifyLastLine: false,
       hasReadingOrder: false, readingOrder: 0, verticalText: false), protection: (
       hasLocked: false, locked: false, hasHidden: false, hidden: false)),
-                            has: false) ## Style to register with `XlFormatRegistry` when the sheet is written.">XlSheetCell</a></li>
-<li><a class="reference" href="#XlSheetData" title="XlSheetData = object
+                            has: false) ## Style to register with `XlsxFormatRegistry` when the sheet is written.">XlsxSheetCell</a></li>
+<li><a class="reference" href="#XlsxSheetData" title="XlsxSheetData = object
   header*: seq[string] = []  ## Column labels. Empty when headers are disabled.
-  rows*: seq[seq[XlSheetCell]] = [] ## Data rows in declaration order.">XlSheetData</a></li>
-<li><a class="reference" href="#XlTypeMapError" title="XlTypeMapError = object of CatchableError">XlTypeMapError</a></li>
+  rows*: seq[seq[XlsxSheetCell]] = [] ## Data rows in declaration order.">XlsxSheetData</a></li>
+<li><a class="reference" href="#XlsxTypeMapError" title="XlsxTypeMapError = object of CatchableError">XlsxTypeMapError</a></li>
 
     </ul>
   </details>
@@ -120,8 +120,8 @@
     <summary><a class="reference reference-toplevel" href="#12" id="62">Procs</a></summary>
     <ul class="simple simple-toc-section">
       <ul class="simple nested-toc-section">writeSheet
-  <li><a class="reference" href="#writeSheet%2CXlStreamingWriter%2CXlSheetData%2Cint" title="writeSheet(writer: XlStreamingWriter; data: XlSheetData; firstRow = 1;
-           fit = defaultAutofitOptions())">writeSheet(writer: XlStreamingWriter; data: XlSheetData; firstRow = 1;
+  <li><a class="reference" href="#writeSheet%2CXlsxStreamingWriter%2CXlsxSheetData%2Cint" title="writeSheet(writer: XlsxStreamingWriter; data: XlsxSheetData; firstRow = 1;
+           fit = defaultAutofitOptions())">writeSheet(writer: XlsxStreamingWriter; data: XlsxSheetData; firstRow = 1;
            fit = defaultAutofitOptions())</a></li>
 
 </ul>
@@ -130,27 +130,27 @@
 
 </ul>
 <ul class="simple nested-toc-section">xlFromCell
-  <li><a class="reference" href="#xlFromCell%2CXlStreamCell%2Cbool" title="xlFromCell(cell: XlStreamCell; dest: bool): bool">xlFromCell(cell: XlStreamCell; dest: bool): bool</a></li>
-<li><a class="reference" href="#xlFromCell%2CXlStreamCell%2Cchar" title="xlFromCell(cell: XlStreamCell; dest: char): char">xlFromCell(cell: XlStreamCell; dest: char): char</a></li>
-<li><a class="reference" href="#xlFromCell%2CXlStreamCell%2CDateTime" title="xlFromCell(cell: XlStreamCell; dest: DateTime): DateTime">xlFromCell(cell: XlStreamCell; dest: DateTime): DateTime</a></li>
-<li><a class="reference" href="#xlFromCell%2CXlStreamCell%2Cstring" title="xlFromCell(cell: XlStreamCell; dest: string): string">xlFromCell(cell: XlStreamCell; dest: string): string</a></li>
-<li><a class="reference" href="#xlFromCell%2CXlStreamCell%2CTime" title="xlFromCell(cell: XlStreamCell; dest: Time): Time">xlFromCell(cell: XlStreamCell; dest: Time): Time</a></li>
-<li><a class="reference" href="#xlFromCell%2CXlStreamCell%2CT_2" title="xlFromCell[T: enum](cell: XlStreamCell; dest: T): T">xlFromCell[T: enum](cell: XlStreamCell; dest: T): T</a></li>
-<li><a class="reference" href="#xlFromCell%2CXlStreamCell%2CT" title="xlFromCell[T: SomeNumber](cell: XlStreamCell; dest: T): T">xlFromCell[T: SomeNumber](cell: XlStreamCell; dest: T): T</a></li>
-<li><a class="reference" href="#xlFromCell%2CXlStreamCell%2COption%5BT%5D" title="xlFromCell[T](cell: XlStreamCell; dest: Option[T]): Option[T]">xlFromCell[T](cell: XlStreamCell; dest: Option[T]): Option[T]</a></li>
+  <li><a class="reference" href="#xlFromCell%2CXlsxStreamCell%2Cbool" title="xlFromCell(cell: XlsxStreamCell; dest: bool): bool">xlFromCell(cell: XlsxStreamCell; dest: bool): bool</a></li>
+<li><a class="reference" href="#xlFromCell%2CXlsxStreamCell%2Cchar" title="xlFromCell(cell: XlsxStreamCell; dest: char): char">xlFromCell(cell: XlsxStreamCell; dest: char): char</a></li>
+<li><a class="reference" href="#xlFromCell%2CXlsxStreamCell%2CDateTime" title="xlFromCell(cell: XlsxStreamCell; dest: DateTime): DateTime">xlFromCell(cell: XlsxStreamCell; dest: DateTime): DateTime</a></li>
+<li><a class="reference" href="#xlFromCell%2CXlsxStreamCell%2Cstring" title="xlFromCell(cell: XlsxStreamCell; dest: string): string">xlFromCell(cell: XlsxStreamCell; dest: string): string</a></li>
+<li><a class="reference" href="#xlFromCell%2CXlsxStreamCell%2CTime" title="xlFromCell(cell: XlsxStreamCell; dest: Time): Time">xlFromCell(cell: XlsxStreamCell; dest: Time): Time</a></li>
+<li><a class="reference" href="#xlFromCell%2CXlsxStreamCell%2CT_2" title="xlFromCell[T: enum](cell: XlsxStreamCell; dest: T): T">xlFromCell[T: enum](cell: XlsxStreamCell; dest: T): T</a></li>
+<li><a class="reference" href="#xlFromCell%2CXlsxStreamCell%2CT" title="xlFromCell[T: SomeNumber](cell: XlsxStreamCell; dest: T): T">xlFromCell[T: SomeNumber](cell: XlsxStreamCell; dest: T): T</a></li>
+<li><a class="reference" href="#xlFromCell%2CXlsxStreamCell%2COption%5BT%5D" title="xlFromCell[T](cell: XlsxStreamCell; dest: Option[T]): Option[T]">xlFromCell[T](cell: XlsxStreamCell; dest: Option[T]): Option[T]</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">xlToCell
-  <li><a class="reference" href="#xlToCell%2Cbool" title="xlToCell(value: bool): XlSheetCell">xlToCell(value: bool): XlSheetCell</a></li>
-<li><a class="reference" href="#xlToCell%2Cchar" title="xlToCell(value: char): XlSheetCell">xlToCell(value: char): XlSheetCell</a></li>
-<li><a class="reference" href="#xlToCell%2CDateTime" title="xlToCell(value: DateTime): XlSheetCell">xlToCell(value: DateTime): XlSheetCell</a></li>
-<li><a class="reference" href="#xlToCell%2Cstring" title="xlToCell(value: string): XlSheetCell">xlToCell(value: string): XlSheetCell</a></li>
-<li><a class="reference" href="#xlToCell%2CTime" title="xlToCell(value: Time): XlSheetCell">xlToCell(value: Time): XlSheetCell</a></li>
-<li><a class="reference" href="#xlToCell%2CXlSheetCell" title="xlToCell(value: XlSheetCell): XlSheetCell">xlToCell(value: XlSheetCell): XlSheetCell</a></li>
-<li><a class="reference" href="#xlToCell%2CXlWriteCell" title="xlToCell(value: XlWriteCell): XlSheetCell">xlToCell(value: XlWriteCell): XlSheetCell</a></li>
-<li><a class="reference" href="#xlToCell%2CT_2" title="xlToCell[T: enum](value: T): XlSheetCell">xlToCell[T: enum](value: T): XlSheetCell</a></li>
-<li><a class="reference" href="#xlToCell%2CT" title="xlToCell[T: SomeNumber](value: T): XlSheetCell">xlToCell[T: SomeNumber](value: T): XlSheetCell</a></li>
-<li><a class="reference" href="#xlToCell%2COption%5BT%5D" title="xlToCell[T](value: Option[T]): XlSheetCell">xlToCell[T](value: Option[T]): XlSheetCell</a></li>
+  <li><a class="reference" href="#xlToCell%2Cbool" title="xlToCell(value: bool): XlsxSheetCell">xlToCell(value: bool): XlsxSheetCell</a></li>
+<li><a class="reference" href="#xlToCell%2Cchar" title="xlToCell(value: char): XlsxSheetCell">xlToCell(value: char): XlsxSheetCell</a></li>
+<li><a class="reference" href="#xlToCell%2CDateTime" title="xlToCell(value: DateTime): XlsxSheetCell">xlToCell(value: DateTime): XlsxSheetCell</a></li>
+<li><a class="reference" href="#xlToCell%2Cstring" title="xlToCell(value: string): XlsxSheetCell">xlToCell(value: string): XlsxSheetCell</a></li>
+<li><a class="reference" href="#xlToCell%2CTime" title="xlToCell(value: Time): XlsxSheetCell">xlToCell(value: Time): XlsxSheetCell</a></li>
+<li><a class="reference" href="#xlToCell%2CXlsxSheetCell" title="xlToCell(value: XlsxSheetCell): XlsxSheetCell">xlToCell(value: XlsxSheetCell): XlsxSheetCell</a></li>
+<li><a class="reference" href="#xlToCell%2CXlsxWriteCell" title="xlToCell(value: XlsxWriteCell): XlsxSheetCell">xlToCell(value: XlsxWriteCell): XlsxSheetCell</a></li>
+<li><a class="reference" href="#xlToCell%2CT_2" title="xlToCell[T: enum](value: T): XlsxSheetCell">xlToCell[T: enum](value: T): XlsxSheetCell</a></li>
+<li><a class="reference" href="#xlToCell%2CT" title="xlToCell[T: SomeNumber](value: T): XlsxSheetCell">xlToCell[T: SomeNumber](value: T): XlsxSheetCell</a></li>
+<li><a class="reference" href="#xlToCell%2COption%5BT%5D" title="xlToCell[T](value: Option[T]): XlsxSheetCell">xlToCell[T](value: Option[T]): XlsxSheetCell</a></li>
 
 </ul>
 
@@ -162,7 +162,7 @@
     <summary><a class="reference reference-toplevel" href="#17" id="67">Macros</a></summary>
     <ul class="simple simple-toc-section">
       <ul class="simple nested-toc-section">fromSheetImpl
-  <li><a class="reference" href="#fromSheetImpl.m%2Ctyped%2CXlStreamSheet%2Cbool" title="fromSheetImpl(sample: typed; sheet: XlStreamSheet; hasHeader: bool): untyped">fromSheetImpl(sample: typed; sheet: XlStreamSheet; hasHeader: bool): untyped</a></li>
+  <li><a class="reference" href="#fromSheetImpl.m%2Ctyped%2CXlsxStreamSheet%2Cbool" title="fromSheetImpl(sample: typed; sheet: XlsxStreamSheet; hasHeader: bool): untyped">fromSheetImpl(sample: typed; sheet: XlsxStreamSheet; hasHeader: bool): untyped</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">toSheetImpl
@@ -182,7 +182,7 @@
     <summary><a class="reference reference-toplevel" href="#18" id="68">Templates</a></summary>
     <ul class="simple simple-toc-section">
       <ul class="simple nested-toc-section">fromSheet
-  <li><a class="reference" href="#fromSheet.t%2CXlStreamSheet" title="fromSheet[T](sheet: XlStreamSheet; hasHeader = true): untyped">fromSheet[T](sheet: XlStreamSheet; hasHeader = true): untyped</a></li>
+  <li><a class="reference" href="#fromSheet.t%2CXlsxStreamSheet" title="fromSheet[T](sheet: XlsxStreamSheet; hasHeader = true): untyped">fromSheet[T](sheet: XlsxStreamSheet; hasHeader = true): untyped</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">toSheet
@@ -202,7 +202,7 @@
     <div id="tocRoot"></div>
     
     <p class="module-desc"><p>Typed mapping between Nim values and worksheets.</p>
-<p><tt class="docutils literal"><span class="pre"><span class="Identifier">toSheet</span></span></tt> converts a sequence of objects or tuples into an <tt class="docutils literal"><span class="pre"><span class="Identifier">XlSheetData</span></span></tt> value; <tt class="docutils literal"><span class="pre"><span class="Identifier">writeSheet</span></span></tt> streams that value through the constant-memory writer. <tt class="docutils literal"><span class="pre"><span class="Identifier">fromSheet</span></span></tt> consumes a worksheet from the streaming reader and rebuilds the sequence. Header names default to field names and can be overridden with <tt class="docutils literal"><span class="pre"><span class="Punctuation">{</span><span class="Operator">.</span><span class="Identifier">xlColumn</span><span class="Punctuation">:</span> <span class="StringLit">&quot;Name&quot;</span><span class="Operator">.</span><span class="Punctuation">}</span></span></tt> inside an <tt class="docutils literal"><span class="pre"><span class="Identifier">xlType</span><span class="Punctuation">:</span></span></tt> block.</p>
+<p><tt class="docutils literal"><span class="pre"><span class="Identifier">toSheet</span></span></tt> converts a sequence of objects or tuples into an <tt class="docutils literal"><span class="pre"><span class="Identifier">XlsxSheetData</span></span></tt> value; <tt class="docutils literal"><span class="pre"><span class="Identifier">writeSheet</span></span></tt> streams that value through the constant-memory writer. <tt class="docutils literal"><span class="pre"><span class="Identifier">fromSheet</span></span></tt> consumes a worksheet from the streaming reader and rebuilds the sequence. Header names default to field names and can be overridden with <tt class="docutils literal"><span class="pre"><span class="Punctuation">{</span><span class="Operator">.</span><span class="Identifier">xlColumn</span><span class="Punctuation">:</span> <span class="StringLit">&quot;Name&quot;</span><span class="Operator">.</span><span class="Punctuation">}</span></span></tt> inside an <tt class="docutils literal"><span class="pre"><span class="Identifier">xlType</span><span class="Punctuation">:</span></span></tt> block.</p>
 <p>Only direct object or tuple fields are mapped; nested records are intentionally left to the caller. <tt class="docutils literal"><span class="pre"><span class="Identifier">Option</span><span class="Punctuation">[</span><span class="Identifier">T</span><span class="Punctuation">]</span></span></tt> is represented by an explicit empty cell, and <tt class="docutils literal"><span class="pre"><span class="Identifier">DateTime</span></span></tt>/<tt class="docutils literal"><span class="pre"><span class="Identifier">Time</span></span></tt> values use a date-formatted Excel serial number.</p>
 
 <p><strong class="examples_text">Example:</strong></p>
@@ -243,9 +243,9 @@
 <div class="section" id="7">
   <h1><a class="toc-backref" href="#7">Types</a></h1>
   <dl class="item">
-    <div id="XlSheetCell">
-  <dt><pre><a href="#XlSheetCell"><span class="Identifier">XlSheetCell</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
-  <span class="Identifier">value</span><span class="Operator">*</span><span class="Other">:</span> <a href="writer/stream.html#XlWriteCell"><span class="Identifier">XlWriteCell</span></a>        <span class="Comment">## Typed value produced by `toSheet`.</span>
+    <div id="XlsxSheetCell">
+  <dt><pre><a href="#XlsxSheetCell"><span class="Identifier">XlsxSheetCell</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
+  <span class="Identifier">value</span><span class="Operator">*</span><span class="Other">:</span> <a href="writer/stream.html#XlsxWriteCell"><span class="Identifier">XlsxWriteCell</span></a>      <span class="Comment">## Typed value produced by `toSheet`.</span>
   <span class="Identifier">format</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">Option</span><span class="Other">[</span><a href="core/styles.html#Style"><span class="Identifier">Style</span></a><span class="Other">]</span> <span class="Other">=</span> <span class="Other">(</span><span class="Identifier">val</span><span class="Other">:</span> <span class="Other">(</span><span class="Identifier">numFmt</span><span class="Other">:</span> <span class="Other">(</span><span class="Identifier">code</span><span class="Other">:</span> <span class="StringLit">&quot;&quot;</span><span class="Other">)</span><span class="Other">,</span> <span class="Identifier">font</span><span class="Other">:</span> <span class="Other">(</span><span class="Identifier">name</span><span class="Other">:</span> <span class="StringLit">&quot;&quot;</span><span class="Other">,</span>
       <span class="Identifier">charset</span><span class="Other">:</span> <span class="DecNumber">0</span><span class="Other">,</span> <span class="Identifier">family</span><span class="Other">:</span> <span class="DecNumber">0</span><span class="Other">,</span> <span class="Identifier">size</span><span class="Other">:</span> <span class="FloatNumber">0.0</span><span class="Other">,</span> <span class="Identifier">hasBold</span><span class="Other">:</span> <span class="DecNumber">false</span><span class="Other">,</span> <span class="Identifier">bold</span><span class="Other">:</span> <span class="DecNumber">false</span><span class="Other">,</span>
       <span class="Identifier">hasItalic</span><span class="Other">:</span> <span class="DecNumber">false</span><span class="Other">,</span> <span class="Identifier">italic</span><span class="Other">:</span> <span class="DecNumber">false</span><span class="Other">,</span> <span class="Identifier">hasStrike</span><span class="Other">:</span> <span class="DecNumber">false</span><span class="Other">,</span> <span class="Identifier">strike</span><span class="Other">:</span> <span class="DecNumber">false</span><span class="Other">,</span>
@@ -280,25 +280,25 @@
       <span class="Identifier">relativeIndent</span><span class="Other">:</span> <span class="DecNumber">0</span><span class="Other">,</span> <span class="Identifier">hasJustifyLastLine</span><span class="Other">:</span> <span class="DecNumber">false</span><span class="Other">,</span> <span class="Identifier">justifyLastLine</span><span class="Other">:</span> <span class="DecNumber">false</span><span class="Other">,</span>
       <span class="Identifier">hasReadingOrder</span><span class="Other">:</span> <span class="DecNumber">false</span><span class="Other">,</span> <span class="Identifier">readingOrder</span><span class="Other">:</span> <span class="DecNumber">0</span><span class="Other">,</span> <span class="Identifier">verticalText</span><span class="Other">:</span> <span class="DecNumber">false</span><span class="Other">)</span><span class="Other">,</span> <span class="Identifier">protection</span><span class="Other">:</span> <span class="Other">(</span>
       <span class="Identifier">hasLocked</span><span class="Other">:</span> <span class="DecNumber">false</span><span class="Other">,</span> <span class="Identifier">locked</span><span class="Other">:</span> <span class="DecNumber">false</span><span class="Other">,</span> <span class="Identifier">hasHidden</span><span class="Other">:</span> <span class="DecNumber">false</span><span class="Other">,</span> <span class="Identifier">hidden</span><span class="Other">:</span> <span class="DecNumber">false</span><span class="Other">)</span><span class="Other">)</span><span class="Other">,</span>
-                            <span class="Identifier">has</span><span class="Other">:</span> <span class="DecNumber">false</span><span class="Other">)</span> <span class="Comment">## Style to register with `XlFormatRegistry` when the sheet is written.</span></pre></dt>
+                            <span class="Identifier">has</span><span class="Other">:</span> <span class="DecNumber">false</span><span class="Other">)</span> <span class="Comment">## Style to register with `XlsxFormatRegistry` when the sheet is written.</span></pre></dt>
   <dd>
     
     A write cell plus the style it needs before being handed to the writer.
     
   </dd>
 </div>
-<div id="XlSheetData">
-  <dt><pre><a href="#XlSheetData"><span class="Identifier">XlSheetData</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
+<div id="XlsxSheetData">
+  <dt><pre><a href="#XlsxSheetData"><span class="Identifier">XlsxSheetData</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
   <span class="Identifier">header</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">string</span><span class="Other">]</span> <span class="Other">=</span> <span class="Other">[</span><span class="Other">]</span>  <span class="Comment">## Column labels. Empty when headers are disabled.</span>
-  <span class="Identifier">rows</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">seq</span><span class="Other">[</span><a href="#XlSheetCell"><span class="Identifier">XlSheetCell</span></a><span class="Other">]</span><span class="Other">]</span> <span class="Other">=</span> <span class="Other">[</span><span class="Other">]</span> <span class="Comment">## Data rows in declaration order.</span></pre></dt>
+  <span class="Identifier">rows</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">seq</span><span class="Other">[</span><a href="#XlsxSheetCell"><span class="Identifier">XlsxSheetCell</span></a><span class="Other">]</span><span class="Other">]</span> <span class="Other">=</span> <span class="Other">[</span><span class="Other">]</span> <span class="Comment">## Data rows in declaration order.</span></pre></dt>
   <dd>
     
     In-memory sheet produced by <tt class="docutils literal"><span class="pre"><span class="Identifier">toSheet</span></span></tt>.
     
   </dd>
 </div>
-<div id="XlTypeMapError">
-  <dt><pre><a href="#XlTypeMapError"><span class="Identifier">XlTypeMapError</span></a> <span class="Other">=</span> <span class="Keyword">object</span> <span class="Keyword">of</span> <span class="Identifier">CatchableError</span></pre></dt>
+<div id="XlsxTypeMapError">
+  <dt><pre><a href="#XlsxTypeMapError"><span class="Identifier">XlsxTypeMapError</span></a> <span class="Other">=</span> <span class="Keyword">object</span> <span class="Keyword">of</span> <span class="Identifier">CatchableError</span></pre></dt>
   <dd>
     
     Raised for unsupported fields, missing columns and invalid cell values.
@@ -326,10 +326,10 @@
   <h1><a class="toc-backref" href="#12">Procs</a></h1>
   <dl class="item">
     <div id="writeSheet-procs-all">
-  <div id="writeSheet,XlStreamingWriter,XlSheetData,int">
-  <dt><pre><span class="Keyword">proc</span> <a href="#writeSheet%2CXlStreamingWriter%2CXlSheetData%2Cint"><span class="Identifier">writeSheet</span></a><span class="Other">(</span><span class="Identifier">writer</span><span class="Other">:</span> <a href="writer/stream.html#XlStreamingWriter"><span class="Identifier">XlStreamingWriter</span></a><span class="Other">;</span> <span class="Identifier">data</span><span class="Other">:</span> <a href="#XlSheetData"><span class="Identifier">XlSheetData</span></a><span class="Other">;</span> <span class="Identifier">firstRow</span> <span class="Other">=</span> <span class="DecNumber">1</span><span class="Other">;</span>
+  <div id="writeSheet,XlsxStreamingWriter,XlsxSheetData,int">
+  <dt><pre><span class="Keyword">proc</span> <a href="#writeSheet%2CXlsxStreamingWriter%2CXlsxSheetData%2Cint"><span class="Identifier">writeSheet</span></a><span class="Other">(</span><span class="Identifier">writer</span><span class="Other">:</span> <a href="writer/stream.html#XlsxStreamingWriter"><span class="Identifier">XlsxStreamingWriter</span></a><span class="Other">;</span> <span class="Identifier">data</span><span class="Other">:</span> <a href="#XlsxSheetData"><span class="Identifier">XlsxSheetData</span></a><span class="Other">;</span> <span class="Identifier">firstRow</span> <span class="Other">=</span> <span class="DecNumber">1</span><span class="Other">;</span>
                 <span class="Identifier">fit</span> <span class="Other">=</span> <span class="Identifier">defaultAutofitOptions</span><span class="Other">(</span><span class="Other">)</span><span class="Other">)</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">KeyError</span><span class="Other">,</span>
-    <span class="Identifier">XlWriteError</span><span class="Other">,</span> <span class="Identifier">XlAutofitError</span><span class="Other">,</span> <span class="Identifier">XlZipFormatError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">,</span>
+    <span class="Identifier">XlsxWriteError</span><span class="Other">,</span> <span class="Identifier">XlsxAutofitError</span><span class="Other">,</span> <span class="Identifier">XlsxZipFormatError</span><span class="Other">,</span> <span class="Identifier">IOError</span><span class="Other">,</span> <span class="Identifier">Exception</span><span class="Other">,</span>
     <span class="Identifier">ResourceExhaustedError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">WriteIOEffect</span><span class="Other">,</span> <span class="Identifier">RootEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -353,36 +353,36 @@
 
 </div>
 <div id="xlFromCell-procs-all">
-  <div id="xlFromCell,XlStreamCell,bool">
-  <dt><pre><span class="Keyword">proc</span> <a href="#xlFromCell%2CXlStreamCell%2Cbool"><span class="Identifier">xlFromCell</span></a><span class="Other">(</span><span class="Identifier">cell</span><span class="Other">:</span> <a href="reader/stream.html#XlStreamCell"><span class="Identifier">XlStreamCell</span></a><span class="Other">;</span> <span class="Identifier">dest</span><span class="Other">:</span> <span class="Identifier">bool</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlTypeMapError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="xlFromCell,XlsxStreamCell,bool">
+  <dt><pre><span class="Keyword">proc</span> <a href="#xlFromCell%2CXlsxStreamCell%2Cbool"><span class="Identifier">xlFromCell</span></a><span class="Other">(</span><span class="Identifier">cell</span><span class="Other">:</span> <a href="reader/stream.html#XlsxStreamCell"><span class="Identifier">XlsxStreamCell</span></a><span class="Other">;</span> <span class="Identifier">dest</span><span class="Other">:</span> <span class="Identifier">bool</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">bool</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxTypeMapError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Read a boolean cell.
     
   </dd>
 </div>
-<div id="xlFromCell,XlStreamCell,char">
-  <dt><pre><span class="Keyword">proc</span> <a href="#xlFromCell%2CXlStreamCell%2Cchar"><span class="Identifier">xlFromCell</span></a><span class="Other">(</span><span class="Identifier">cell</span><span class="Other">:</span> <a href="reader/stream.html#XlStreamCell"><span class="Identifier">XlStreamCell</span></a><span class="Other">;</span> <span class="Identifier">dest</span><span class="Other">:</span> <span class="Identifier">char</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">char</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlTypeMapError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+<div id="xlFromCell,XlsxStreamCell,char">
+  <dt><pre><span class="Keyword">proc</span> <a href="#xlFromCell%2CXlsxStreamCell%2Cchar"><span class="Identifier">xlFromCell</span></a><span class="Other">(</span><span class="Identifier">cell</span><span class="Other">:</span> <a href="reader/stream.html#XlsxStreamCell"><span class="Identifier">XlsxStreamCell</span></a><span class="Other">;</span> <span class="Identifier">dest</span><span class="Other">:</span> <span class="Identifier">char</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">char</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxTypeMapError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Read a single character; empty cells become the null character.
     
   </dd>
 </div>
-<div id="xlFromCell,XlStreamCell,DateTime">
-  <dt><pre><span class="Keyword">proc</span> <a href="#xlFromCell%2CXlStreamCell%2CDateTime"><span class="Identifier">xlFromCell</span></a><span class="Other">(</span><span class="Identifier">cell</span><span class="Other">:</span> <a href="reader/stream.html#XlStreamCell"><span class="Identifier">XlStreamCell</span></a><span class="Other">;</span> <span class="Identifier">dest</span><span class="Other">:</span> <span class="Identifier">DateTime</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">DateTime</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlXmlFormatError</span><span class="Other">,</span> <span class="Identifier">ValueError</span><span class="Other">,</span> <span class="Identifier">XlTypeMapError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">TimeEffect</span><span class="Other">]</span><span class="Other">,</span>
-    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+<div id="xlFromCell,XlsxStreamCell,DateTime">
+  <dt><pre><span class="Keyword">proc</span> <a href="#xlFromCell%2CXlsxStreamCell%2CDateTime"><span class="Identifier">xlFromCell</span></a><span class="Other">(</span><span class="Identifier">cell</span><span class="Other">:</span> <a href="reader/stream.html#XlsxStreamCell"><span class="Identifier">XlsxStreamCell</span></a><span class="Other">;</span> <span class="Identifier">dest</span><span class="Other">:</span> <span class="Identifier">DateTime</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">DateTime</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxXmlFormatError</span><span class="Other">,</span> <span class="Identifier">ValueError</span><span class="Other">,</span> <span class="Identifier">XlsxTypeMapError</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">TimeEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Read a date cell; styled serials, <tt class="docutils literal"><span class="pre"><span class="Identifier">t</span><span class="Operator">=</span><span class="StringLit">&quot;d&quot;</span></span></tt> values and serial text are accepted.
     
   </dd>
 </div>
-<div id="xlFromCell,XlStreamCell,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#xlFromCell%2CXlStreamCell%2Cstring"><span class="Identifier">xlFromCell</span></a><span class="Other">(</span><span class="Identifier">cell</span><span class="Other">:</span> <a href="reader/stream.html#XlStreamCell"><span class="Identifier">XlStreamCell</span></a><span class="Other">;</span> <span class="Identifier">dest</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+<div id="xlFromCell,XlsxStreamCell,string">
+  <dt><pre><span class="Keyword">proc</span> <a href="#xlFromCell%2CXlsxStreamCell%2Cstring"><span class="Identifier">xlFromCell</span></a><span class="Other">(</span><span class="Identifier">cell</span><span class="Other">:</span> <a href="reader/stream.html#XlsxStreamCell"><span class="Identifier">XlsxStreamCell</span></a><span class="Other">;</span> <span class="Identifier">dest</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -390,34 +390,34 @@
     
   </dd>
 </div>
-<div id="xlFromCell,XlStreamCell,Time">
-  <dt><pre><span class="Keyword">proc</span> <a href="#xlFromCell%2CXlStreamCell%2CTime"><span class="Identifier">xlFromCell</span></a><span class="Other">(</span><span class="Identifier">cell</span><span class="Other">:</span> <a href="reader/stream.html#XlStreamCell"><span class="Identifier">XlStreamCell</span></a><span class="Other">;</span> <span class="Identifier">dest</span><span class="Other">:</span> <span class="Identifier">Time</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">Time</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlXmlFormatError</span><span class="Other">,</span> <span class="Identifier">ValueError</span><span class="Other">,</span> <span class="Identifier">XlTypeMapError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">TimeEffect</span><span class="Other">]</span><span class="Other">,</span>
-    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+<div id="xlFromCell,XlsxStreamCell,Time">
+  <dt><pre><span class="Keyword">proc</span> <a href="#xlFromCell%2CXlsxStreamCell%2CTime"><span class="Identifier">xlFromCell</span></a><span class="Other">(</span><span class="Identifier">cell</span><span class="Other">:</span> <a href="reader/stream.html#XlsxStreamCell"><span class="Identifier">XlsxStreamCell</span></a><span class="Other">;</span> <span class="Identifier">dest</span><span class="Other">:</span> <span class="Identifier">Time</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">Time</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxXmlFormatError</span><span class="Other">,</span> <span class="Identifier">ValueError</span><span class="Other">,</span> <span class="Identifier">XlsxTypeMapError</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">TimeEffect</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Read a date cell as a UTC instant.
     
   </dd>
 </div>
-<div id="xlFromCell,XlStreamCell,T_2">
-  <dt><pre><span class="Keyword">proc</span> <a href="#xlFromCell%2CXlStreamCell%2CT_2"><span class="Identifier">xlFromCell</span></a><span class="Other">[</span><span class="Identifier">T</span><span class="Other">:</span> <span class="Keyword">enum</span><span class="Other">]</span><span class="Other">(</span><span class="Identifier">cell</span><span class="Other">:</span> <a href="reader/stream.html#XlStreamCell"><span class="Identifier">XlStreamCell</span></a><span class="Other">;</span> <span class="Identifier">dest</span><span class="Other">:</span> <span class="Identifier">T</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">T</span></pre></dt>
+<div id="xlFromCell,XlsxStreamCell,T_2">
+  <dt><pre><span class="Keyword">proc</span> <a href="#xlFromCell%2CXlsxStreamCell%2CT_2"><span class="Identifier">xlFromCell</span></a><span class="Other">[</span><span class="Identifier">T</span><span class="Other">:</span> <span class="Keyword">enum</span><span class="Other">]</span><span class="Other">(</span><span class="Identifier">cell</span><span class="Other">:</span> <a href="reader/stream.html#XlsxStreamCell"><span class="Identifier">XlsxStreamCell</span></a><span class="Other">;</span> <span class="Identifier">dest</span><span class="Other">:</span> <span class="Identifier">T</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">T</span></pre></dt>
   <dd>
     
     Read an enum field from its identifier text.
     
   </dd>
 </div>
-<div id="xlFromCell,XlStreamCell,T">
-  <dt><pre><span class="Keyword">proc</span> <a href="#xlFromCell%2CXlStreamCell%2CT"><span class="Identifier">xlFromCell</span></a><span class="Other">[</span><span class="Identifier">T</span><span class="Other">:</span> <span class="Identifier">SomeNumber</span><span class="Other">]</span><span class="Other">(</span><span class="Identifier">cell</span><span class="Other">:</span> <a href="reader/stream.html#XlStreamCell"><span class="Identifier">XlStreamCell</span></a><span class="Other">;</span> <span class="Identifier">dest</span><span class="Other">:</span> <span class="Identifier">T</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">T</span></pre></dt>
+<div id="xlFromCell,XlsxStreamCell,T">
+  <dt><pre><span class="Keyword">proc</span> <a href="#xlFromCell%2CXlsxStreamCell%2CT"><span class="Identifier">xlFromCell</span></a><span class="Other">[</span><span class="Identifier">T</span><span class="Other">:</span> <span class="Identifier">SomeNumber</span><span class="Other">]</span><span class="Other">(</span><span class="Identifier">cell</span><span class="Other">:</span> <a href="reader/stream.html#XlsxStreamCell"><span class="Identifier">XlsxStreamCell</span></a><span class="Other">;</span> <span class="Identifier">dest</span><span class="Other">:</span> <span class="Identifier">T</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">T</span></pre></dt>
   <dd>
     
     Read a numeric cell into any integer or float field.
     
   </dd>
 </div>
-<div id="xlFromCell,XlStreamCell,Option[T]">
-  <dt><pre><span class="Keyword">proc</span> <a href="#xlFromCell%2CXlStreamCell%2COption%5BT%5D"><span class="Identifier">xlFromCell</span></a><span class="Other">[</span><span class="Identifier">T</span><span class="Other">]</span><span class="Other">(</span><span class="Identifier">cell</span><span class="Other">:</span> <a href="reader/stream.html#XlStreamCell"><span class="Identifier">XlStreamCell</span></a><span class="Other">;</span> <span class="Identifier">dest</span><span class="Other">:</span> <span class="Identifier">Option</span><span class="Other">[</span><span class="Identifier">T</span><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">Option</span><span class="Other">[</span><span class="Identifier">T</span><span class="Other">]</span></pre></dt>
+<div id="xlFromCell,XlsxStreamCell,Option[T]">
+  <dt><pre><span class="Keyword">proc</span> <a href="#xlFromCell%2CXlsxStreamCell%2COption%5BT%5D"><span class="Identifier">xlFromCell</span></a><span class="Other">[</span><span class="Identifier">T</span><span class="Other">]</span><span class="Other">(</span><span class="Identifier">cell</span><span class="Other">:</span> <a href="reader/stream.html#XlsxStreamCell"><span class="Identifier">XlsxStreamCell</span></a><span class="Other">;</span> <span class="Identifier">dest</span><span class="Other">:</span> <span class="Identifier">Option</span><span class="Other">[</span><span class="Identifier">T</span><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">Option</span><span class="Other">[</span><span class="Identifier">T</span><span class="Other">]</span></pre></dt>
   <dd>
     
     Read an empty cell as <tt class="docutils literal"><span class="pre"><span class="Identifier">none</span></span></tt> and any other value as <tt class="docutils literal"><span class="pre"><span class="Identifier">some</span></span></tt>.
@@ -428,7 +428,7 @@
 </div>
 <div id="xlToCell-procs-all">
   <div id="xlToCell,bool">
-  <dt><pre><span class="Keyword">proc</span> <a href="#xlToCell%2Cbool"><span class="Identifier">xlToCell</span></a><span class="Other">(</span><span class="Identifier">value</span><span class="Other">:</span> <span class="Identifier">bool</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlSheetCell"><span class="Identifier">XlSheetCell</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#xlToCell%2Cbool"><span class="Identifier">xlToCell</span></a><span class="Other">(</span><span class="Identifier">value</span><span class="Other">:</span> <span class="Identifier">bool</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlsxSheetCell"><span class="Identifier">XlsxSheetCell</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Map a boolean field to a boolean cell.
@@ -436,7 +436,7 @@
   </dd>
 </div>
 <div id="xlToCell,char">
-  <dt><pre><span class="Keyword">proc</span> <a href="#xlToCell%2Cchar"><span class="Identifier">xlToCell</span></a><span class="Other">(</span><span class="Identifier">value</span><span class="Other">:</span> <span class="Identifier">char</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlSheetCell"><span class="Identifier">XlSheetCell</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#xlToCell%2Cchar"><span class="Identifier">xlToCell</span></a><span class="Other">(</span><span class="Identifier">value</span><span class="Other">:</span> <span class="Identifier">char</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlsxSheetCell"><span class="Identifier">XlsxSheetCell</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Map a character field to a text cell.
@@ -444,7 +444,7 @@
   </dd>
 </div>
 <div id="xlToCell,DateTime">
-  <dt><pre><span class="Keyword">proc</span> <a href="#xlToCell%2CDateTime"><span class="Identifier">xlToCell</span></a><span class="Other">(</span><span class="Identifier">value</span><span class="Other">:</span> <span class="Identifier">DateTime</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlSheetCell"><span class="Identifier">XlSheetCell</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlTypeMapError</span><span class="Other">]</span><span class="Other">,</span>
+  <dt><pre><span class="Keyword">proc</span> <a href="#xlToCell%2CDateTime"><span class="Identifier">xlToCell</span></a><span class="Other">(</span><span class="Identifier">value</span><span class="Other">:</span> <span class="Identifier">DateTime</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlsxSheetCell"><span class="Identifier">XlsxSheetCell</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxTypeMapError</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -453,7 +453,7 @@
   </dd>
 </div>
 <div id="xlToCell,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#xlToCell%2Cstring"><span class="Identifier">xlToCell</span></a><span class="Other">(</span><span class="Identifier">value</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlSheetCell"><span class="Identifier">XlSheetCell</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#xlToCell%2Cstring"><span class="Identifier">xlToCell</span></a><span class="Other">(</span><span class="Identifier">value</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlsxSheetCell"><span class="Identifier">XlsxSheetCell</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Map a string field to a text cell.
@@ -461,16 +461,16 @@
   </dd>
 </div>
 <div id="xlToCell,Time">
-  <dt><pre><span class="Keyword">proc</span> <a href="#xlToCell%2CTime"><span class="Identifier">xlToCell</span></a><span class="Other">(</span><span class="Identifier">value</span><span class="Other">:</span> <span class="Identifier">Time</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlSheetCell"><span class="Identifier">XlSheetCell</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlTypeMapError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
-    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#xlToCell%2CTime"><span class="Identifier">xlToCell</span></a><span class="Other">(</span><span class="Identifier">value</span><span class="Other">:</span> <span class="Identifier">Time</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlsxSheetCell"><span class="Identifier">XlsxSheetCell</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxTypeMapError</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Map a <tt class="docutils literal"><span class="pre"><span class="Identifier">Time</span></span></tt> instant to a UTC Excel serial with a date number format.
     
   </dd>
 </div>
-<div id="xlToCell,XlSheetCell">
-  <dt><pre><span class="Keyword">proc</span> <a href="#xlToCell%2CXlSheetCell"><span class="Identifier">xlToCell</span></a><span class="Other">(</span><span class="Identifier">value</span><span class="Other">:</span> <a href="#XlSheetCell"><span class="Identifier">XlSheetCell</span></a><span class="Other">)</span><span class="Other">:</span> <a href="#XlSheetCell"><span class="Identifier">XlSheetCell</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+<div id="xlToCell,XlsxSheetCell">
+  <dt><pre><span class="Keyword">proc</span> <a href="#xlToCell%2CXlsxSheetCell"><span class="Identifier">xlToCell</span></a><span class="Other">(</span><span class="Identifier">value</span><span class="Other">:</span> <a href="#XlsxSheetCell"><span class="Identifier">XlsxSheetCell</span></a><span class="Other">)</span><span class="Other">:</span> <a href="#XlsxSheetCell"><span class="Identifier">XlsxSheetCell</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -478,8 +478,8 @@
     
   </dd>
 </div>
-<div id="xlToCell,XlWriteCell">
-  <dt><pre><span class="Keyword">proc</span> <a href="#xlToCell%2CXlWriteCell"><span class="Identifier">xlToCell</span></a><span class="Other">(</span><span class="Identifier">value</span><span class="Other">:</span> <a href="writer/stream.html#XlWriteCell"><span class="Identifier">XlWriteCell</span></a><span class="Other">)</span><span class="Other">:</span> <a href="#XlSheetCell"><span class="Identifier">XlSheetCell</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+<div id="xlToCell,XlsxWriteCell">
+  <dt><pre><span class="Keyword">proc</span> <a href="#xlToCell%2CXlsxWriteCell"><span class="Identifier">xlToCell</span></a><span class="Other">(</span><span class="Identifier">value</span><span class="Other">:</span> <a href="writer/stream.html#XlsxWriteCell"><span class="Identifier">XlsxWriteCell</span></a><span class="Other">)</span><span class="Other">:</span> <a href="#XlsxSheetCell"><span class="Identifier">XlsxSheetCell</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -488,7 +488,7 @@
   </dd>
 </div>
 <div id="xlToCell,T_2">
-  <dt><pre><span class="Keyword">proc</span> <a href="#xlToCell%2CT_2"><span class="Identifier">xlToCell</span></a><span class="Other">[</span><span class="Identifier">T</span><span class="Other">:</span> <span class="Keyword">enum</span><span class="Other">]</span><span class="Other">(</span><span class="Identifier">value</span><span class="Other">:</span> <span class="Identifier">T</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlSheetCell"><span class="Identifier">XlSheetCell</span></a></pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#xlToCell%2CT_2"><span class="Identifier">xlToCell</span></a><span class="Other">[</span><span class="Identifier">T</span><span class="Other">:</span> <span class="Keyword">enum</span><span class="Other">]</span><span class="Other">(</span><span class="Identifier">value</span><span class="Other">:</span> <span class="Identifier">T</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlsxSheetCell"><span class="Identifier">XlsxSheetCell</span></a></pre></dt>
   <dd>
     
     Map an enum field to its identifier text.
@@ -496,7 +496,7 @@
   </dd>
 </div>
 <div id="xlToCell,T">
-  <dt><pre><span class="Keyword">proc</span> <a href="#xlToCell%2CT"><span class="Identifier">xlToCell</span></a><span class="Other">[</span><span class="Identifier">T</span><span class="Other">:</span> <span class="Identifier">SomeNumber</span><span class="Other">]</span><span class="Other">(</span><span class="Identifier">value</span><span class="Other">:</span> <span class="Identifier">T</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlSheetCell"><span class="Identifier">XlSheetCell</span></a></pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#xlToCell%2CT"><span class="Identifier">xlToCell</span></a><span class="Other">[</span><span class="Identifier">T</span><span class="Other">:</span> <span class="Identifier">SomeNumber</span><span class="Other">]</span><span class="Other">(</span><span class="Identifier">value</span><span class="Other">:</span> <span class="Identifier">T</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlsxSheetCell"><span class="Identifier">XlsxSheetCell</span></a></pre></dt>
   <dd>
     
     Map an integer or float field to a numeric cell.
@@ -504,7 +504,7 @@
   </dd>
 </div>
 <div id="xlToCell,Option[T]">
-  <dt><pre><span class="Keyword">proc</span> <a href="#xlToCell%2COption%5BT%5D"><span class="Identifier">xlToCell</span></a><span class="Other">[</span><span class="Identifier">T</span><span class="Other">]</span><span class="Other">(</span><span class="Identifier">value</span><span class="Other">:</span> <span class="Identifier">Option</span><span class="Other">[</span><span class="Identifier">T</span><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlSheetCell"><span class="Identifier">XlSheetCell</span></a></pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#xlToCell%2COption%5BT%5D"><span class="Identifier">xlToCell</span></a><span class="Other">[</span><span class="Identifier">T</span><span class="Other">]</span><span class="Other">(</span><span class="Identifier">value</span><span class="Other">:</span> <span class="Identifier">Option</span><span class="Other">[</span><span class="Identifier">T</span><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlsxSheetCell"><span class="Identifier">XlsxSheetCell</span></a></pre></dt>
   <dd>
     
     Map <tt class="docutils literal"><span class="pre"><span class="Identifier">none</span></span></tt> to an empty cell and <tt class="docutils literal"><span class="pre"><span class="Identifier">some</span></span></tt> to the contained value.
@@ -520,8 +520,8 @@
   <h1><a class="toc-backref" href="#17">Macros</a></h1>
   <dl class="item">
     <div id="fromSheetImpl-macros-all">
-  <div id="fromSheetImpl.m,typed,XlStreamSheet,bool">
-  <dt><pre><span class="Keyword">macro</span> <a href="#fromSheetImpl.m%2Ctyped%2CXlStreamSheet%2Cbool"><span class="Identifier">fromSheetImpl</span></a><span class="Other">(</span><span class="Identifier">sample</span><span class="Other">:</span> <span class="Identifier">typed</span><span class="Other">;</span> <span class="Identifier">sheet</span><span class="Other">:</span> <a href="reader/stream.html#XlStreamSheet"><span class="Identifier">XlStreamSheet</span></a><span class="Other">;</span> <span class="Identifier">hasHeader</span><span class="Other">:</span> <span class="Identifier">bool</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">untyped</span></pre></dt>
+  <div id="fromSheetImpl.m,typed,XlsxStreamSheet,bool">
+  <dt><pre><span class="Keyword">macro</span> <a href="#fromSheetImpl.m%2Ctyped%2CXlsxStreamSheet%2Cbool"><span class="Identifier">fromSheetImpl</span></a><span class="Other">(</span><span class="Identifier">sample</span><span class="Other">:</span> <span class="Identifier">typed</span><span class="Other">;</span> <span class="Identifier">sheet</span><span class="Other">:</span> <a href="reader/stream.html#XlsxStreamSheet"><span class="Identifier">XlsxStreamSheet</span></a><span class="Other">;</span> <span class="Identifier">hasHeader</span><span class="Other">:</span> <span class="Identifier">bool</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">untyped</span></pre></dt>
   <dd>
     
     Rebuild a <tt class="docutils literal"><span class="pre"><span class="Identifier">seq</span><span class="Punctuation">[</span><span class="Identifier">T</span><span class="Punctuation">]</span></span></tt> from a streamed worksheet.
@@ -535,7 +535,7 @@
   <dt><pre><span class="Keyword">macro</span> <a href="#toSheetImpl.m%2Ctyped%2Cbool"><span class="Identifier">toSheetImpl</span></a><span class="Other">(</span><span class="Identifier">items</span><span class="Other">:</span> <span class="Identifier">typed</span><span class="Other">;</span> <span class="Identifier">includeHeader</span><span class="Other">:</span> <span class="Identifier">bool</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">untyped</span></pre></dt>
   <dd>
     
-    Build an <tt class="docutils literal"><span class="pre"><span class="Identifier">XlSheetData</span></span></tt> value from a sequence of objects or tuples.
+    Build an <tt class="docutils literal"><span class="pre"><span class="Identifier">XlsxSheetData</span></span></tt> value from a sequence of objects or tuples.
     
   </dd>
 </div>
@@ -561,8 +561,8 @@
   <h1><a class="toc-backref" href="#18">Templates</a></h1>
   <dl class="item">
     <div id="fromSheet-templates-all">
-  <div id="fromSheet.t,XlStreamSheet">
-  <dt><pre><span class="Keyword">template</span> <a href="#fromSheet.t%2CXlStreamSheet"><span class="Identifier">fromSheet</span></a><span class="Other">[</span><span class="Identifier">T</span><span class="Other">]</span><span class="Other">(</span><span class="Identifier">sheet</span><span class="Other">:</span> <a href="reader/stream.html#XlStreamSheet"><span class="Identifier">XlStreamSheet</span></a><span class="Other">;</span> <span class="Identifier">hasHeader</span> <span class="Other">=</span> <span class="Identifier">true</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">untyped</span></pre></dt>
+  <div id="fromSheet.t,XlsxStreamSheet">
+  <dt><pre><span class="Keyword">template</span> <a href="#fromSheet.t%2CXlsxStreamSheet"><span class="Identifier">fromSheet</span></a><span class="Other">[</span><span class="Identifier">T</span><span class="Other">]</span><span class="Other">(</span><span class="Identifier">sheet</span><span class="Other">:</span> <a href="reader/stream.html#XlsxStreamSheet"><span class="Identifier">XlsxStreamSheet</span></a><span class="Other">;</span> <span class="Identifier">hasHeader</span> <span class="Other">=</span> <span class="Identifier">true</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">untyped</span></pre></dt>
   <dd>
     
     Read a worksheet into a <tt class="docutils literal"><span class="pre"><span class="Identifier">seq</span><span class="Punctuation">[</span><span class="Identifier">T</span><span class="Punctuation">]</span></span></tt>, using its first row as headers by default.
@@ -576,7 +576,7 @@
   <dt><pre><span class="Keyword">template</span> <a href="#toSheet.t%2Cseq%5BT%5D"><span class="Identifier">toSheet</span></a><span class="Other">[</span><span class="Identifier">T</span><span class="Other">]</span><span class="Other">(</span><span class="Identifier">items</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">T</span><span class="Other">]</span><span class="Other">;</span> <span class="Identifier">includeHeader</span> <span class="Other">=</span> <span class="Identifier">true</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">untyped</span></pre></dt>
   <dd>
     
-    Convert <tt class="docutils literal"><span class="pre"><span class="Identifier">items</span></span></tt> to an <tt class="docutils literal"><span class="pre"><span class="Identifier">XlSheetData</span></span></tt> value with one header row by default.
+    Convert <tt class="docutils literal"><span class="pre"><span class="Identifier">items</span></span></tt> to an <tt class="docutils literal"><span class="pre"><span class="Identifier">XlsxSheetData</span></span></tt> value with one header row by default.
     
   </dd>
 </div>
@@ -592,7 +592,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-07 21:32:36 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-08 13:22:45 UTC</small>
       </div>
     </div>
   </div>

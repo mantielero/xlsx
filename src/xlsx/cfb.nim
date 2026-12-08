@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -18,13 +18,13 @@ proc cfbLower(name: string): string =
   name.toLowerAscii()
 
 type
-  XlCfbError* = object of CatchableError
+  XlsxCfbError* = object of CatchableError
     ## Base error for malformed CFB input.
 
-  XlCfbFormatError* = object of XlCfbError
+  XlsxCfbFormatError* = object of XlsxCfbError
     ## The CFB structure is malformed or unsupported.
 
-  XlCfbLimitError* = object of XlCfbError
+  XlsxCfbLimitError* = object of XlsxCfbError
     ## A CFB safety limit was exceeded.
 
   CfbEntryKind = enum
@@ -39,7 +39,7 @@ type
     startSector: uint32
     streamSize: uint64
 
-  XlCfb* = ref object
+  XlsxCfb* = ref object
     ## Open CFB container.
     memFile: MemFile
     data: ptr UncheckedArray[byte]
@@ -62,10 +62,10 @@ const
   freeSect = 0xFFFFFFFF'u32
 
 proc failCfb(msg: string) {.noreturn.} =
-  raise newException(XlCfbFormatError, msg)
+  raise newException(XlsxCfbFormatError, msg)
 
 proc failCfbLimit(msg: string) {.noreturn.} =
-  raise newException(XlCfbLimitError, msg)
+  raise newException(XlsxCfbLimitError, msg)
 
 proc u16le(p: ptr UncheckedArray[byte], off: int): uint16 {.inline.} =
   var v: uint16
@@ -100,11 +100,11 @@ proc isCfbFile*(path: string): bool =
   finally:
     close(f)
 
-proc sectorOffset(cfb: XlCfb, sector: uint32): int {.inline.} =
+proc sectorOffset(cfb: XlsxCfb, sector: uint32): int {.inline.} =
   # Sector 0 is immediately after the 512-byte header.
   512 + sector.int * cfb.sectorSize
 
-proc readFat(cfb: XlCfb, header: ptr UncheckedArray[byte]) =
+proc readFat(cfb: XlsxCfb, header: ptr UncheckedArray[byte]) =
   let fatSectorCount = u32le(header, 44).int
   if fatSectorCount < 0 or fatSectorCount > cfbMaxFatSectors:
     failCfbLimit("CFB FAT sector count exceeds limit")
@@ -147,7 +147,7 @@ proc readFat(cfb: XlCfb, header: ptr UncheckedArray[byte]) =
     for j in 0 ..< fatEntriesPerSector:
       cfb.fat[i * fatEntriesPerSector + j] = u32le(cfb.data, off + j * 4)
 
-proc readRegularChain(cfb: XlCfb, startSector: uint32, maxBytes: int64): seq[byte] =
+proc readRegularChain(cfb: XlsxCfb, startSector: uint32, maxBytes: int64): seq[byte] =
   if startSector == endOfChain or startSector == freeSect:
     return @[]
   var sector = startSector
@@ -170,7 +170,7 @@ proc readRegularChain(cfb: XlCfb, startSector: uint32, maxBytes: int64): seq[byt
     copyMem(addr result[oldLen], addr cfb.data[off], cfb.sectorSize)
     sector = cfb.fat[idx]
 
-proc readMiniChain(cfb: XlCfb, startSector: uint32, maxBytes: int64): seq[byte] =
+proc readMiniChain(cfb: XlsxCfb, startSector: uint32, maxBytes: int64): seq[byte] =
   if startSector == endOfChain or startSector == freeSect:
     return @[]
   var sector = startSector
@@ -193,7 +193,7 @@ proc readMiniChain(cfb: XlCfb, startSector: uint32, maxBytes: int64): seq[byte] 
     copyMem(addr result[oldLen], addr cfb.miniStream[off], cfb.miniSectorSize)
     sector = cfb.miniFat[idx]
 
-proc readMiniFat(cfb: XlCfb, header: ptr UncheckedArray[byte]) =
+proc readMiniFat(cfb: XlsxCfb, header: ptr UncheckedArray[byte]) =
   let miniFatStart = u32le(header, 60)
   let miniFatSectorCount = u32le(header, 64).int
   if miniFatSectorCount < 0 or miniFatSectorCount > cfbMaxFatSectors:
@@ -236,7 +236,7 @@ proc parseEntryName(data: ptr UncheckedArray[byte], off: int): string =
     runes[i] = Rune(code)
   $runes
 
-proc readDirectory(cfb: XlCfb, header: ptr UncheckedArray[byte]) =
+proc readDirectory(cfb: XlsxCfb, header: ptr UncheckedArray[byte]) =
   let dirStart = u32le(header, 48)
   let raw = cfb.readRegularChain(dirStart, cfbMaxEntries.int64 * 128)
   if raw.len mod 128 != 0:
@@ -281,9 +281,9 @@ proc readDirectory(cfb: XlCfb, header: ptr UncheckedArray[byte]) =
       name: name, kind: kind, startSector: startSector, streamSize: streamSize
     )
 
-proc openCfb*(path: string): XlCfb =
+proc openCfb*(path: string): XlsxCfb =
   ## Open a CFB/OLE container for stream reads.
-  result = XlCfb()
+  result = XlsxCfb()
   result.memFile = memfiles.open(path, mode = fmRead)
   try:
     result.size = result.memFile.size
@@ -316,16 +316,16 @@ proc openCfb*(path: string): XlCfb =
     close(result.memFile)
     raise
 
-proc close*(cfb: XlCfb) =
+proc close*(cfb: XlsxCfb) =
   ## Release the underlying memory mapping.
   if cfb.memFile.mem != nil:
     close(cfb.memFile)
 
-proc hasStream*(cfb: XlCfb, name: string): bool =
+proc hasStream*(cfb: XlsxCfb, name: string): bool =
   ## Whether a stream named `name` exists (case-insensitive).
   cfbLower(name) in cfb.entries
 
-proc readStream*(cfb: XlCfb, name: string): seq[byte] =
+proc readStream*(cfb: XlsxCfb, name: string): seq[byte] =
   ## Read the full content of stream `name`.
   let key = cfbLower(name)
   if key notin cfb.entries:

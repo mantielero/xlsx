@@ -1,7 +1,8 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
+#
 #====================================================================
 
 ## Appending editor styles to an opened file's `styles.xml`.
@@ -65,7 +66,7 @@ proc insertNumFmts(xml, fragment: string, added: int): string =
   let numFmtBlock = "<numFmts count=\"" & $added & "\">" & fragment & "</numFmts>"
   xml[0 ..< fonts] & numFmtBlock & xml[fonts .. ^1]
 
-proc spliceStylesXml*(original: string, registry: writerStyles.XlFormatRegistry): string =
+proc spliceStylesXml*(original: string, registry: writerStyles.XlsxFormatRegistry): string =
   ## Merge the registry's newly appended records into `original`.
   result = original
   let numFmts = registry.appendedNumFmts()

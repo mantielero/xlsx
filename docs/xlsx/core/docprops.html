@@ -65,22 +65,22 @@
   number*: float             ## Numeric value when `kind == dpNumber`.
   boolean*: bool             ## Boolean value when `kind == dpBoolean`.">CustomProperty</a></li>
 <li><a class="reference" href="#DocProperties" title="DocProperties = object
-  title*: string
-  subject*: string
-  creator*: string
-  keywords*: string
-  description*: string
-  lastModifiedBy*: string
-  category*: string
-  contentStatus*: string
-  revision*: string          ## `cp:revision` (kept as text; some producers write non-numeric values).
+  title*: string             ## `dc:title`.
+  subject*: string           ## `dc:subject`.
+  creator*: string           ## `dc:creator`.
+  keywords*: string          ## `cp:keywords`.
+  description*: string       ## `dc:description`.
+  lastModifiedBy*: string    ## `cp:lastModifiedBy`.
+  category*: string          ## `cp:category`.
+  contentStatus*: string     ## `cp:contentStatus`.
+  revision*: string          ## `cp:revision` (text; not always numeric).
   created*: DateTime         ## `dcterms:created`; only meaningful when `hasCreated` is set.
   modified*: DateTime        ## `dcterms:modified`; only meaningful when `hasModified` is set.
   hasCreated*: bool
   hasModified*: bool
-  application*: string
-  manager*: string
-  company*: string
+  application*: string       ## `Application` in `app.xml`.
+  manager*: string           ## `Manager` in `app.xml`.
+  company*: string           ## `Company` in `app.xml`.
   custom*: seq[CustomProperty]
   touched*: bool             ## Editor hint: whether a field changed and core/app must be rewritten.">DocProperties</a></li>
 <li><a class="reference" href="#DocPropertyKind" title="DocPropertyKind = enum
@@ -122,27 +122,27 @@
 </div>
 <div id="DocProperties">
   <dt><pre><a href="#DocProperties"><span class="Identifier">DocProperties</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
-  <span class="Identifier">title</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
-  <span class="Identifier">subject</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
-  <span class="Identifier">creator</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
-  <span class="Identifier">keywords</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
-  <span class="Identifier">description</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
-  <span class="Identifier">lastModifiedBy</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
-  <span class="Identifier">category</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
-  <span class="Identifier">contentStatus</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
-  <span class="Identifier">revision</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>          <span class="Comment">## `cp:revision` (kept as text; some producers write non-numeric values).</span>
+  <span class="Identifier">title</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>             <span class="Comment">## `dc:title`.</span>
+  <span class="Identifier">subject</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>           <span class="Comment">## `dc:subject`.</span>
+  <span class="Identifier">creator</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>           <span class="Comment">## `dc:creator`.</span>
+  <span class="Identifier">keywords</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>          <span class="Comment">## `cp:keywords`.</span>
+  <span class="Identifier">description</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>       <span class="Comment">## `dc:description`.</span>
+  <span class="Identifier">lastModifiedBy</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>    <span class="Comment">## `cp:lastModifiedBy`.</span>
+  <span class="Identifier">category</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>          <span class="Comment">## `cp:category`.</span>
+  <span class="Identifier">contentStatus</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>     <span class="Comment">## `cp:contentStatus`.</span>
+  <span class="Identifier">revision</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>          <span class="Comment">## `cp:revision` (text; not always numeric).</span>
   <span class="Identifier">created</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">DateTime</span>         <span class="Comment">## `dcterms:created`; only meaningful when `hasCreated` is set.</span>
   <span class="Identifier">modified</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">DateTime</span>        <span class="Comment">## `dcterms:modified`; only meaningful when `hasModified` is set.</span>
   <span class="Identifier">hasCreated</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">bool</span>
   <span class="Identifier">hasModified</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">bool</span>
-  <span class="Identifier">application</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
-  <span class="Identifier">manager</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
-  <span class="Identifier">company</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
+  <span class="Identifier">application</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>       <span class="Comment">## `Application` in `app.xml`.</span>
+  <span class="Identifier">manager</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>           <span class="Comment">## `Manager` in `app.xml`.</span>
+  <span class="Identifier">company</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>           <span class="Comment">## `Company` in `app.xml`.</span>
   <span class="Identifier">custom</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#CustomProperty"><span class="Identifier">CustomProperty</span></a><span class="Other">]</span>
   <span class="Identifier">touched</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">bool</span>             <span class="Comment">## Editor hint: whether a field changed and core/app must be rewritten.</span></pre></dt>
   <dd>
     
-    Core and extended properties of a workbook.
+    Core and extended properties of a workbook. Field names follow the <tt class="docutils literal"><span class="pre"><span class="Identifier">docProps</span><span class="Operator">/</span><span class="Identifier">core</span><span class="Operator">.</span><span class="Identifier">xml</span></span></tt> and <tt class="docutils literal"><span class="pre"><span class="Identifier">docProps</span><span class="Operator">/</span><span class="Identifier">app</span><span class="Operator">.</span><span class="Identifier">xml</span></span></tt> element names.
     
   </dd>
 </div>
@@ -168,7 +168,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-07 21:32:01 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-08 13:22:09 UTC</small>
       </div>
     </div>
   </div>

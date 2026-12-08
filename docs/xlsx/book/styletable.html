@@ -61,10 +61,10 @@
   <details open>
     <summary><a class="reference reference-toplevel" href="#7" id="57">Types</a></summary>
     <ul class="simple simple-toc-section">
-      <li><a class="reference" href="#XlStyleTable" title="XlStyleTable = ref object
-  registry*: writerStyles.XlFormatRegistry
+      <li><a class="reference" href="#XlsxStyleTable" title="XlsxStyleTable = ref object
+  registry*: writerStyles.XlsxFormatRegistry
   baseCount*: int            ## Number of `cellXfs` records that already exist in the opened file.
-  nextId*: int               ## Next `cellXfs` id to assign to a newly registered style.">XlStyleTable</a></li>
+  nextId*: int               ## Next `cellXfs` id to assign to a newly registered style.">XlsxStyleTable</a></li>
 
     </ul>
   </details>
@@ -74,23 +74,23 @@
     <summary><a class="reference reference-toplevel" href="#12" id="62">Procs</a></summary>
     <ul class="simple simple-toc-section">
       <ul class="simple nested-toc-section">count
-  <li><a class="reference" href="#count%2CXlStyleTable" title="count(table: XlStyleTable): int">count(table: XlStyleTable): int</a></li>
+  <li><a class="reference" href="#count%2CXlsxStyleTable" title="count(table: XlsxStyleTable): int">count(table: XlsxStyleTable): int</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">existingCount
-  <li><a class="reference" href="#existingCount%2CXlStyleTable" title="existingCount(table: XlStyleTable): int">existingCount(table: XlStyleTable): int</a></li>
+  <li><a class="reference" href="#existingCount%2CXlsxStyleTable" title="existingCount(table: XlsxStyleTable): int">existingCount(table: XlsxStyleTable): int</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">newStyleTable
-  <li><a class="reference" href="#newStyleTable%2Cint" title="newStyleTable(existingCount = 1): XlStyleTable">newStyleTable(existingCount = 1): XlStyleTable</a></li>
+  <li><a class="reference" href="#newStyleTable%2Cint" title="newStyleTable(existingCount = 1): XlsxStyleTable">newStyleTable(existingCount = 1): XlsxStyleTable</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">newStyleTableFromXml
-  <li><a class="reference" href="#newStyleTableFromXml%2Cstring" title="newStyleTableFromXml(stylesXml: string): XlStyleTable">newStyleTableFromXml(stylesXml: string): XlStyleTable</a></li>
+  <li><a class="reference" href="#newStyleTableFromXml%2Cstring" title="newStyleTableFromXml(stylesXml: string): XlsxStyleTable">newStyleTableFromXml(stylesXml: string): XlsxStyleTable</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">register
-  <li><a class="reference" href="#register%2CXlStyleTable%2CStyle" title="register(table: XlStyleTable; style: Style): int">register(table: XlStyleTable; style: Style): int</a></li>
+  <li><a class="reference" href="#register%2CXlsxStyleTable%2CStyle" title="register(table: XlsxStyleTable; style: Style): int">register(table: XlsxStyleTable; style: Style): int</a></li>
 
 </ul>
 
@@ -106,7 +106,7 @@
     <div id="tocRoot"></div>
     
     <p class="module-desc"><p>Deduplicating style table for the editor.</p>
-<p>Wraps the streaming writer's <tt class="docutils literal"><span class="pre"><span class="Identifier">XlFormatRegistry</span></span></tt> (which deduplicates fonts, fills, borders, number formats and <tt class="docutils literal"><span class="pre"><span class="Identifier">cellXfs</span></span></tt> records) and tracks how many <tt class="docutils literal"><span class="pre"><span class="Identifier">cellXfs</span></span></tt> records already existed in an opened file. New formats registered by the editor therefore get ids that come <em>after</em> the existing ones, so cells that were not edited keep pointing at their original styles.</p>
+<p>Wraps the streaming writer's <tt class="docutils literal"><span class="pre"><span class="Identifier">XlsxFormatRegistry</span></span></tt> (which deduplicates fonts, fills, borders, number formats and <tt class="docutils literal"><span class="pre"><span class="Identifier">cellXfs</span></span></tt> records) and tracks how many <tt class="docutils literal"><span class="pre"><span class="Identifier">cellXfs</span></span></tt> records already existed in an opened file. New formats registered by the editor therefore get ids that come <em>after</em> the existing ones, so cells that were not edited keep pointing at their original styles.</p>
 <p>Reading/writing the original <tt class="docutils literal"><span class="pre"><span class="Identifier">styles</span><span class="Operator">.</span><span class="Identifier">xml</span></span></tt> records byte-preservingly belongs to the serialization step; this module only manages the id space and dedupe.</p>
 </p>
     <div class="section" id="6">
@@ -118,9 +118,9 @@
 <div class="section" id="7">
   <h1><a class="toc-backref" href="#7">Types</a></h1>
   <dl class="item">
-    <div id="XlStyleTable">
-  <dt><pre><a href="#XlStyleTable"><span class="Identifier">XlStyleTable</span></a> <span class="Other">=</span> <span class="Keyword">ref</span> <span class="Keyword">object</span>
-  <span class="Identifier">registry</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">writerStyles</span><span class="Other">.</span><span class="Identifier">XlFormatRegistry</span>
+    <div id="XlsxStyleTable">
+  <dt><pre><a href="#XlsxStyleTable"><span class="Identifier">XlsxStyleTable</span></a> <span class="Other">=</span> <span class="Keyword">ref</span> <span class="Keyword">object</span>
+  <span class="Identifier">registry</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">writerStyles</span><span class="Other">.</span><span class="Identifier">XlsxFormatRegistry</span>
   <span class="Identifier">baseCount</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span>            <span class="Comment">## Number of `cellXfs` records that already exist in the opened file.</span>
   <span class="Identifier">nextId</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span>               <span class="Comment">## Next `cellXfs` id to assign to a newly registered style.</span></pre></dt>
   <dd>
@@ -136,8 +136,9 @@
   <h1><a class="toc-backref" href="#12">Procs</a></h1>
   <dl class="item">
     <div id="count-procs-all">
-  <div id="count,XlStyleTable">
-  <dt><pre><span class="Keyword">proc</span> <a href="#count%2CXlStyleTable"><span class="Identifier">count</span></a><span class="Other">(</span><span class="Identifier">table</span><span class="Other">:</span> <a href="#XlStyleTable"><span class="Identifier">XlStyleTable</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="count,XlsxStyleTable">
+  <dt><pre><span class="Keyword">proc</span> <a href="#count%2CXlsxStyleTable"><span class="Identifier">count</span></a><span class="Other">(</span><span class="Identifier">table</span><span class="Other">:</span> <a href="#XlsxStyleTable"><span class="Identifier">XlsxStyleTable</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+    <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Total number of <tt class="docutils literal"><span class="pre"><span class="Identifier">cellXfs</span></span></tt> records after the editor's additions.
@@ -147,8 +148,8 @@
 
 </div>
 <div id="existingCount-procs-all">
-  <div id="existingCount,XlStyleTable">
-  <dt><pre><span class="Keyword">proc</span> <a href="#existingCount%2CXlStyleTable"><span class="Identifier">existingCount</span></a><span class="Other">(</span><span class="Identifier">table</span><span class="Other">:</span> <a href="#XlStyleTable"><span class="Identifier">XlStyleTable</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="existingCount,XlsxStyleTable">
+  <dt><pre><span class="Keyword">proc</span> <a href="#existingCount%2CXlsxStyleTable"><span class="Identifier">existingCount</span></a><span class="Other">(</span><span class="Identifier">table</span><span class="Other">:</span> <a href="#XlsxStyleTable"><span class="Identifier">XlsxStyleTable</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -160,7 +161,7 @@
 </div>
 <div id="newStyleTable-procs-all">
   <div id="newStyleTable,int">
-  <dt><pre><span class="Keyword">proc</span> <a href="#newStyleTable%2Cint"><span class="Identifier">newStyleTable</span></a><span class="Other">(</span><span class="Identifier">existingCount</span> <span class="Other">=</span> <span class="DecNumber">1</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlStyleTable"><span class="Identifier">XlStyleTable</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <dt><pre><span class="Keyword">proc</span> <a href="#newStyleTable%2Cint"><span class="Identifier">newStyleTable</span></a><span class="Other">(</span><span class="Identifier">existingCount</span> <span class="Other">=</span> <span class="DecNumber">1</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlsxStyleTable"><span class="Identifier">XlsxStyleTable</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -174,7 +175,7 @@
 </div>
 <div id="newStyleTableFromXml-procs-all">
   <div id="newStyleTableFromXml,string">
-  <dt><pre><span class="Keyword">proc</span> <a href="#newStyleTableFromXml%2Cstring"><span class="Identifier">newStyleTableFromXml</span></a><span class="Other">(</span><span class="Identifier">stylesXml</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlStyleTable"><span class="Identifier">XlStyleTable</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <dt><pre><span class="Keyword">proc</span> <a href="#newStyleTableFromXml%2Cstring"><span class="Identifier">newStyleTableFromXml</span></a><span class="Other">(</span><span class="Identifier">stylesXml</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlsxStyleTable"><span class="Identifier">XlsxStyleTable</span></a> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -185,8 +186,8 @@
 
 </div>
 <div id="register-procs-all">
-  <div id="register,XlStyleTable,Style">
-  <dt><pre><span class="Keyword">proc</span> <a href="#register%2CXlStyleTable%2CStyle"><span class="Identifier">register</span></a><span class="Other">(</span><span class="Identifier">table</span><span class="Other">:</span> <a href="#XlStyleTable"><span class="Identifier">XlStyleTable</span></a><span class="Other">;</span> <span class="Identifier">style</span><span class="Other">:</span> <a href="../core/styles.html#Style"><span class="Identifier">Style</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">KeyError</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="register,XlsxStyleTable,Style">
+  <dt><pre><span class="Keyword">proc</span> <a href="#register%2CXlsxStyleTable%2CStyle"><span class="Identifier">register</span></a><span class="Other">(</span><span class="Identifier">table</span><span class="Other">:</span> <a href="#XlsxStyleTable"><span class="Identifier">XlsxStyleTable</span></a><span class="Other">;</span> <span class="Identifier">style</span><span class="Other">:</span> <a href="../core/styles.html#Style"><span class="Identifier">Style</span></a><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">KeyError</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -208,7 +209,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-07 21:32:12 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-08 13:22:21 UTC</small>
       </div>
     </div>
   </div>

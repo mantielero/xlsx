@@ -61,17 +61,17 @@
   <details open>
     <summary><a class="reference reference-toplevel" href="#7" id="57">Types</a></summary>
     <ul class="simple simple-toc-section">
-      <li><a class="reference" href="#XlAutofitError" title="XlAutofitError = object of CatchableError">XlAutofitError</a></li>
-<li><a class="reference" href="#XlAutofitFont" title="XlAutofitFont = enum
+      <li><a class="reference" href="#XlsxAutofitError" title="XlsxAutofitError = object of CatchableError">XlsxAutofitError</a></li>
+<li><a class="reference" href="#XlsxAutofitFont" title="XlsxAutofitFont = enum
   afCalibri11,              ## Calibri 11 pt, the default Excel font (7 px maximum digit width).
-  afArial11                  ## Arial 11 pt (8 px maximum digit width).">XlAutofitFont</a></li>
-<li><a class="reference" href="#XlAutofitOptions" title="XlAutofitOptions = object
+  afArial11                  ## Arial 11 pt (8 px maximum digit width).">XlsxAutofitFont</a></li>
+<li><a class="reference" href="#XlsxAutofitOptions" title="XlsxAutofitOptions = object
   enabled*: bool = false     ## Whether `writeSheet` applies the computed sizes.
-  font*: XlAutofitFont = afCalibri11 ## Embedded metrics table to use.
+  font*: XlsxAutofitFont = afCalibri11 ## Embedded metrics table to use.
   padding*: int = 5          ## Cell padding in pixels required by ECMA-376.
   minWidth*: float = 8.43    ## Smallest emitted column width; Excel's default is 8.43 characters.
   maxWidth*: float = 255.0   ## Largest emitted column width; Excel's limit is 255 characters.
-  rowHeight*: float = 15.0   ## Height of one text line in points.">XlAutofitOptions</a></li>
+  rowHeight*: float = 15.0   ## Height of one text line in points.">XlsxAutofitOptions</a></li>
 
     </ul>
   </details>
@@ -81,35 +81,35 @@
     <summary><a class="reference reference-toplevel" href="#12" id="62">Procs</a></summary>
     <ul class="simple simple-toc-section">
       <ul class="simple nested-toc-section">autoFitColumnWidths
-  <li><a class="reference" href="#autoFitColumnWidths%2CopenArray%5Bstring%5D%2CopenArray%5Bseq%5B%5D%5D%2CXlAutofitOptions" title="autoFitColumnWidths(header: openArray[string];
-                    rows: openArray[seq[writestream.XlWriteCell]];
-                    options: XlAutofitOptions = defaultAutofitOptions()): seq[
+  <li><a class="reference" href="#autoFitColumnWidths%2CopenArray%5Bstring%5D%2CopenArray%5Bseq%5B%5D%5D%2CXlsxAutofitOptions" title="autoFitColumnWidths(header: openArray[string];
+                    rows: openArray[seq[writestream.XlsxWriteCell]];
+                    options: XlsxAutofitOptions = defaultAutofitOptions()): seq[
     float]">autoFitColumnWidths(header: openArray[string];
-                    rows: openArray[seq[writestream.XlWriteCell]];
-                    options: XlAutofitOptions = defaultAutofitOptions()): seq[
+                    rows: openArray[seq[writestream.XlsxWriteCell]];
+                    options: XlsxAutofitOptions = defaultAutofitOptions()): seq[
     float]</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">autoFitRowHeights
-  <li><a class="reference" href="#autoFitRowHeights%2CopenArray%5Bseq%5B%5D%5D%2CXlAutofitOptions" title="autoFitRowHeights(rows: openArray[seq[writestream.XlWriteCell]];
-                  options: XlAutofitOptions = defaultAutofitOptions()): seq[
-    float]">autoFitRowHeights(rows: openArray[seq[writestream.XlWriteCell]];
-                  options: XlAutofitOptions = defaultAutofitOptions()): seq[
+  <li><a class="reference" href="#autoFitRowHeights%2CopenArray%5Bseq%5B%5D%5D%2CXlsxAutofitOptions" title="autoFitRowHeights(rows: openArray[seq[writestream.XlsxWriteCell]];
+                  options: XlsxAutofitOptions = defaultAutofitOptions()): seq[
+    float]">autoFitRowHeights(rows: openArray[seq[writestream.XlsxWriteCell]];
+                  options: XlsxAutofitOptions = defaultAutofitOptions()): seq[
     float]</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">columnWidthFromPixels
-  <li><a class="reference" href="#columnWidthFromPixels%2Cint%2CXlAutofitOptions" title="columnWidthFromPixels(pixels: int;
-                      options: XlAutofitOptions = defaultAutofitOptions()): float">columnWidthFromPixels(pixels: int;
-                      options: XlAutofitOptions = defaultAutofitOptions()): float</a></li>
+  <li><a class="reference" href="#columnWidthFromPixels%2Cint%2CXlsxAutofitOptions" title="columnWidthFromPixels(pixels: int;
+                      options: XlsxAutofitOptions = defaultAutofitOptions()): float">columnWidthFromPixels(pixels: int;
+                      options: XlsxAutofitOptions = defaultAutofitOptions()): float</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">defaultAutofitOptions
-  <li><a class="reference" href="#defaultAutofitOptions" title="defaultAutofitOptions(): XlAutofitOptions">defaultAutofitOptions(): XlAutofitOptions</a></li>
+  <li><a class="reference" href="#defaultAutofitOptions" title="defaultAutofitOptions(): XlsxAutofitOptions">defaultAutofitOptions(): XlsxAutofitOptions</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">displayText
-  <li><a class="reference" href="#displayText" title="displayText(cell: writestream.XlWriteCell): string">displayText(cell: writestream.XlWriteCell): string</a></li>
+  <li><a class="reference" href="#displayText" title="displayText(cell: writestream.XlsxWriteCell): string">displayText(cell: writestream.XlsxWriteCell): string</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">textLineCount
@@ -117,7 +117,7 @@
 
 </ul>
 <ul class="simple nested-toc-section">textPixelWidth
-  <li><a class="reference" href="#textPixelWidth%2Cstring%2CXlAutofitFont" title="textPixelWidth(text: string; font: XlAutofitFont = afCalibri11): int">textPixelWidth(text: string; font: XlAutofitFont = afCalibri11): int</a></li>
+  <li><a class="reference" href="#textPixelWidth%2Cstring%2CXlsxAutofitFont" title="textPixelWidth(text: string; font: XlsxAutofitFont = afCalibri11): int">textPixelWidth(text: string; font: XlsxAutofitFont = afCalibri11): int</a></li>
 
 </ul>
 
@@ -134,7 +134,7 @@
     
     <p class="module-desc"><p>Font-free column and row autofit.</p>
 <p>Column widths are derived from embedded glyph-advance tables for Calibri 11 (the Excel default) and Arial 11, so no font file or platform API is needed. The pixel width of each cell text is converted to Excel character units with the ECMA-376 formula: <tt class="docutils literal"><span class="pre"><span class="Identifier">Truncate</span><span class="Punctuation">(</span><span class="Punctuation">(</span><span class="Identifier">pixels</span> <span class="Operator">+</span> <span class="Identifier">padding</span><span class="Punctuation">)</span> <span class="Operator">/</span> <span class="Identifier">maxDigitWidth</span> <span class="Operator">*</span> <span class="DecNumber">256</span><span class="Punctuation">)</span> <span class="Operator">/</span> <span class="DecNumber">256</span></span></tt>. CJK code points use twice the font's default advance width, and explicit line breaks increase the fitted row height.</p>
-<p>runnableExamples: doAssert textPixelWidth(&quot;0000&quot;) == 28 doAssert textLineCount(&quot;firstnsecond&quot;) == 2 let options = XlAutofitOptions(minWidth: 0.0) doAssert columnWidthFromPixels(56, options) == 8.7109375</p>
+<p>runnableExamples: doAssert textPixelWidth(&quot;0000&quot;) == 28 doAssert textLineCount(&quot;firstnsecond&quot;) == 2 let options = XlsxAutofitOptions(minWidth: 0.0) doAssert columnWidthFromPixels(56, options) == 8.7109375</p>
 </p>
     <div class="section" id="6">
   <h1><a class="toc-backref" href="#6">Imports</a></h1>
@@ -145,16 +145,16 @@
 <div class="section" id="7">
   <h1><a class="toc-backref" href="#7">Types</a></h1>
   <dl class="item">
-    <div id="XlAutofitError">
-  <dt><pre><a href="#XlAutofitError"><span class="Identifier">XlAutofitError</span></a> <span class="Other">=</span> <span class="Keyword">object</span> <span class="Keyword">of</span> <span class="Identifier">CatchableError</span></pre></dt>
+    <div id="XlsxAutofitError">
+  <dt><pre><a href="#XlsxAutofitError"><span class="Identifier">XlsxAutofitError</span></a> <span class="Other">=</span> <span class="Keyword">object</span> <span class="Keyword">of</span> <span class="Identifier">CatchableError</span></pre></dt>
   <dd>
     
     Raised when autofit options or computed dimensions are out of range.
     
   </dd>
 </div>
-<div id="XlAutofitFont">
-  <dt><pre><a href="#XlAutofitFont"><span class="Identifier">XlAutofitFont</span></a> <span class="Other">=</span> <span class="Keyword">enum</span>
+<div id="XlsxAutofitFont">
+  <dt><pre><a href="#XlsxAutofitFont"><span class="Identifier">XlsxAutofitFont</span></a> <span class="Other">=</span> <span class="Keyword">enum</span>
   <span class="Identifier">afCalibri11</span><span class="Other">,</span>              <span class="Comment">## Calibri 11 pt, the default Excel font (7 px maximum digit width).</span>
   <span class="Identifier">afArial11</span>                  <span class="Comment">## Arial 11 pt (8 px maximum digit width).</span></pre></dt>
   <dd>
@@ -163,10 +163,10 @@
     
   </dd>
 </div>
-<div id="XlAutofitOptions">
-  <dt><pre><a href="#XlAutofitOptions"><span class="Identifier">XlAutofitOptions</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
+<div id="XlsxAutofitOptions">
+  <dt><pre><a href="#XlsxAutofitOptions"><span class="Identifier">XlsxAutofitOptions</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
   <span class="Identifier">enabled</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">bool</span> <span class="Other">=</span> <span class="DecNumber">false</span>     <span class="Comment">## Whether `writeSheet` applies the computed sizes.</span>
-  <span class="Identifier">font</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlAutofitFont"><span class="Identifier">XlAutofitFont</span></a> <span class="Other">=</span> <span class="DecNumber">afCalibri11</span> <span class="Comment">## Embedded metrics table to use.</span>
+  <span class="Identifier">font</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlsxAutofitFont"><span class="Identifier">XlsxAutofitFont</span></a> <span class="Other">=</span> <span class="DecNumber">afCalibri11</span> <span class="Comment">## Embedded metrics table to use.</span>
   <span class="Identifier">padding</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span> <span class="Other">=</span> <span class="DecNumber">5</span>          <span class="Comment">## Cell padding in pixels required by ECMA-376.</span>
   <span class="Identifier">minWidth</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">float</span> <span class="Other">=</span> <span class="FloatNumber">8.43</span>    <span class="Comment">## Smallest emitted column width; Excel's default is 8.43 characters.</span>
   <span class="Identifier">maxWidth</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">float</span> <span class="Other">=</span> <span class="FloatNumber">255.0</span>   <span class="Comment">## Largest emitted column width; Excel's limit is 255 characters.</span>
@@ -184,11 +184,11 @@
   <h1><a class="toc-backref" href="#12">Procs</a></h1>
   <dl class="item">
     <div id="autoFitColumnWidths-procs-all">
-  <div id="autoFitColumnWidths,openArray[string],openArray[seq[]],XlAutofitOptions">
-  <dt><pre><span class="Keyword">proc</span> <a href="#autoFitColumnWidths%2CopenArray%5Bstring%5D%2CopenArray%5Bseq%5B%5D%5D%2CXlAutofitOptions"><span class="Identifier">autoFitColumnWidths</span></a><span class="Other">(</span><span class="Identifier">header</span><span class="Other">:</span> <span class="Identifier">openArray</span><span class="Other">[</span><span class="Identifier">string</span><span class="Other">]</span><span class="Other">;</span>
-                         <span class="Identifier">rows</span><span class="Other">:</span> <span class="Identifier">openArray</span><span class="Other">[</span><span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">writestream</span><span class="Other">.</span><span class="Identifier">XlWriteCell</span><span class="Other">]</span><span class="Other">]</span><span class="Other">;</span>
-                         <span class="Identifier">options</span><span class="Other">:</span> <a href="#XlAutofitOptions"><span class="Identifier">XlAutofitOptions</span></a> <span class="Other">=</span> <span class="Identifier">defaultAutofitOptions</span><span class="Other">(</span><span class="Other">)</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span>
-    <span class="Identifier">float</span><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlAutofitError</span><span class="Other">,</span> <span class="Identifier">XlWriteError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="autoFitColumnWidths,openArray[string],openArray[seq[]],XlsxAutofitOptions">
+  <dt><pre><span class="Keyword">proc</span> <a href="#autoFitColumnWidths%2CopenArray%5Bstring%5D%2CopenArray%5Bseq%5B%5D%5D%2CXlsxAutofitOptions"><span class="Identifier">autoFitColumnWidths</span></a><span class="Other">(</span><span class="Identifier">header</span><span class="Other">:</span> <span class="Identifier">openArray</span><span class="Other">[</span><span class="Identifier">string</span><span class="Other">]</span><span class="Other">;</span>
+                         <span class="Identifier">rows</span><span class="Other">:</span> <span class="Identifier">openArray</span><span class="Other">[</span><span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">writestream</span><span class="Other">.</span><span class="Identifier">XlsxWriteCell</span><span class="Other">]</span><span class="Other">]</span><span class="Other">;</span>
+                         <span class="Identifier">options</span><span class="Other">:</span> <a href="#XlsxAutofitOptions"><span class="Identifier">XlsxAutofitOptions</span></a> <span class="Other">=</span> <span class="Identifier">defaultAutofitOptions</span><span class="Other">(</span><span class="Other">)</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span>
+    <span class="Identifier">float</span><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxAutofitError</span><span class="Other">,</span> <span class="Identifier">XlsxWriteError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Return one fitted width per column, covering the header and every row.
@@ -198,10 +198,10 @@
 
 </div>
 <div id="autoFitRowHeights-procs-all">
-  <div id="autoFitRowHeights,openArray[seq[]],XlAutofitOptions">
-  <dt><pre><span class="Keyword">proc</span> <a href="#autoFitRowHeights%2CopenArray%5Bseq%5B%5D%5D%2CXlAutofitOptions"><span class="Identifier">autoFitRowHeights</span></a><span class="Other">(</span><span class="Identifier">rows</span><span class="Other">:</span> <span class="Identifier">openArray</span><span class="Other">[</span><span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">writestream</span><span class="Other">.</span><span class="Identifier">XlWriteCell</span><span class="Other">]</span><span class="Other">]</span><span class="Other">;</span>
-                       <span class="Identifier">options</span><span class="Other">:</span> <a href="#XlAutofitOptions"><span class="Identifier">XlAutofitOptions</span></a> <span class="Other">=</span> <span class="Identifier">defaultAutofitOptions</span><span class="Other">(</span><span class="Other">)</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span>
-    <span class="Identifier">float</span><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlAutofitError</span><span class="Other">,</span> <span class="Identifier">XlWriteError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="autoFitRowHeights,openArray[seq[]],XlsxAutofitOptions">
+  <dt><pre><span class="Keyword">proc</span> <a href="#autoFitRowHeights%2CopenArray%5Bseq%5B%5D%5D%2CXlsxAutofitOptions"><span class="Identifier">autoFitRowHeights</span></a><span class="Other">(</span><span class="Identifier">rows</span><span class="Other">:</span> <span class="Identifier">openArray</span><span class="Other">[</span><span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">writestream</span><span class="Other">.</span><span class="Identifier">XlsxWriteCell</span><span class="Other">]</span><span class="Other">]</span><span class="Other">;</span>
+                       <span class="Identifier">options</span><span class="Other">:</span> <a href="#XlsxAutofitOptions"><span class="Identifier">XlsxAutofitOptions</span></a> <span class="Other">=</span> <span class="Identifier">defaultAutofitOptions</span><span class="Other">(</span><span class="Other">)</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span>
+    <span class="Identifier">float</span><span class="Other">]</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxAutofitError</span><span class="Other">,</span> <span class="Identifier">XlsxWriteError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Return one fitted height per row, based on explicit line breaks.
@@ -211,14 +211,13 @@
 
 </div>
 <div id="columnWidthFromPixels-procs-all">
-  <div id="columnWidthFromPixels,int,XlAutofitOptions">
-  <dt><pre><span class="Keyword">proc</span> <a href="#columnWidthFromPixels%2Cint%2CXlAutofitOptions"><span class="Identifier">columnWidthFromPixels</span></a><span class="Other">(</span><span class="Identifier">pixels</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">;</span>
-                           <span class="Identifier">options</span><span class="Other">:</span> <a href="#XlAutofitOptions"><span class="Identifier">XlAutofitOptions</span></a> <span class="Other">=</span> <span class="Identifier">defaultAutofitOptions</span><span class="Other">(</span><span class="Other">)</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">float</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlAutofitError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <div id="columnWidthFromPixels,int,XlsxAutofitOptions">
+  <dt><pre><span class="Keyword">proc</span> <a href="#columnWidthFromPixels%2Cint%2CXlsxAutofitOptions"><span class="Identifier">columnWidthFromPixels</span></a><span class="Other">(</span><span class="Identifier">pixels</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">;</span> <span class="Identifier">options</span><span class="Other">:</span> <a href="#XlsxAutofitOptions"><span class="Identifier">XlsxAutofitOptions</span></a> <span class="Other">=</span> <span class="Identifier">defaultAutofitOptions</span><span class="Other">(</span><span class="Other">)</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">float</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxAutofitError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     <p>Convert a pixel width to Excel character units using the ECMA-376 formula.</p>
-<p>runnableExamples: let options = XlAutofitOptions(minWidth: 0.0) doAssert columnWidthFromPixels(56, options) == 8.7109375</p>
+<p>runnableExamples: let options = XlsxAutofitOptions(minWidth: 0.0) doAssert columnWidthFromPixels(56, options) == 8.7109375</p>
 
     
   </dd>
@@ -227,7 +226,7 @@
 </div>
 <div id="defaultAutofitOptions-procs-all">
   <div id="defaultAutofitOptions">
-  <dt><pre><span class="Keyword">proc</span> <a href="#defaultAutofitOptions"><span class="Identifier">defaultAutofitOptions</span></a><span class="Other">(</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlAutofitOptions"><span class="Identifier">XlAutofitOptions</span></a> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <dt><pre><span class="Keyword">proc</span> <a href="#defaultAutofitOptions"><span class="Identifier">defaultAutofitOptions</span></a><span class="Other">(</span><span class="Other">)</span><span class="Other">:</span> <a href="#XlsxAutofitOptions"><span class="Identifier">XlsxAutofitOptions</span></a> {.<span class="Identifier">inline</span><span class="Other">,</span> <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -239,8 +238,8 @@
 </div>
 <div id="displayText-procs-all">
   <div id="displayText">
-  <dt><pre><span class="Keyword">proc</span> <a href="#displayText"><span class="Identifier">displayText</span></a><span class="Other">(</span><span class="Identifier">cell</span><span class="Other">:</span> <span class="Identifier">writestream</span><span class="Other">.</span><span class="Identifier">XlWriteCell</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.
-    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlWriteError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
+  <dt><pre><span class="Keyword">proc</span> <a href="#displayText"><span class="Identifier">displayText</span></a><span class="Other">(</span><span class="Identifier">cell</span><span class="Other">:</span> <span class="Identifier">writestream</span><span class="Other">.</span><span class="Identifier">XlsxWriteCell</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.
+    <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Identifier">XlsxWriteError</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
     Text used by autofit for a streaming write cell.
@@ -263,8 +262,8 @@
 
 </div>
 <div id="textPixelWidth-procs-all">
-  <div id="textPixelWidth,string,XlAutofitFont">
-  <dt><pre><span class="Keyword">proc</span> <a href="#textPixelWidth%2Cstring%2CXlAutofitFont"><span class="Identifier">textPixelWidth</span></a><span class="Other">(</span><span class="Identifier">text</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span> <span class="Identifier">font</span><span class="Other">:</span> <a href="#XlAutofitFont"><span class="Identifier">XlAutofitFont</span></a> <span class="Other">=</span> <span class="Identifier">afCalibri11</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.
+  <div id="textPixelWidth,string,XlsxAutofitFont">
+  <dt><pre><span class="Keyword">proc</span> <a href="#textPixelWidth%2Cstring%2CXlsxAutofitFont"><span class="Identifier">textPixelWidth</span></a><span class="Other">(</span><span class="Identifier">text</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span> <span class="Identifier">font</span><span class="Other">:</span> <a href="#XlsxAutofitFont"><span class="Identifier">XlsxAutofitFont</span></a> <span class="Other">=</span> <span class="Identifier">afCalibri11</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">int</span> {.
     <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -286,7 +285,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-07 21:32:32 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-08 13:22:40 UTC</small>
       </div>
     </div>
   </div>

@@ -33,7 +33,7 @@ proc workbookFragment(path, name: string): string =
   let node = doc.root.findChild(name)
   if node == nil: "" else: doc.serializeNode(node)
 
-proc findName(names: seq[XlDefinedName], name: string): XlDefinedName =
+proc findName(names: seq[XlsxDefinedName], name: string): XlsxDefinedName =
   for item in names:
     if item.name == name: return item
   doAssert false, "defined name not found: " & name
@@ -41,8 +41,8 @@ proc findName(names: seq[XlDefinedName], name: string): XlDefinedName =
 proc expectWriteError(body: proc()) =
   try:
     body()
-    doAssert false, "expected XlWriteError"
-  except XlWriteError:
+    doAssert false, "expected XlsxWriteError"
+  except XlsxWriteError:
     discard
 
 proc testFixtureRead(root: string) =
@@ -77,15 +77,15 @@ proc testFixtureRead(root: string) =
 proc testWriterRoundTrip() =
   let path = tempPath("typed")
   var writer = openStreamingWriter(path, SheetName,
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   writer.setPrintArea(@[
-    XlCellRange(firstRow: 0, firstCol: 0, lastRow: 4, lastCol: 3),
-    XlCellRange(firstRow: 8, firstCol: 1, lastRow: 13, lastCol: 5)
+    XlsxCellRange(firstRow: 0, firstCol: 0, lastRow: 4, lastCol: 3),
+    XlsxCellRange(firstRow: 8, firstCol: 1, lastRow: 13, lastCol: 5)
   ])
   writer.setPrintTitles("$1:$2", "$A:$C")
   writer.setDefinedNames(@[
-    XlDefinedName(name: "pi", value: "41699"),
-    XlDefinedName(name: "note", value: "a & b", sheetIndex: 0, hidden: true)
+    XlsxDefinedName(name: "pi", value: "41699"),
+    XlsxDefinedName(name: "note", value: "a & b", sheetIndex: 0, hidden: true)
   ])
   writer.writeRow(1, @[numberCell(1)])
   writer.close()
@@ -128,10 +128,10 @@ proc testWriterRoundTrip() =
 proc testAutoFilterCoexistence() =
   let path = tempPath("filter")
   var writer = openStreamingWriter(path, "Coexist",
-    XlWriteOptions(compression: false))
-  writer.setAutoFilter(XlAutoFilter(range: XlCellRange(reference: "A1:C4",
+    XlsxWriteOptions(compression: false))
+  writer.setAutoFilter(XlsxAutoFilter(range: XlsxCellRange(reference: "A1:C4",
     firstRow: 0, firstCol: 0, lastRow: 3, lastCol: 2)))
-  writer.setPrintArea(@[XlCellRange(firstRow: 0, firstCol: 0,
+  writer.setPrintArea(@[XlsxCellRange(firstRow: 0, firstCol: 0,
                                      lastRow: 3, lastCol: 2)])
   writer.setPrintTitles("$1:$1", "")
   writer.writeRow(1, @[numberCell(1)])
@@ -152,24 +152,24 @@ proc testAutoFilterCoexistence() =
 proc testValidation() =
   let path = tempPath("invalid")
   var writer = openStreamingWriter(path, "Invalid",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   try:
     expectWriteError(proc() = writer.setPrintArea(@[]))
     expectWriteError(proc() = writer.setPrintArea(@[
-      XlCellRange(firstRow: -1, firstCol: 0, lastRow: 1, lastCol: 1)]))
+      XlsxCellRange(firstRow: -1, firstCol: 0, lastRow: 1, lastCol: 1)]))
     expectWriteError(proc() = writer.setPrintArea(@[
-      XlCellRange(firstRow: 2, firstCol: 0, lastRow: 1, lastCol: 1)]))
+      XlsxCellRange(firstRow: 2, firstCol: 0, lastRow: 1, lastCol: 1)]))
     expectWriteError(proc() = writer.setPrintTitles("1:1", ""))
     expectWriteError(proc() = writer.setPrintTitles("$1:$A", ""))
     expectWriteError(proc() = writer.setPrintTitles("$A:$1", ""))
     expectWriteError(proc() = writer.setPrintTitles("$1048577:$1048577", ""))
     expectWriteError(proc() = writer.setPrintTitles("", ""))
     expectWriteError(proc() = writer.setDefinedNames(@[
-      XlDefinedName(name: "", value: "1")]))
+      XlsxDefinedName(name: "", value: "1")]))
     expectWriteError(proc() = writer.setDefinedNames(@[
-      XlDefinedName(name: "bad", value: "", sheetIndex: 0)]))
+      XlsxDefinedName(name: "bad", value: "", sheetIndex: 0)]))
     expectWriteError(proc() = writer.setDefinedNames(@[
-      XlDefinedName(name: "bad", value: "1", sheetIndex: 2)]))
+      XlsxDefinedName(name: "bad", value: "1", sheetIndex: 2)]))
     writer.writeRow(1, @[numberCell(1)])
   finally:
     writer.close()

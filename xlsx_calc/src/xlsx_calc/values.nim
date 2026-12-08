@@ -1,13 +1,13 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
 ## Values, error codes and coercions for the `xlsx_calc` formula evaluator.
 ##
-## The evaluator works on `XlValue`: empty, number, string, boolean, error or a
+## The evaluator works on `XlsxValue`: empty, number, string, boolean, error or a
 ## two-dimensional array of values (a range or an array constant). Coercion
 ## follows Excel's rules closely enough for the supported function set: booleans
 ## coerce to 1/0 in arithmetic, numeric text coerces to a number, and errors
@@ -16,7 +16,7 @@
 import std/[math, options, strutils]
 
 type
-  XlCalcErrorKind* = enum
+  XlsxCalcErrorKind* = enum
     ## Excel error values the evaluator can produce.
     xcekValue
       ## `#VALUE!`
@@ -33,7 +33,7 @@ type
     xcekNull
       ## `#NULL!`
 
-  XlValueKind* = enum
+  XlsxValueKind* = enum
     ## Kind of an evaluated value.
     xvkEmpty
     xvkNumber
@@ -42,9 +42,9 @@ type
     xvkError
     xvkArray
 
-  XlValue* = object
+  XlsxValue* = object
     ## One evaluated value.
-    case kind*: XlValueKind
+    case kind*: XlsxValueKind
     of xvkNumber:
       number*: float
     of xvkString:
@@ -52,14 +52,14 @@ type
     of xvkBoolean:
       boolean*: bool
     of xvkError:
-      errorKind*: XlCalcErrorKind
+      errorKind*: XlsxCalcErrorKind
     of xvkArray:
-      rows*: seq[seq[XlValue]]
+      rows*: seq[seq[XlsxValue]]
     of xvkEmpty:
       discard
 
 const
-  XlCalcErrorText*: array[XlCalcErrorKind, string] = [
+  XlsxCalcErrorText*: array[XlsxCalcErrorKind, string] = [
     "#VALUE!", "#REF!", "#DIV/0!", "#NAME?", "#NUM!", "#N/A", "#NULL!"]
 
 runnableExamples:
@@ -68,54 +68,54 @@ runnableExamples:
   doAssert xlNumber(2) + xlNumber(3) == xlNumber(5)
   doAssert xlText("2").toNumber.isSome
 
-proc xlEmpty*(): XlValue {.inline.} =
+proc xlEmpty*(): XlsxValue {.inline.} =
   ## The empty value (blank cell, blank argument).
-  XlValue(kind: xvkEmpty)
+  XlsxValue(kind: xvkEmpty)
 
-proc xlNumber*(value: float): XlValue {.inline.} =
+proc xlNumber*(value: float): XlsxValue {.inline.} =
   ## A numeric value.
-  XlValue(kind: xvkNumber, number: value)
+  XlsxValue(kind: xvkNumber, number: value)
 
-proc xlText*(value: string): XlValue {.inline.} =
+proc xlText*(value: string): XlsxValue {.inline.} =
   ## A string value.
-  XlValue(kind: xvkString, text: value)
+  XlsxValue(kind: xvkString, text: value)
 
-proc xlBool*(value: bool): XlValue {.inline.} =
+proc xlBool*(value: bool): XlsxValue {.inline.} =
   ## A boolean value.
-  XlValue(kind: xvkBoolean, boolean: value)
+  XlsxValue(kind: xvkBoolean, boolean: value)
 
-proc xlError*(kind: XlCalcErrorKind): XlValue {.inline.} =
+proc xlError*(kind: XlsxCalcErrorKind): XlsxValue {.inline.} =
   ## An error value.
-  XlValue(kind: xvkError, errorKind: kind)
+  XlsxValue(kind: xvkError, errorKind: kind)
 
-proc xlArray*(rows: seq[seq[XlValue]]): XlValue {.inline.} =
+proc xlArray*(rows: seq[seq[XlsxValue]]): XlsxValue {.inline.} =
   ## An array value (a range or an array constant).
-  XlValue(kind: xvkArray, rows: rows)
+  XlsxValue(kind: xvkArray, rows: rows)
 
-proc errorText*(kind: XlCalcErrorKind): string {.inline.} =
+proc errorText*(kind: XlsxCalcErrorKind): string {.inline.} =
   ## Excel error text for `kind`.
-  XlCalcErrorText[kind]
+  XlsxCalcErrorText[kind]
 
-proc errorKindFromText*(text: string): Option[XlCalcErrorKind] =
+proc errorKindFromText*(text: string): Option[XlsxCalcErrorKind] =
   ## Parse an Excel error literal such as `#DIV/0!`.
-  for kind in XlCalcErrorKind:
-    if XlCalcErrorText[kind] == text:
+  for kind in XlsxCalcErrorKind:
+    if XlsxCalcErrorText[kind] == text:
       return some(kind)
-  none(XlCalcErrorKind)
+  none(XlsxCalcErrorKind)
 
-proc isError*(v: XlValue): bool {.inline.} =
+proc isError*(v: XlsxValue): bool {.inline.} =
   ## Whether `v` is an error value.
   v.kind == xvkError
 
-proc isArray*(v: XlValue): bool {.inline.} =
+proc isArray*(v: XlsxValue): bool {.inline.} =
   ## Whether `v` is an array value.
   v.kind == xvkArray
 
-proc isBlank*(v: XlValue): bool {.inline.} =
+proc isBlank*(v: XlsxValue): bool {.inline.} =
   ## Whether `v` is the empty value.
   v.kind == xvkEmpty
 
-proc toNumber*(v: XlValue): Option[float] =
+proc toNumber*(v: XlsxValue): Option[float] =
   ## Coerce `v` to a number the way Excel does for arithmetic.
   ##
   ## Empty becomes 0, booleans become 1/0, and numeric text is parsed. Errors and
@@ -134,7 +134,7 @@ proc toNumber*(v: XlValue): Option[float] =
         none(float)
   else: none(float)
 
-proc toText*(v: XlValue): string =
+proc toText*(v: XlsxValue): string =
   ## Render `v` as the text Excel would show for `&` and `TEXT`-like use.
   case v.kind
   of xvkString:
@@ -153,7 +153,7 @@ proc toText*(v: XlValue): string =
   of xvkArray:
     result = ""
 
-proc toBool*(v: XlValue): Option[bool] =
+proc toBool*(v: XlsxValue): Option[bool] =
   ## Coerce `v` to a boolean.
   case v.kind
   of xvkBoolean: some(v.boolean)
@@ -166,11 +166,11 @@ proc toBool*(v: XlValue): Option[bool] =
     else: none(bool)
   else: none(bool)
 
-proc compare*(a, b: XlValue): int =
+proc compare*(a, b: XlsxValue): int =
   ## Excel-style ordering: numbers compare numerically, text case-insensitively,
   ## and a short type ordering puts numbers below text below booleans.
   ## Empty sorts with 0 for numbers and with "" for text. Returns -1, 0 or 1.
-  proc rank(v: XlValue): int =
+  proc rank(v: XlsxValue): int =
     case v.kind
     of xvkNumber, xvkEmpty: 1
     of xvkString: 2
@@ -202,11 +202,11 @@ proc compare*(a, b: XlValue): int =
   else:
     system.cmp(ord(a.errorKind), ord(b.errorKind))
 
-proc equals*(a, b: XlValue): bool =
+proc equals*(a, b: XlsxValue): bool =
   ## Excel `=` semantics (case-insensitive text equality).
   a.compare(b) == 0
 
-proc `+`*(a, b: XlValue): XlValue =
+proc `+`*(a, b: XlsxValue): XlsxValue =
   ## Numeric addition with Excel coercion and error propagation.
   if a.isError: return a
   if b.isError: return b
@@ -216,7 +216,7 @@ proc `+`*(a, b: XlValue): XlValue =
   if na.isNone or nb.isNone: return xlError(xcekValue)
   xlNumber(na.get + nb.get)
 
-proc `-`*(a, b: XlValue): XlValue =
+proc `-`*(a, b: XlsxValue): XlsxValue =
   ## Numeric subtraction with Excel coercion and error propagation.
   if a.isError: return a
   if b.isError: return b
@@ -226,7 +226,7 @@ proc `-`*(a, b: XlValue): XlValue =
   if na.isNone or nb.isNone: return xlError(xcekValue)
   xlNumber(na.get - nb.get)
 
-proc `*`*(a, b: XlValue): XlValue =
+proc `*`*(a, b: XlsxValue): XlsxValue =
   ## Numeric multiplication with Excel coercion and error propagation.
   if a.isError: return a
   if b.isError: return b
@@ -236,7 +236,7 @@ proc `*`*(a, b: XlValue): XlValue =
   if na.isNone or nb.isNone: return xlError(xcekValue)
   xlNumber(na.get * nb.get)
 
-proc `/`*(a, b: XlValue): XlValue =
+proc `/`*(a, b: XlsxValue): XlsxValue =
   ## Numeric division; `#DIV/0!` for a zero divisor.
   if a.isError: return a
   if b.isError: return b
@@ -247,7 +247,7 @@ proc `/`*(a, b: XlValue): XlValue =
   if nb.get == 0: return xlError(xcekDiv0)
   xlNumber(na.get / nb.get)
 
-proc `^`*(a, b: XlValue): XlValue =
+proc `^`*(a, b: XlsxValue): XlsxValue =
   ## Power operator.
   if a.isError: return a
   if b.isError: return b
@@ -262,21 +262,21 @@ proc `^`*(a, b: XlValue): XlValue =
   except ValueError, OverflowDefect:
     result = xlError(xcekNum)
 
-proc negate*(a: XlValue): XlValue =
+proc negate*(a: XlsxValue): XlsxValue =
   ## Unary minus.
   if a.isError: return a
   let n = a.toNumber
   if n.isNone: return xlError(xcekValue)
   xlNumber(-n.get)
 
-proc percent*(a: XlValue): XlValue =
+proc percent*(a: XlsxValue): XlsxValue =
   ## Postfix `%` (divide by 100).
   if a.isError: return a
   let n = a.toNumber
   if n.isNone: return xlError(xcekValue)
   xlNumber(n.get / 100)
 
-proc concat*(a, b: XlValue): XlValue =
+proc concat*(a, b: XlsxValue): XlsxValue =
   ## `&` concatenation.
   if a.isError: return a
   if b.isError: return b

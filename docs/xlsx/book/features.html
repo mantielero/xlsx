@@ -61,35 +61,35 @@
   <details open>
     <summary><a class="reference reference-toplevel" href="#7" id="57">Types</a></summary>
     <ul class="simple simple-toc-section">
-      <li><a class="reference" href="#XlCfKind" title="XlCfKind = enum
+      <li><a class="reference" href="#XlsxCfKind" title="XlsxCfKind = enum
   xcfkCellIs, xcfkExpression, xcfkColorScale, xcfkDataBar, xcfkIconSet,
-  xcfkTop10, xcfkDuplicateValues, xcfkUniqueValues">XlCfKind</a></li>
-<li><a class="reference" href="#XlCfOp" title="XlCfOp = enum
+  xcfkTop10, xcfkDuplicateValues, xcfkUniqueValues">XlsxCfKind</a></li>
+<li><a class="reference" href="#XlsxCfOp" title="XlsxCfOp = enum
   xcfoNone, xcfoBetween, xcfoNotBetween, xcfoEqual, xcfoNotEqual,
-  xcfoGreaterThan, xcfoLessThan, xcfoGreaterThanOrEqual, xcfoLessThanOrEqual">XlCfOp</a></li>
-<li><a class="reference" href="#XlCfRuleSpec" title="XlCfRuleSpec = object
-  kind*: XlCfKind
-  operator*: XlCfOp
+  xcfoGreaterThan, xcfoLessThan, xcfoGreaterThanOrEqual, xcfoLessThanOrEqual">XlsxCfOp</a></li>
+<li><a class="reference" href="#XlsxCfRuleSpec" title="XlsxCfRuleSpec = object
+  kind*: XlsxCfKind
+  operator*: XlsxCfOp
   priority*: int             ## 1-based priority; 0 lets the writer assign one on emission.
   dxfId*: int                ## Differential-format index, or -1 for none.
   text*: string              ## Text for a text-comparison rule.
   stopIfTrue*: bool
   formulas*: seq[string]     ## `&lt;formula&gt;` children (cellIs/expression).
-  thresholds*: seq[XlCfThreshold] ## `&lt;cfvo&gt;` children (colorScale/dataBar/iconSet).
+  thresholds*: seq[XlsxCfThreshold] ## `&lt;cfvo&gt;` children (colorScale/dataBar/iconSet).
   colors*: seq[string]       ## ARGB colors (colorScale stops, dataBar color, ...).
   iconSet*: string           ## Icon-set name (`&quot;3TrafficLights1&quot;`, ...).
   showValue*: bool           ## `showValue` for dataBar/iconSet (default true).
-  reverse*: bool             ## `reverse` for iconSet.">XlCfRuleSpec</a></li>
-<li><a class="reference" href="#XlCfThreshold" title="XlCfThreshold = object
-  kind*: XlCfThresholdKind
-  value*: string             ## The `val` attribute; empty for `min`/`max`.">XlCfThreshold</a></li>
-<li><a class="reference" href="#XlCfThresholdKind" title="XlCfThresholdKind = enum
-  xcfvMin, xcfvMax, xcfvNum, xcfvPercent, xcfvPercentile, xcfvFormula">XlCfThresholdKind</a></li>
-<li><a class="reference" href="#XlCommentSpec" title="XlCommentSpec = object
+  reverse*: bool             ## `reverse` for iconSet.">XlsxCfRuleSpec</a></li>
+<li><a class="reference" href="#XlsxCfThreshold" title="XlsxCfThreshold = object
+  kind*: XlsxCfThresholdKind
+  value*: string             ## The `val` attribute; empty for `min`/`max`.">XlsxCfThreshold</a></li>
+<li><a class="reference" href="#XlsxCfThresholdKind" title="XlsxCfThresholdKind = enum
+  xcfvMin, xcfvMax, xcfvNum, xcfvPercent, xcfvPercentile, xcfvFormula">XlsxCfThresholdKind</a></li>
+<li><a class="reference" href="#XlsxCommentSpec" title="XlsxCommentSpec = object
   reference*: string         ## The A1 cell the note is attached to.
   author*: string
-  text*: string">XlCommentSpec</a></li>
-<li><a class="reference" href="#XlImageSpec" title="XlImageSpec = object
+  text*: string">XlsxCommentSpec</a></li>
+<li><a class="reference" href="#XlsxImageSpec" title="XlsxImageSpec = object
   data*: string              ## Raw image bytes.
   mediaPart*: string         ## Assigned `xl/media/imageN.ext` on save.
   drawingPart*: string       ## Assigned `xl/drawings/drawingN.xml` on save.
@@ -97,41 +97,41 @@
   width*, height*: int64     ## EMU extents; 0 derives them from the image header.
   fromCol*, fromRow*: int    ## Zero-based top-left cell.
   fromColOffset*, fromRowOffset*: int64 ## EMU offsets within the top-left cell.
-  name*, description*: string">XlImageSpec</a></li>
-<li><a class="reference" href="#XlTableColumnSpec" title="XlTableColumnSpec = object
+  name*, description*: string">XlsxImageSpec</a></li>
+<li><a class="reference" href="#XlsxTableColumnSpec" title="XlsxTableColumnSpec = object
   name*: string
   totalsRowFunction*: string
-  totalsRowLabel*: string">XlTableColumnSpec</a></li>
-<li><a class="reference" href="#XlTableSpec" title="XlTableSpec = object
+  totalsRowLabel*: string">XlsxTableColumnSpec</a></li>
+<li><a class="reference" href="#XlsxTableSpec" title="XlsxTableSpec = object
   name*: string              ## The table name (also used as the display name).
   reference*: string         ## The A1 range the table covers, header row included.
-  columns*: seq[XlTableColumnSpec]
-  styleInfo*: XlTableStyleSpec
+  columns*: seq[XlsxTableColumnSpec]
+  styleInfo*: XlsxTableStyleSpec
   partName*: string          ## Assigned when the part is written; empty until then.
-  relationshipId*: string    ## Assigned when the relationship is added.">XlTableSpec</a></li>
-<li><a class="reference" href="#XlTableStyleSpec" title="XlTableStyleSpec = object
+  relationshipId*: string    ## Assigned when the relationship is added.">XlsxTableSpec</a></li>
+<li><a class="reference" href="#XlsxTableStyleSpec" title="XlsxTableStyleSpec = object
   name*: string
-  showFirstColumn*, showLastColumn*, showRowStripes*, showColumnStripes*: bool">XlTableStyleSpec</a></li>
-<li><a class="reference" href="#XlValidation" title="XlValidation = object
+  showFirstColumn*, showLastColumn*, showRowStripes*, showColumnStripes*: bool">XlsxTableStyleSpec</a></li>
+<li><a class="reference" href="#XlsxValidation" title="XlsxValidation = object
   sqref*: string             ## Comma-separated A1 ranges the rule applies to (e.g. `&quot;A1:A10&quot;`).
-  kind*: XlValidationType    ## The validation type.
-  operator*: XlValidationOperator ## The comparison operator (range/integer types only).
+  kind*: XlsxValidationType  ## The validation type.
+  operator*: XlsxValidationOperator ## The comparison operator (range/integer types only).
   allowBlank*: bool          ## Allow blank cells.
   showDropDown*: bool        ## Raw OOXML `showDropDown`; `true` suppresses the in-cell dropdown.
   showInputMessage*: bool    ## Show the input message.
   showErrorMessage*: bool    ## Show the error message.
   promptTitle*, prompt*: string ## Input-message title and text.
   errorTitle*, error*: string ## Error-message title and text.
-  errorStyle*: XlValidationErrorStyle ## The error style.
-  formula1*, formula2*: string ## Validation formulas or literals.">XlValidation</a></li>
-<li><a class="reference" href="#XlValidationErrorStyle" title="XlValidationErrorStyle = enum
-  xvesStop, xvesWarning, xvesInformation">XlValidationErrorStyle</a></li>
-<li><a class="reference" href="#XlValidationOperator" title="XlValidationOperator = enum
+  errorStyle*: XlsxValidationErrorStyle ## The error style.
+  formula1*, formula2*: string ## Validation formulas or literals.">XlsxValidation</a></li>
+<li><a class="reference" href="#XlsxValidationErrorStyle" title="XlsxValidationErrorStyle = enum
+  xvesStop, xvesWarning, xvesInformation">XlsxValidationErrorStyle</a></li>
+<li><a class="reference" href="#XlsxValidationOperator" title="XlsxValidationOperator = enum
   xvoNone, xvoBetween, xvoNotBetween, xvoEqual, xvoNotEqual, xvoGreaterThan,
-  xvoLessThan, xvoGreaterThanOrEqual, xvoLessThanOrEqual">XlValidationOperator</a></li>
-<li><a class="reference" href="#XlValidationType" title="XlValidationType = enum
+  xvoLessThan, xvoGreaterThanOrEqual, xvoLessThanOrEqual">XlsxValidationOperator</a></li>
+<li><a class="reference" href="#XlsxValidationType" title="XlsxValidationType = enum
   xvtNone, xvtWhole, xvtDecimal, xvtDate, xvtTime, xvtTextLength, xvtList,
-  xvtCustom">XlValidationType</a></li>
+  xvtCustom">XlsxValidationType</a></li>
 
     </ul>
   </details>
@@ -145,11 +145,11 @@
 
 </ul>
 <ul class="simple nested-toc-section">commentsXml
-  <li><a class="reference" href="#commentsXml%2CopenArray%5BXlCommentSpec%5D" title="commentsXml(items: openArray[XlCommentSpec]): string">commentsXml(items: openArray[XlCommentSpec]): string</a></li>
+  <li><a class="reference" href="#commentsXml%2CopenArray%5BXlsxCommentSpec%5D" title="commentsXml(items: openArray[XlsxCommentSpec]): string">commentsXml(items: openArray[XlsxCommentSpec]): string</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">conditionalFormattingXml
-  <li><a class="reference" href="#conditionalFormattingXml%2Cstring%2CopenArray%5BXlCfRuleSpec%5D" title="conditionalFormattingXml(sqref: string; rules: openArray[XlCfRuleSpec]): string">conditionalFormattingXml(sqref: string; rules: openArray[XlCfRuleSpec]): string</a></li>
+  <li><a class="reference" href="#conditionalFormattingXml%2Cstring%2CopenArray%5BXlsxCfRuleSpec%5D" title="conditionalFormattingXml(sqref: string; rules: openArray[XlsxCfRuleSpec]): string">conditionalFormattingXml(sqref: string; rules: openArray[XlsxCfRuleSpec]): string</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">corePropertiesXml
@@ -161,7 +161,7 @@
 
 </ul>
 <ul class="simple nested-toc-section">dataValidationsXml
-  <li><a class="reference" href="#dataValidationsXml%2CopenArray%5BXlValidation%5D" title="dataValidationsXml(items: openArray[XlValidation]): string">dataValidationsXml(items: openArray[XlValidation]): string</a></li>
+  <li><a class="reference" href="#dataValidationsXml%2CopenArray%5BXlsxValidation%5D" title="dataValidationsXml(items: openArray[XlsxValidation]): string">dataValidationsXml(items: openArray[XlsxValidation]): string</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">imageContentType
@@ -173,7 +173,7 @@
 
 </ul>
 <ul class="simple nested-toc-section">imageDrawingXml
-  <li><a class="reference" href="#imageDrawingXml%2CopenArray%5B%5D" title="imageDrawingXml(items: openArray[(XlImageSpec, tuple[w, h: int64])]): string">imageDrawingXml(items: openArray[(XlImageSpec, tuple[w, h: int64])]): string</a></li>
+  <li><a class="reference" href="#imageDrawingXml%2CopenArray%5B%5D" title="imageDrawingXml(items: openArray[(XlsxImageSpec, tuple[w, h: int64])]): string">imageDrawingXml(items: openArray[(XlsxImageSpec, tuple[w, h: int64])]): string</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">imageExtension
@@ -189,15 +189,15 @@
 
 </ul>
 <ul class="simple nested-toc-section">tablePartsXml
-  <li><a class="reference" href="#tablePartsXml%2CopenArray%5BXlTableSpec%5D" title="tablePartsXml(specs: openArray[XlTableSpec]): string">tablePartsXml(specs: openArray[XlTableSpec]): string</a></li>
+  <li><a class="reference" href="#tablePartsXml%2CopenArray%5BXlsxTableSpec%5D" title="tablePartsXml(specs: openArray[XlsxTableSpec]): string">tablePartsXml(specs: openArray[XlsxTableSpec]): string</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">tableXml
-  <li><a class="reference" href="#tableXml%2CXlTableSpec%2Cint" title="tableXml(spec: XlTableSpec; id: int): string">tableXml(spec: XlTableSpec; id: int): string</a></li>
+  <li><a class="reference" href="#tableXml%2CXlsxTableSpec%2Cint" title="tableXml(spec: XlsxTableSpec; id: int): string">tableXml(spec: XlsxTableSpec; id: int): string</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">vmlDrawingXml
-  <li><a class="reference" href="#vmlDrawingXml%2CopenArray%5BXlCommentSpec%5D" title="vmlDrawingXml(items: openArray[XlCommentSpec]): string">vmlDrawingXml(items: openArray[XlCommentSpec]): string</a></li>
+  <li><a class="reference" href="#vmlDrawingXml%2CopenArray%5BXlsxCommentSpec%5D" title="vmlDrawingXml(items: openArray[XlsxCommentSpec]): string">vmlDrawingXml(items: openArray[XlsxCommentSpec]): string</a></li>
 
 </ul>
 <ul class="simple nested-toc-section">xmlEscape
@@ -231,8 +231,8 @@
 <div class="section" id="7">
   <h1><a class="toc-backref" href="#7">Types</a></h1>
   <dl class="item">
-    <div id="XlCfKind">
-  <dt><pre><a href="#XlCfKind"><span class="Identifier">XlCfKind</span></a> <span class="Other">=</span> <span class="Keyword">enum</span>
+    <div id="XlsxCfKind">
+  <dt><pre><a href="#XlsxCfKind"><span class="Identifier">XlsxCfKind</span></a> <span class="Other">=</span> <span class="Keyword">enum</span>
   <span class="Identifier">xcfkCellIs</span><span class="Other">,</span> <span class="Identifier">xcfkExpression</span><span class="Other">,</span> <span class="Identifier">xcfkColorScale</span><span class="Other">,</span> <span class="Identifier">xcfkDataBar</span><span class="Other">,</span> <span class="Identifier">xcfkIconSet</span><span class="Other">,</span>
   <span class="Identifier">xcfkTop10</span><span class="Other">,</span> <span class="Identifier">xcfkDuplicateValues</span><span class="Other">,</span> <span class="Identifier">xcfkUniqueValues</span></pre></dt>
   <dd>
@@ -241,8 +241,8 @@
     
   </dd>
 </div>
-<div id="XlCfOp">
-  <dt><pre><a href="#XlCfOp"><span class="Identifier">XlCfOp</span></a> <span class="Other">=</span> <span class="Keyword">enum</span>
+<div id="XlsxCfOp">
+  <dt><pre><a href="#XlsxCfOp"><span class="Identifier">XlsxCfOp</span></a> <span class="Other">=</span> <span class="Keyword">enum</span>
   <span class="Identifier">xcfoNone</span><span class="Other">,</span> <span class="Identifier">xcfoBetween</span><span class="Other">,</span> <span class="Identifier">xcfoNotBetween</span><span class="Other">,</span> <span class="Identifier">xcfoEqual</span><span class="Other">,</span> <span class="Identifier">xcfoNotEqual</span><span class="Other">,</span>
   <span class="Identifier">xcfoGreaterThan</span><span class="Other">,</span> <span class="Identifier">xcfoLessThan</span><span class="Other">,</span> <span class="Identifier">xcfoGreaterThanOrEqual</span><span class="Other">,</span> <span class="Identifier">xcfoLessThanOrEqual</span></pre></dt>
   <dd>
@@ -251,16 +251,16 @@
     
   </dd>
 </div>
-<div id="XlCfRuleSpec">
-  <dt><pre><a href="#XlCfRuleSpec"><span class="Identifier">XlCfRuleSpec</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
-  <span class="Identifier">kind</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlCfKind"><span class="Identifier">XlCfKind</span></a>
-  <span class="Identifier">operator</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlCfOp"><span class="Identifier">XlCfOp</span></a>
+<div id="XlsxCfRuleSpec">
+  <dt><pre><a href="#XlsxCfRuleSpec"><span class="Identifier">XlsxCfRuleSpec</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
+  <span class="Identifier">kind</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlsxCfKind"><span class="Identifier">XlsxCfKind</span></a>
+  <span class="Identifier">operator</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlsxCfOp"><span class="Identifier">XlsxCfOp</span></a>
   <span class="Identifier">priority</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span>             <span class="Comment">## 1-based priority; 0 lets the writer assign one on emission.</span>
   <span class="Identifier">dxfId</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">int</span>                <span class="Comment">## Differential-format index, or -1 for none.</span>
   <span class="Identifier">text</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>              <span class="Comment">## Text for a text-comparison rule.</span>
   <span class="Identifier">stopIfTrue</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">bool</span>
   <span class="Identifier">formulas</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">string</span><span class="Other">]</span>     <span class="Comment">## `&lt;formula&gt;` children (cellIs/expression).</span>
-  <span class="Identifier">thresholds</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#XlCfThreshold"><span class="Identifier">XlCfThreshold</span></a><span class="Other">]</span> <span class="Comment">## `&lt;cfvo&gt;` children (colorScale/dataBar/iconSet).</span>
+  <span class="Identifier">thresholds</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#XlsxCfThreshold"><span class="Identifier">XlsxCfThreshold</span></a><span class="Other">]</span> <span class="Comment">## `&lt;cfvo&gt;` children (colorScale/dataBar/iconSet).</span>
   <span class="Identifier">colors</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><span class="Identifier">string</span><span class="Other">]</span>       <span class="Comment">## ARGB colors (colorScale stops, dataBar color, ...).</span>
   <span class="Identifier">iconSet</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>           <span class="Comment">## Icon-set name (`&quot;3TrafficLights1&quot;`, ...).</span>
   <span class="Identifier">showValue</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">bool</span>           <span class="Comment">## `showValue` for dataBar/iconSet (default true).</span>
@@ -271,9 +271,9 @@
     
   </dd>
 </div>
-<div id="XlCfThreshold">
-  <dt><pre><a href="#XlCfThreshold"><span class="Identifier">XlCfThreshold</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
-  <span class="Identifier">kind</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlCfThresholdKind"><span class="Identifier">XlCfThresholdKind</span></a>
+<div id="XlsxCfThreshold">
+  <dt><pre><a href="#XlsxCfThreshold"><span class="Identifier">XlsxCfThreshold</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
+  <span class="Identifier">kind</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlsxCfThresholdKind"><span class="Identifier">XlsxCfThresholdKind</span></a>
   <span class="Identifier">value</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>             <span class="Comment">## The `val` attribute; empty for `min`/`max`.</span></pre></dt>
   <dd>
     
@@ -281,8 +281,8 @@
     
   </dd>
 </div>
-<div id="XlCfThresholdKind">
-  <dt><pre><a href="#XlCfThresholdKind"><span class="Identifier">XlCfThresholdKind</span></a> <span class="Other">=</span> <span class="Keyword">enum</span>
+<div id="XlsxCfThresholdKind">
+  <dt><pre><a href="#XlsxCfThresholdKind"><span class="Identifier">XlsxCfThresholdKind</span></a> <span class="Other">=</span> <span class="Keyword">enum</span>
   <span class="Identifier">xcfvMin</span><span class="Other">,</span> <span class="Identifier">xcfvMax</span><span class="Other">,</span> <span class="Identifier">xcfvNum</span><span class="Other">,</span> <span class="Identifier">xcfvPercent</span><span class="Other">,</span> <span class="Identifier">xcfvPercentile</span><span class="Other">,</span> <span class="Identifier">xcfvFormula</span></pre></dt>
   <dd>
     
@@ -290,8 +290,8 @@
     
   </dd>
 </div>
-<div id="XlCommentSpec">
-  <dt><pre><a href="#XlCommentSpec"><span class="Identifier">XlCommentSpec</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
+<div id="XlsxCommentSpec">
+  <dt><pre><a href="#XlsxCommentSpec"><span class="Identifier">XlsxCommentSpec</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
   <span class="Identifier">reference</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>         <span class="Comment">## The A1 cell the note is attached to.</span>
   <span class="Identifier">author</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
   <span class="Identifier">text</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span></pre></dt>
@@ -301,8 +301,8 @@
     
   </dd>
 </div>
-<div id="XlImageSpec">
-  <dt><pre><a href="#XlImageSpec"><span class="Identifier">XlImageSpec</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
+<div id="XlsxImageSpec">
+  <dt><pre><a href="#XlsxImageSpec"><span class="Identifier">XlsxImageSpec</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
   <span class="Identifier">data</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>              <span class="Comment">## Raw image bytes.</span>
   <span class="Identifier">mediaPart</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>         <span class="Comment">## Assigned `xl/media/imageN.ext` on save.</span>
   <span class="Identifier">drawingPart</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>       <span class="Comment">## Assigned `xl/drawings/drawingN.xml` on save.</span>
@@ -317,8 +317,8 @@
     
   </dd>
 </div>
-<div id="XlTableColumnSpec">
-  <dt><pre><a href="#XlTableColumnSpec"><span class="Identifier">XlTableColumnSpec</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
+<div id="XlsxTableColumnSpec">
+  <dt><pre><a href="#XlsxTableColumnSpec"><span class="Identifier">XlsxTableColumnSpec</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
   <span class="Identifier">name</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
   <span class="Identifier">totalsRowFunction</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
   <span class="Identifier">totalsRowLabel</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span></pre></dt>
@@ -328,12 +328,12 @@
     
   </dd>
 </div>
-<div id="XlTableSpec">
-  <dt><pre><a href="#XlTableSpec"><span class="Identifier">XlTableSpec</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
+<div id="XlsxTableSpec">
+  <dt><pre><a href="#XlsxTableSpec"><span class="Identifier">XlsxTableSpec</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
   <span class="Identifier">name</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>              <span class="Comment">## The table name (also used as the display name).</span>
   <span class="Identifier">reference</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>         <span class="Comment">## The A1 range the table covers, header row included.</span>
-  <span class="Identifier">columns</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#XlTableColumnSpec"><span class="Identifier">XlTableColumnSpec</span></a><span class="Other">]</span>
-  <span class="Identifier">styleInfo</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlTableStyleSpec"><span class="Identifier">XlTableStyleSpec</span></a>
+  <span class="Identifier">columns</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">seq</span><span class="Other">[</span><a href="#XlsxTableColumnSpec"><span class="Identifier">XlsxTableColumnSpec</span></a><span class="Other">]</span>
+  <span class="Identifier">styleInfo</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlsxTableStyleSpec"><span class="Identifier">XlsxTableStyleSpec</span></a>
   <span class="Identifier">partName</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>          <span class="Comment">## Assigned when the part is written; empty until then.</span>
   <span class="Identifier">relationshipId</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>    <span class="Comment">## Assigned when the relationship is added.</span></pre></dt>
   <dd>
@@ -342,8 +342,8 @@
     
   </dd>
 </div>
-<div id="XlTableStyleSpec">
-  <dt><pre><a href="#XlTableStyleSpec"><span class="Identifier">XlTableStyleSpec</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
+<div id="XlsxTableStyleSpec">
+  <dt><pre><a href="#XlsxTableStyleSpec"><span class="Identifier">XlsxTableStyleSpec</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
   <span class="Identifier">name</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>
   <span class="Identifier">showFirstColumn</span><span class="Operator">*</span><span class="Other">,</span> <span class="Identifier">showLastColumn</span><span class="Operator">*</span><span class="Other">,</span> <span class="Identifier">showRowStripes</span><span class="Operator">*</span><span class="Other">,</span> <span class="Identifier">showColumnStripes</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">bool</span></pre></dt>
   <dd>
@@ -352,18 +352,18 @@
     
   </dd>
 </div>
-<div id="XlValidation">
-  <dt><pre><a href="#XlValidation"><span class="Identifier">XlValidation</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
+<div id="XlsxValidation">
+  <dt><pre><a href="#XlsxValidation"><span class="Identifier">XlsxValidation</span></a> <span class="Other">=</span> <span class="Keyword">object</span>
   <span class="Identifier">sqref</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span>             <span class="Comment">## Comma-separated A1 ranges the rule applies to (e.g. `&quot;A1:A10&quot;`).</span>
-  <span class="Identifier">kind</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlValidationType"><span class="Identifier">XlValidationType</span></a>    <span class="Comment">## The validation type.</span>
-  <span class="Identifier">operator</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlValidationOperator"><span class="Identifier">XlValidationOperator</span></a> <span class="Comment">## The comparison operator (range/integer types only).</span>
+  <span class="Identifier">kind</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlsxValidationType"><span class="Identifier">XlsxValidationType</span></a>  <span class="Comment">## The validation type.</span>
+  <span class="Identifier">operator</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlsxValidationOperator"><span class="Identifier">XlsxValidationOperator</span></a> <span class="Comment">## The comparison operator (range/integer types only).</span>
   <span class="Identifier">allowBlank</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">bool</span>          <span class="Comment">## Allow blank cells.</span>
   <span class="Identifier">showDropDown</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">bool</span>        <span class="Comment">## Raw OOXML `showDropDown`; `true` suppresses the in-cell dropdown.</span>
   <span class="Identifier">showInputMessage</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">bool</span>    <span class="Comment">## Show the input message.</span>
   <span class="Identifier">showErrorMessage</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">bool</span>    <span class="Comment">## Show the error message.</span>
   <span class="Identifier">promptTitle</span><span class="Operator">*</span><span class="Other">,</span> <span class="Identifier">prompt</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span> <span class="Comment">## Input-message title and text.</span>
   <span class="Identifier">errorTitle</span><span class="Operator">*</span><span class="Other">,</span> <span class="Identifier">error</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span> <span class="Comment">## Error-message title and text.</span>
-  <span class="Identifier">errorStyle</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlValidationErrorStyle"><span class="Identifier">XlValidationErrorStyle</span></a> <span class="Comment">## The error style.</span>
+  <span class="Identifier">errorStyle</span><span class="Operator">*</span><span class="Other">:</span> <a href="#XlsxValidationErrorStyle"><span class="Identifier">XlsxValidationErrorStyle</span></a> <span class="Comment">## The error style.</span>
   <span class="Identifier">formula1</span><span class="Operator">*</span><span class="Other">,</span> <span class="Identifier">formula2</span><span class="Operator">*</span><span class="Other">:</span> <span class="Identifier">string</span> <span class="Comment">## Validation formulas or literals.</span></pre></dt>
   <dd>
     
@@ -371,8 +371,8 @@
     
   </dd>
 </div>
-<div id="XlValidationErrorStyle">
-  <dt><pre><a href="#XlValidationErrorStyle"><span class="Identifier">XlValidationErrorStyle</span></a> <span class="Other">=</span> <span class="Keyword">enum</span>
+<div id="XlsxValidationErrorStyle">
+  <dt><pre><a href="#XlsxValidationErrorStyle"><span class="Identifier">XlsxValidationErrorStyle</span></a> <span class="Other">=</span> <span class="Keyword">enum</span>
   <span class="Identifier">xvesStop</span><span class="Other">,</span> <span class="Identifier">xvesWarning</span><span class="Other">,</span> <span class="Identifier">xvesInformation</span></pre></dt>
   <dd>
     
@@ -380,8 +380,8 @@
     
   </dd>
 </div>
-<div id="XlValidationOperator">
-  <dt><pre><a href="#XlValidationOperator"><span class="Identifier">XlValidationOperator</span></a> <span class="Other">=</span> <span class="Keyword">enum</span>
+<div id="XlsxValidationOperator">
+  <dt><pre><a href="#XlsxValidationOperator"><span class="Identifier">XlsxValidationOperator</span></a> <span class="Other">=</span> <span class="Keyword">enum</span>
   <span class="Identifier">xvoNone</span><span class="Other">,</span> <span class="Identifier">xvoBetween</span><span class="Other">,</span> <span class="Identifier">xvoNotBetween</span><span class="Other">,</span> <span class="Identifier">xvoEqual</span><span class="Other">,</span> <span class="Identifier">xvoNotEqual</span><span class="Other">,</span> <span class="Identifier">xvoGreaterThan</span><span class="Other">,</span>
   <span class="Identifier">xvoLessThan</span><span class="Other">,</span> <span class="Identifier">xvoGreaterThanOrEqual</span><span class="Other">,</span> <span class="Identifier">xvoLessThanOrEqual</span></pre></dt>
   <dd>
@@ -390,8 +390,8 @@
     
   </dd>
 </div>
-<div id="XlValidationType">
-  <dt><pre><a href="#XlValidationType"><span class="Identifier">XlValidationType</span></a> <span class="Other">=</span> <span class="Keyword">enum</span>
+<div id="XlsxValidationType">
+  <dt><pre><a href="#XlsxValidationType"><span class="Identifier">XlsxValidationType</span></a> <span class="Other">=</span> <span class="Keyword">enum</span>
   <span class="Identifier">xvtNone</span><span class="Other">,</span> <span class="Identifier">xvtWhole</span><span class="Other">,</span> <span class="Identifier">xvtDecimal</span><span class="Other">,</span> <span class="Identifier">xvtDate</span><span class="Other">,</span> <span class="Identifier">xvtTime</span><span class="Other">,</span> <span class="Identifier">xvtTextLength</span><span class="Other">,</span> <span class="Identifier">xvtList</span><span class="Other">,</span>
   <span class="Identifier">xvtCustom</span></pre></dt>
   <dd>
@@ -419,8 +419,8 @@
 
 </div>
 <div id="commentsXml-procs-all">
-  <div id="commentsXml,openArray[XlCommentSpec]">
-  <dt><pre><span class="Keyword">proc</span> <a href="#commentsXml%2CopenArray%5BXlCommentSpec%5D"><span class="Identifier">commentsXml</span></a><span class="Other">(</span><span class="Identifier">items</span><span class="Other">:</span> <span class="Identifier">openArray</span><span class="Other">[</span><a href="#XlCommentSpec"><span class="Identifier">XlCommentSpec</span></a><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="commentsXml,openArray[XlsxCommentSpec]">
+  <dt><pre><span class="Keyword">proc</span> <a href="#commentsXml%2CopenArray%5BXlsxCommentSpec%5D"><span class="Identifier">commentsXml</span></a><span class="Other">(</span><span class="Identifier">items</span><span class="Other">:</span> <span class="Identifier">openArray</span><span class="Other">[</span><a href="#XlsxCommentSpec"><span class="Identifier">XlsxCommentSpec</span></a><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -431,8 +431,8 @@
 
 </div>
 <div id="conditionalFormattingXml-procs-all">
-  <div id="conditionalFormattingXml,string,openArray[XlCfRuleSpec]">
-  <dt><pre><span class="Keyword">proc</span> <a href="#conditionalFormattingXml%2Cstring%2CopenArray%5BXlCfRuleSpec%5D"><span class="Identifier">conditionalFormattingXml</span></a><span class="Other">(</span><span class="Identifier">sqref</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span> <span class="Identifier">rules</span><span class="Other">:</span> <span class="Identifier">openArray</span><span class="Other">[</span><a href="#XlCfRuleSpec"><span class="Identifier">XlCfRuleSpec</span></a><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.
+  <div id="conditionalFormattingXml,string,openArray[XlsxCfRuleSpec]">
+  <dt><pre><span class="Keyword">proc</span> <a href="#conditionalFormattingXml%2Cstring%2CopenArray%5BXlsxCfRuleSpec%5D"><span class="Identifier">conditionalFormattingXml</span></a><span class="Other">(</span><span class="Identifier">sqref</span><span class="Other">:</span> <span class="Identifier">string</span><span class="Other">;</span> <span class="Identifier">rules</span><span class="Other">:</span> <span class="Identifier">openArray</span><span class="Other">[</span><a href="#XlsxCfRuleSpec"><span class="Identifier">XlsxCfRuleSpec</span></a><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.
     <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -467,8 +467,8 @@
 
 </div>
 <div id="dataValidationsXml-procs-all">
-  <div id="dataValidationsXml,openArray[XlValidation]">
-  <dt><pre><span class="Keyword">proc</span> <a href="#dataValidationsXml%2CopenArray%5BXlValidation%5D"><span class="Identifier">dataValidationsXml</span></a><span class="Other">(</span><span class="Identifier">items</span><span class="Other">:</span> <span class="Identifier">openArray</span><span class="Other">[</span><a href="#XlValidation"><span class="Identifier">XlValidation</span></a><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="dataValidationsXml,openArray[XlsxValidation]">
+  <dt><pre><span class="Keyword">proc</span> <a href="#dataValidationsXml%2CopenArray%5BXlsxValidation%5D"><span class="Identifier">dataValidationsXml</span></a><span class="Other">(</span><span class="Identifier">items</span><span class="Other">:</span> <span class="Identifier">openArray</span><span class="Other">[</span><a href="#XlsxValidation"><span class="Identifier">XlsxValidation</span></a><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -503,7 +503,7 @@
 </div>
 <div id="imageDrawingXml-procs-all">
   <div id="imageDrawingXml,openArray[]">
-  <dt><pre><span class="Keyword">proc</span> <a href="#imageDrawingXml%2CopenArray%5B%5D"><span class="Identifier">imageDrawingXml</span></a><span class="Other">(</span><span class="Identifier">items</span><span class="Other">:</span> <span class="Identifier">openArray</span><span class="Other">[</span><span class="Other">(</span><a href="#XlImageSpec"><span class="Identifier">XlImageSpec</span></a><span class="Other">,</span> <span class="Keyword">tuple</span><span class="Other">[</span><span class="Identifier">w</span><span class="Other">,</span> <span class="Identifier">h</span><span class="Other">:</span> <span class="Identifier">int64</span><span class="Other">]</span><span class="Other">)</span><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.
+  <dt><pre><span class="Keyword">proc</span> <a href="#imageDrawingXml%2CopenArray%5B%5D"><span class="Identifier">imageDrawingXml</span></a><span class="Other">(</span><span class="Identifier">items</span><span class="Other">:</span> <span class="Identifier">openArray</span><span class="Other">[</span><span class="Other">(</span><a href="#XlsxImageSpec"><span class="Identifier">XlsxImageSpec</span></a><span class="Other">,</span> <span class="Keyword">tuple</span><span class="Other">[</span><span class="Identifier">w</span><span class="Other">,</span> <span class="Identifier">h</span><span class="Other">:</span> <span class="Identifier">int64</span><span class="Other">]</span><span class="Other">)</span><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.
     <span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -549,8 +549,8 @@
 
 </div>
 <div id="tablePartsXml-procs-all">
-  <div id="tablePartsXml,openArray[XlTableSpec]">
-  <dt><pre><span class="Keyword">proc</span> <a href="#tablePartsXml%2CopenArray%5BXlTableSpec%5D"><span class="Identifier">tablePartsXml</span></a><span class="Other">(</span><span class="Identifier">specs</span><span class="Other">:</span> <span class="Identifier">openArray</span><span class="Other">[</span><a href="#XlTableSpec"><span class="Identifier">XlTableSpec</span></a><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="tablePartsXml,openArray[XlsxTableSpec]">
+  <dt><pre><span class="Keyword">proc</span> <a href="#tablePartsXml%2CopenArray%5BXlsxTableSpec%5D"><span class="Identifier">tablePartsXml</span></a><span class="Other">(</span><span class="Identifier">specs</span><span class="Other">:</span> <span class="Identifier">openArray</span><span class="Other">[</span><a href="#XlsxTableSpec"><span class="Identifier">XlsxTableSpec</span></a><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -561,8 +561,8 @@
 
 </div>
 <div id="tableXml-procs-all">
-  <div id="tableXml,XlTableSpec,int">
-  <dt><pre><span class="Keyword">proc</span> <a href="#tableXml%2CXlTableSpec%2Cint"><span class="Identifier">tableXml</span></a><span class="Other">(</span><span class="Identifier">spec</span><span class="Other">:</span> <a href="#XlTableSpec"><span class="Identifier">XlTableSpec</span></a><span class="Other">;</span> <span class="Identifier">id</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="tableXml,XlsxTableSpec,int">
+  <dt><pre><span class="Keyword">proc</span> <a href="#tableXml%2CXlsxTableSpec%2Cint"><span class="Identifier">tableXml</span></a><span class="Other">(</span><span class="Identifier">spec</span><span class="Other">:</span> <a href="#XlsxTableSpec"><span class="Identifier">XlsxTableSpec</span></a><span class="Other">;</span> <span class="Identifier">id</span><span class="Other">:</span> <span class="Identifier">int</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -573,8 +573,8 @@
 
 </div>
 <div id="vmlDrawingXml-procs-all">
-  <div id="vmlDrawingXml,openArray[XlCommentSpec]">
-  <dt><pre><span class="Keyword">proc</span> <a href="#vmlDrawingXml%2CopenArray%5BXlCommentSpec%5D"><span class="Identifier">vmlDrawingXml</span></a><span class="Other">(</span><span class="Identifier">items</span><span class="Other">:</span> <span class="Identifier">openArray</span><span class="Other">[</span><a href="#XlCommentSpec"><span class="Identifier">XlCommentSpec</span></a><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
+  <div id="vmlDrawingXml,openArray[XlsxCommentSpec]">
+  <dt><pre><span class="Keyword">proc</span> <a href="#vmlDrawingXml%2CopenArray%5BXlsxCommentSpec%5D"><span class="Identifier">vmlDrawingXml</span></a><span class="Other">(</span><span class="Identifier">items</span><span class="Other">:</span> <span class="Identifier">openArray</span><span class="Other">[</span><a href="#XlsxCommentSpec"><span class="Identifier">XlsxCommentSpec</span></a><span class="Other">]</span><span class="Other">)</span><span class="Other">:</span> <span class="Identifier">string</span> {.<span><span class="Other pragmadots">...</span></span><span class="pragmawrap"><span class="Identifier">raises</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span>
     <span class="Identifier">tags</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span><span class="Other">,</span> <span class="Identifier">forbids</span><span class="Other">:</span> <span class="Other">[</span><span class="Other">]</span></span>.}</pre></dt>
   <dd>
     
@@ -611,7 +611,7 @@
       <div class="twelve-columns footer">
         <span class="nim-sprite"></span>
         <br>
-        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-07 21:32:01 UTC</small>
+        <small style="color: var(--hint);">Made with Nim. Generated: 2026-12-08 13:22:09 UTC</small>
       </div>
     </div>
   </div>

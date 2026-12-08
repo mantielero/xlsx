@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -9,7 +9,7 @@ import std/os
 
 # Package
 version       = "2.0.0"
-author        = "Jose Maria Garcia"
+author        = "mantielero"
 description   = "xlsx - a pure Nim library to read, write and edit .xlsx/.xlsm/.xltx/.xltm files"
 license       = "MIT"
 skipDirs      = @["examples", "docs", "xlsx_calc"]

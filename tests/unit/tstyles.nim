@@ -19,8 +19,8 @@ proc tempPath(name: string): string =
 proc expectStylesError(body: proc()) =
   try:
     body()
-    doAssert false, "expected XlStylesError"
-  except XlStylesError:
+    doAssert false, "expected XlsxStylesError"
+  except XlsxStylesError:
     discard
 
 proc rawFragment(xml, tag: string): string =
@@ -32,7 +32,7 @@ proc rawFragment(xml, tag: string): string =
   doAssert closing >= 0, "missing </" & tag & ">"
   result = xml[first .. closing + tag.len + 2]
 
-proc rawBytes(archive: XlZipArchive, name: string): string =
+proc rawBytes(archive: XlsxZipArchive, name: string): string =
   let raw = archive.rawEntryData(name)
   result = newString(raw.len)
   if raw.len > 0:

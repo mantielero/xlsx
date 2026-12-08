@@ -1,13 +1,13 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
 ## Deduplicating style table for the editor.
 ##
-## Wraps the streaming writer's `XlFormatRegistry` (which deduplicates fonts,
+## Wraps the streaming writer's `XlsxFormatRegistry` (which deduplicates fonts,
 ## fills, borders, number formats and `cellXfs` records) and tracks how many
 ## `cellXfs` records already existed in an opened file. New formats registered
 ## by the editor therefore get ids that come *after* the existing ones, so cells
@@ -21,22 +21,22 @@ import ../writer/styles as writerStyles
 import ../core/styles
 
 type
-  XlStyleTable* = ref object
+  XlsxStyleTable* = ref object
     ## Style ids for the editor, built on top of a format registry.
-    registry*: writerStyles.XlFormatRegistry
+    registry*: writerStyles.XlsxFormatRegistry
     baseCount*: int
       ## Number of `cellXfs` records that already exist in the opened file.
     nextId*: int
       ## Next `cellXfs` id to assign to a newly registered style.
 
-proc newStyleTable*(existingCount = 1): XlStyleTable =
+proc newStyleTable*(existingCount = 1): XlsxStyleTable =
   ## Create a style table whose first new id is `existingCount`.
   ##
   ## `existingCount` is the number of `cellXfs` records in the opened file
   ## (1 for a brand-new workbook). Newly registered styles are numbered from
   ## there, so existing cell style indices remain valid.
   let base = max(1, existingCount)
-  result = XlStyleTable(
+  result = XlsxStyleTable(
     registry: writerStyles.newFormatRegistry(),
     baseCount: base,
     nextId: base)
@@ -44,15 +44,15 @@ proc newStyleTable*(existingCount = 1): XlStyleTable =
   result.registry.seedCounts(fontCount = 1, fillCount = 2, borderCount = 1,
                              xfCount = base, nextCustomNumFmt = 164)
 
-proc existingCount*(table: XlStyleTable): int {.inline.} =
+proc existingCount*(table: XlsxStyleTable): int {.inline.} =
   ## Number of style records that pre-existed (not registered here).
   table.baseCount
 
-proc count*(table: XlStyleTable): int {.inline.} =
+proc count*(table: XlsxStyleTable): int {.inline.} =
   ## Total number of `cellXfs` records after the editor's additions.
   table.nextId
 
-proc register*(table: XlStyleTable, style: Style): int =
+proc register*(table: XlsxStyleTable, style: Style): int =
   ## Return the id of `style`, registering it once (deduplicated).
   ##
   ## The default (empty) style is always id 0. A repeated style returns the same
@@ -98,10 +98,10 @@ proc nextCustomNumFmtId(xml: string): int =
         except ValueError: discard
     i = gt + 1
 
-proc newStyleTableFromXml*(stylesXml: string): XlStyleTable =
+proc newStyleTableFromXml*(stylesXml: string): XlsxStyleTable =
   ## Build a style table seeded from an opened file's `styles.xml`, so new
   ## records are numbered after the existing ones.
-  result = XlStyleTable(registry: writerStyles.newFormatRegistry())
+  result = XlsxStyleTable(registry: writerStyles.newFormatRegistry())
   let fonts = countTag(stylesXml, "fonts")
   let fills = countTag(stylesXml, "fills")
   let borders = countTag(stylesXml, "borders")

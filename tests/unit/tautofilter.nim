@@ -43,11 +43,11 @@ proc sheetElement(path, name: string): string =
 proc expectWriteError(body: proc()) =
   try:
     body()
-    doAssert false, "expected XlWriteError"
-  except XlWriteError:
+    doAssert false, "expected XlsxWriteError"
+  except XlsxWriteError:
     discard
 
-proc range(reference: string): XlCellRange =
+proc range(reference: string): XlsxCellRange =
   result.reference = reference
   result.firstRow = 0
   result.firstCol = 0
@@ -57,12 +57,12 @@ proc range(reference: string): XlCellRange =
 proc testTypedRoundTrip() =
   let rawPath = tempPath("reference")
   var raw = openStreamingWriter(rawPath, "Filtered",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   raw.writeSheetElement(sekAutoFilter, ReferenceFilter)
   raw.writeRow(1, @[textCell("filter")])
   raw.close()
 
-  var filter: XlAutoFilter
+  var filter: XlsxAutoFilter
   block:
     let reader = openReader(rawPath)
     try:
@@ -95,7 +95,7 @@ proc testTypedRoundTrip() =
 
   let typedPath = tempPath("typed")
   var typed = openStreamingWriter(typedPath, "Filtered",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   typed.setAutoFilter(filter)
   typed.writeRow(1, @[textCell("filter")])
   typed.close()
@@ -119,16 +119,16 @@ proc testTypedRoundTrip() =
   removeFile(typedPath)
 
 proc testExtensionPassthrough() =
-  var filter: XlAutoFilter
+  var filter: XlsxAutoFilter
   filter.range = range("A1:B3")
   filter.range.lastRow = 2
   filter.range.lastCol = 1
   filter.extensionXml = Extension
-  filter.columns.add XlFilterColumn(colId: 1, hasTop10: true)
+  filter.columns.add XlsxFilterColumn(colId: 1, hasTop10: true)
 
   let path = tempPath("extension")
   var writer = openStreamingWriter(path, "Extended",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   writer.setAutoFilter(filter)
   writer.writeRow(1, @[numberCell(1)])
   writer.close()
@@ -150,25 +150,25 @@ proc testExtensionPassthrough() =
 proc testValidation() =
   let path = tempPath("invalid")
   var writer = openStreamingWriter(path, "Invalid",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   try:
-    expectWriteError(proc() = writer.setAutoFilter(XlAutoFilter()))
-    var bad = XlAutoFilter(range: range("A1:C4"))
-    bad.columns.add XlFilterColumn(colId: 3)
+    expectWriteError(proc() = writer.setAutoFilter(XlsxAutoFilter()))
+    var bad = XlsxAutoFilter(range: range("A1:C4"))
+    bad.columns.add XlsxFilterColumn(colId: 3)
     expectWriteError(proc() = writer.setAutoFilter(bad))
-    bad = XlAutoFilter(range: range("A1:C4"))
-    bad.columns.add XlFilterColumn(colId: 0, hasCustomFilters: true,
-      customFilters: XlCustomFilters(filters: @[
-        XlCustomFilter(), XlCustomFilter(), XlCustomFilter()]))
+    bad = XlsxAutoFilter(range: range("A1:C4"))
+    bad.columns.add XlsxFilterColumn(colId: 0, hasCustomFilters: true,
+      customFilters: XlsxCustomFilters(filters: @[
+        XlsxCustomFilter(), XlsxCustomFilter(), XlsxCustomFilter()]))
     expectWriteError(proc() = writer.setAutoFilter(bad))
-    var badExtension = XlAutoFilter(range: range("A1:C4"))
+    var badExtension = XlsxAutoFilter(range: range("A1:C4"))
     badExtension.extensionXml = "<ext/>"
     expectWriteError(proc() = writer.setAutoFilter(badExtension))
     # autoFilter is buffered after sheetData, so it is legal after a row.
     writer.writeRow(1, @[numberCell(1)])
-    writer.setAutoFilter(XlAutoFilter(range: range("A1:C4")))
+    writer.setAutoFilter(XlsxAutoFilter(range: range("A1:C4")))
     expectWriteError(proc() = writer.setAutoFilter(
-      XlAutoFilter(range: range("A1:C4"))))
+      XlsxAutoFilter(range: range("A1:C4"))))
   finally:
     writer.close()
   removeFile(path)

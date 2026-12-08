@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -77,14 +77,14 @@ proc emptySheetXml*(): string =
   XmlHeader & "<worksheet xmlns=\"" & MainNs & "\"><sheetData></sheetData></worksheet>"
 
 type
-  XlContainerKind* = enum
+  XlsxContainerKind* = enum
     ## The OOXML spreadsheet package flavour.
     xckXlsx  ## `.xlsx` — plain workbook
     xckXlsm  ## `.xlsm` — macro-enabled workbook
     xckXltx  ## `.xltx` — template
     xckXltm  ## `.xltm` — macro-enabled template
 
-proc mainContentType*(kind: XlContainerKind): string =
+proc mainContentType*(kind: XlsxContainerKind): string =
   ## The workbook main-part content type for a container kind.
   case kind
   of xckXlsx: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"

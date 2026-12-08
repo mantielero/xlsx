@@ -14,8 +14,8 @@ block: # constructors and predicates
   doAssert xlEmpty().isBlank
 
 block: # error text round-trip
-  for kind in XlCalcErrorKind:
-    doAssert errorText(kind) == XlCalcErrorText[kind]
+  for kind in XlsxCalcErrorKind:
+    doAssert errorText(kind) == XlsxCalcErrorText[kind]
     doAssert errorKindFromText(errorText(kind)) == some(kind)
   doAssert errorKindFromText("#BOGUS").isNone
 

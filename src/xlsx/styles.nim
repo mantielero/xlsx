@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -34,20 +34,20 @@ import ./xmlio/spandom
 export styles
 
 type
-  XlStylesError* = object of CatchableError
+  XlsxStylesError* = object of CatchableError
     ## Raised for malformed style or theme parts.
 
-  XlStylesDocument* = ref object
+  XlsxStylesDocument* = ref object
     ## Editable view of `xl/styles.xml` and the workbook theme part.
-    package: XlOpcPackage
+    package: XlsxOpcPackage
     path: string
     themePath: string
-    stylesDoc: XlXmlSpanDom
-    themeDoc: XlXmlSpanDom
+    stylesDoc: XlsxXmlSpanDom
+    themeDoc: XlsxXmlSpanDom
     stylesDirty: bool
     themeDirty: bool
 
-  XlXfInfo* = object
+  XlsxXfInfo* = object
     ## One record from `<cellXfs>` or `<cellStyleXfs>`.
     index*: int
       ## Zero-based position in the table.
@@ -59,24 +59,24 @@ type
     raw*: string
       ## Original XML of the record.
 
-  XlNumFmtInfo* = object
+  XlsxNumFmtInfo* = object
     ## One number format declared in `<numFmts>`.
     id*: int
     code*: string
 
-  XlNamedStyle* = object
+  XlsxNamedStyle* = object
     ## One record from `<cellStyles>`.
     name*: string
     xfId*: int
     builtinId*: int
     raw*: string
 
-  XlIndexedColor* = object
+  XlsxIndexedColor* = object
     ## One ARGB value from `<colors><indexedColors>`.
     index*: int
     rgb*: string
 
-  XlThemeColor* = object
+  XlsxThemeColor* = object
     ## One color from the theme's `<a:clrScheme>`.
     name*: string
       ## `dk1`, `lt1`, `dk2`, `lt2`, `accent1`..`accent6`, `hlink`, `folHlink`.
@@ -84,9 +84,9 @@ type
       ## Six-digit hex value from `srgbClr/@val` or `sysClr/@lastClr`.
 
 proc failStyles(message: string) {.noreturn.} =
-  raise newException(XlStylesError, message)
+  raise newException(XlsxStylesError, message)
 
-proc attrInt(node: XlSpandomNode, name: string, default: int): int =
+proc attrInt(node: XlsxSpandomNode, name: string, default: int): int =
   if node == nil:
     return default
   let raw = node.attrValue(name)
@@ -97,14 +97,14 @@ proc attrInt(node: XlSpandomNode, name: string, default: int): int =
   except ValueError:
     default
 
-proc elementChildren(node: XlSpandomNode): seq[XlSpandomNode] =
+proc elementChildren(node: XlsxSpandomNode): seq[XlsxSpandomNode] =
   if node == nil:
     return
   for child in node.children:
     if child.name.len > 0:
       result.add child
 
-proc declaredCount(node: XlSpandomNode): int =
+proc declaredCount(node: XlsxSpandomNode): int =
   let value = attrInt(node, "count", -1)
   if value >= 0:
     value
@@ -115,10 +115,10 @@ proc prefixOf(name: string): string =
   let colon = name.find(':')
   if colon >= 0: name[0 .. colon] else: ""
 
-proc qualified(doc: XlXmlSpanDom, localName: string): string =
+proc qualified(doc: XlsxXmlSpanDom, localName: string): string =
   prefixOf(doc.root.name) & localName
 
-proc detachSpandom(node: XlSpandomNode) =
+proc detachSpandom(node: XlsxSpandomNode) =
   ## Make a node parsed from another document safe to insert here.
   ##
   ## Raw spans always refer to the source string of the DOM that parsed them.
@@ -130,7 +130,7 @@ proc detachSpandom(node: XlSpandomNode) =
   for child in node.children:
     child.detachSpandom()
 
-proc findDescendant(node: XlSpandomNode, localName: string): XlSpandomNode =
+proc findDescendant(node: XlsxSpandomNode, localName: string): XlsxSpandomNode =
   if node == nil:
     return nil
   for child in node.children:
@@ -141,7 +141,7 @@ proc findDescendant(node: XlSpandomNode, localName: string): XlSpandomNode =
       return nested
   nil
 
-proc insertBefore(parent: XlSpandomNode, child: XlSpandomNode,
+proc insertBefore(parent: XlsxSpandomNode, child: XlsxSpandomNode,
                   beforeLocalName: string) =
   for index, existing in parent.children:
     if existing.localName == beforeLocalName:
@@ -150,17 +150,17 @@ proc insertBefore(parent: XlSpandomNode, child: XlSpandomNode,
       return
   parent.addChild(child)
 
-proc appendElement(parent: XlSpandomNode, child: XlSpandomNode) =
+proc appendElement(parent: XlsxSpandomNode, child: XlsxSpandomNode) =
   parent.children.add child
   parent.dirty = true
 
-proc ensureContainer(doc: XlXmlSpanDom, localName: string): XlSpandomNode =
+proc ensureContainer(doc: XlsxXmlSpanDom, localName: string): XlsxSpandomNode =
   result = doc.root.findChild(localName)
   if result == nil:
     result = newSpandomElement(qualified(doc, localName))
     insertBefore(doc.root, result, "extLst")
 
-proc updateCount(node: XlSpandomNode, localName: string) =
+proc updateCount(node: XlsxSpandomNode, localName: string) =
   var count = 0
   for child in node.children:
     if child.localName == localName:
@@ -182,15 +182,15 @@ proc normalizeArgb(value: string, theme = false): string =
       failStyles("invalid color value: " & value)
   result = hex.toUpperAscii()
 
-proc themePartName(pkg: XlOpcPackage): string =
+proc themePartName(pkg: XlsxOpcPackage): string =
   for part in pkg.parts:
     if part.name.startsWith("xl/theme/") and part.name.endsWith(".xml"):
       return part.name
   ""
 
-proc openStylesDocument*(path: string): XlStylesDocument =
+proc openStylesDocument*(path: string): XlsxStylesDocument =
   ## Open `path` and parse its style and theme parts without rewriting them.
-  result = XlStylesDocument(package: openPackage(path), path: path)
+  result = XlsxStylesDocument(package: openPackage(path), path: path)
   try:
     if not result.package.hasPart("xl/styles.xml"):
       failStyles("package has no xl/styles.xml")
@@ -206,23 +206,23 @@ proc openStylesDocument*(path: string): XlStylesDocument =
     result.package.close()
     raise
 
-proc closeStyles*(document: XlStylesDocument) =
+proc closeStyles*(document: XlsxStylesDocument) =
   ## Release the package memory mapping. Calls after this one are undefined.
   document.package.close()
 
-proc xfTable(document: XlStylesDocument, localName: string): XlSpandomNode =
+proc xfTable(document: XlsxStylesDocument, localName: string): XlsxSpandomNode =
   if document.stylesDoc == nil:
     return nil
   document.stylesDoc.root.findChild(localName)
 
-proc xfs*(document: XlStylesDocument, named = false): seq[XlXfInfo] =
+proc xfs*(document: XlsxStylesDocument, named = false): seq[XlsxXfInfo] =
   ## Return `cellXfs` records, or `cellStyleXfs` records when `named` is true.
   let table = if named: document.xfTable("cellStyleXfs")
               else: document.xfTable("cellXfs")
   for index, node in elementChildren(table):
     if node.localName != "xf":
       continue
-    result.add XlXfInfo(
+    result.add XlsxXfInfo(
       index: index,
       numFmtId: attrInt(node, "numFmtId", 0),
       fontId: attrInt(node, "fontId", 0),
@@ -231,54 +231,54 @@ proc xfs*(document: XlStylesDocument, named = false): seq[XlXfInfo] =
       xfId: attrInt(node, "xfId", 0),
       raw: document.stylesDoc.serializeNode(node))
 
-proc cellXfCount*(document: XlStylesDocument): int =
+proc cellXfCount*(document: XlsxStylesDocument): int =
   ## Number of `<cellXfs>` records, including the default record.
   declaredCount(document.xfTable("cellXfs"))
 
-proc cellStyleXfCount*(document: XlStylesDocument): int =
+proc cellStyleXfCount*(document: XlsxStylesDocument): int =
   ## Number of `<cellStyleXfs>` records.
   declaredCount(document.xfTable("cellStyleXfs"))
 
-proc numFmtCount*(document: XlStylesDocument): int =
+proc numFmtCount*(document: XlsxStylesDocument): int =
   ## Number of custom number formats.
   declaredCount(document.stylesDoc.root.findChild("numFmts"))
 
-proc fontCount*(document: XlStylesDocument): int =
+proc fontCount*(document: XlsxStylesDocument): int =
   ## Number of font records.
   declaredCount(document.stylesDoc.root.findChild("fonts"))
 
-proc fillCount*(document: XlStylesDocument): int =
+proc fillCount*(document: XlsxStylesDocument): int =
   ## Number of fill records.
   declaredCount(document.stylesDoc.root.findChild("fills"))
 
-proc borderCount*(document: XlStylesDocument): int =
+proc borderCount*(document: XlsxStylesDocument): int =
   ## Number of border records.
   declaredCount(document.stylesDoc.root.findChild("borders"))
 
-proc namedStyles*(document: XlStylesDocument): seq[XlNamedStyle] =
+proc namedStyles*(document: XlsxStylesDocument): seq[XlsxNamedStyle] =
   ## Named cell styles declared in `<cellStyles>`.
   let table = document.stylesDoc.root.findChild("cellStyles")
   for node in elementChildren(table):
     if node.localName != "cellStyle":
       continue
-    result.add XlNamedStyle(
+    result.add XlsxNamedStyle(
       name: node.attrValue("name"),
       xfId: attrInt(node, "xfId", 0),
       builtinId: attrInt(node, "builtinId", -1),
       raw: document.stylesDoc.serializeNode(node))
 
-proc dxfs*(document: XlStylesDocument): seq[string] =
+proc dxfs*(document: XlsxStylesDocument): seq[string] =
   ## Raw `<dxf>` records used by conditional formatting.
   let table = document.stylesDoc.root.findChild("dxfs")
   for node in elementChildren(table):
     if node.localName == "dxf":
       result.add document.stylesDoc.serializeNode(node)
 
-proc dxfCount*(document: XlStylesDocument): int =
+proc dxfCount*(document: XlsxStylesDocument): int =
   ## Number of differential formats.
   declaredCount(document.stylesDoc.root.findChild("dxfs"))
 
-proc indexedColors*(document: XlStylesDocument): seq[XlIndexedColor] =
+proc indexedColors*(document: XlsxStylesDocument): seq[XlsxIndexedColor] =
   ## ARGB colors from `<colors><indexedColors>`.
   let colors = document.stylesDoc.root.findChild("colors")
   let table = if colors == nil: nil else: colors.findChild("indexedColors")
@@ -287,9 +287,9 @@ proc indexedColors*(document: XlStylesDocument): seq[XlIndexedColor] =
       continue
     let raw = node.attrValue("rgb")
     if raw.len > 0:
-      result.add XlIndexedColor(index: index, rgb: normalizeArgb(raw))
+      result.add XlsxIndexedColor(index: index, rgb: normalizeArgb(raw))
 
-proc themeColors*(document: XlStylesDocument): seq[XlThemeColor] =
+proc themeColors*(document: XlsxStylesDocument): seq[XlsxThemeColor] =
   ## Colors from the workbook theme's color scheme.
   if document.themeDoc == nil:
     return
@@ -304,10 +304,10 @@ proc themeColors*(document: XlStylesDocument): seq[XlThemeColor] =
       if system != nil:
         rgb = system.attrValue("lastClr")
     if rgb.len > 0:
-      result.add XlThemeColor(name: child.localName,
+      result.add XlsxThemeColor(name: child.localName,
                               rgb: normalizeArgb(rgb, theme = true))
 
-proc addNamedStyle*(document: XlStylesDocument, name: string, xfId: int,
+proc addNamedStyle*(document: XlsxStylesDocument, name: string, xfId: int,
                     builtinId = -1) =
   ## Append a named cell style pointing at `xfId` in `cellStyleXfs`.
   if name.len == 0:
@@ -322,7 +322,7 @@ proc addNamedStyle*(document: XlStylesDocument, name: string, xfId: int,
   updateCount(table, "cellStyle")
   document.stylesDirty = true
 
-proc addDxf*(document: XlStylesDocument, xml: string) =
+proc addDxf*(document: XlsxStylesDocument, xml: string) =
   ## Append one raw `<dxf>` record, preserving its XML bytes.
   let fragment = parseSpandom(xml)
   if fragment.root.localName != "dxf":
@@ -333,7 +333,7 @@ proc addDxf*(document: XlStylesDocument, xml: string) =
   updateCount(table, "dxf")
   document.stylesDirty = true
 
-proc setIndexedColors*(document: XlStylesDocument,
+proc setIndexedColors*(document: XlsxStylesDocument,
                        colors: openArray[string]) =
   ## Replace the indexed color palette with ARGB values.
   let colorsNode = ensureContainer(document.stylesDoc, "colors")
@@ -350,7 +350,7 @@ proc setIndexedColors*(document: XlStylesDocument,
     appendElement(table, child)
   document.stylesDirty = true
 
-proc setThemeColors*(document: XlStylesDocument,
+proc setThemeColors*(document: XlsxStylesDocument,
                      colors: openArray[tuple[name, rgb: string]]) =
   ## Replace selected theme color slots while preserving other theme XML.
   if document.themeDoc == nil:
@@ -360,7 +360,7 @@ proc setThemeColors*(document: XlStylesDocument,
     failStyles("theme has no <clrScheme>")
   for item in colors:
     let value = normalizeArgb(item.rgb, theme = true)
-    var slot: XlSpandomNode = nil
+    var slot: XlsxSpandomNode = nil
     for child in scheme.children:
       if child.localName == item.name:
         slot = child
@@ -384,12 +384,12 @@ proc setThemeColors*(document: XlStylesDocument,
   scheme.dirty = true
   document.themeDirty = true
 
-proc serializeStyles*(document: XlStylesDocument): string =
+proc serializeStyles*(document: XlsxStylesDocument): string =
   ## Serialize `xl/styles.xml` for use by another package writer.
   ## Unmodified subtrees keep their original bytes through the span-based DOM.
   document.stylesDoc.serialize()
 
-proc themeXml*(document: XlStylesDocument): string =
+proc themeXml*(document: XlsxStylesDocument): string =
   ## Serialize the workbook theme part, or return an empty string when absent.
   if document.themePath.len == 0:
     return ""
@@ -398,7 +398,7 @@ proc themeXml*(document: XlStylesDocument): string =
   else:
     document.package.readPart(document.themePath)
 
-proc saveStyles*(document: XlStylesDocument) =
+proc saveStyles*(document: XlsxStylesDocument) =
   ## Write dirty style and theme parts back to the package and reload it.
   if document.stylesDirty:
     document.package.markDirty("xl/styles.xml", document.stylesDoc.serialize())
@@ -411,13 +411,13 @@ proc saveStyles*(document: XlStylesDocument) =
 # Typed format records (Phase 5.1b). The serializers are shared with the
 # streaming writer so both paths produce the same OOXML for a given Style.
 
-proc readString(node: XlSpandomNode, name: string): Option[string] =
+proc readString(node: XlsxSpandomNode, name: string): Option[string] =
   if node == nil:
     return none(string)
   let raw = node.attrValue(name)
   if raw.len == 0: none(string) else: some(raw)
 
-proc readInt(node: XlSpandomNode, name: string): Option[int] =
+proc readInt(node: XlsxSpandomNode, name: string): Option[int] =
   if node == nil:
     return none(int)
   let raw = node.attrValue(name)
@@ -428,7 +428,7 @@ proc readInt(node: XlSpandomNode, name: string): Option[int] =
   except ValueError:
     result = none(int)
 
-proc readFloat(node: XlSpandomNode, name: string): Option[float] =
+proc readFloat(node: XlsxSpandomNode, name: string): Option[float] =
   if node == nil:
     return none(float)
   let raw = node.attrValue(name)
@@ -439,7 +439,7 @@ proc readFloat(node: XlSpandomNode, name: string): Option[float] =
   except ValueError:
     result = none(float)
 
-proc readBool(node: XlSpandomNode, name: string): Option[bool] =
+proc readBool(node: XlsxSpandomNode, name: string): Option[bool] =
   if node == nil:
     return none(bool)
   let raw = node.attrValue(name).strip().toLowerAscii()
@@ -448,22 +448,22 @@ proc readBool(node: XlSpandomNode, name: string): Option[bool] =
   of "0", "false": some(false)
   else: none(bool)
 
-proc childString(node: XlSpandomNode, childName, attrName: string): Option[string] =
+proc childString(node: XlsxSpandomNode, childName, attrName: string): Option[string] =
   if node == nil:
     return none(string)
   readString(node.findChild(childName), attrName)
 
-proc childInt(node: XlSpandomNode, childName, attrName: string): Option[int] =
+proc childInt(node: XlsxSpandomNode, childName, attrName: string): Option[int] =
   if node == nil:
     return none(int)
   readInt(node.findChild(childName), attrName)
 
-proc childFloat(node: XlSpandomNode, childName, attrName: string): Option[float] =
+proc childFloat(node: XlsxSpandomNode, childName, attrName: string): Option[float] =
   if node == nil:
     return none(float)
   readFloat(node.findChild(childName), attrName)
 
-proc childPresence(node: XlSpandomNode, childName: string): Option[bool] =
+proc childPresence(node: XlsxSpandomNode, childName: string): Option[bool] =
   ## `<b/>`, `<b val="1"/>` and `<b val="0"/>` become true, true and false.
   if node == nil:
     return none(bool)
@@ -473,7 +473,7 @@ proc childPresence(node: XlSpandomNode, childName: string): Option[bool] =
   let value = child.readBool("val")
   if value.isSome: value else: some(true)
 
-proc typedColor(node: XlSpandomNode): Color =
+proc typedColor(node: XlsxSpandomNode): Color =
   if node == nil:
     return Color()
   result = Color(auto: (node.readBool("auto").get(false)),
@@ -484,7 +484,7 @@ proc typedColor(node: XlSpandomNode): Color =
   let indexed = node.readInt("indexed")
   if indexed.isSome: result.hasIndexed = true; result.indexed = indexed.get
 
-proc typedFont(node: XlSpandomNode): Font =
+proc typedFont(node: XlsxSpandomNode): Font =
   if node == nil:
     return
   result.name = childString(node, "name", "val").get("")
@@ -504,7 +504,7 @@ proc typedFont(node: XlSpandomNode): Font =
   if underline != nil:
     result.underline = parseUnderline(underline.readString("val").get(""), ulSingle)
 
-proc typedFill(node: XlSpandomNode): Fill =
+proc typedFill(node: XlsxSpandomNode): Fill =
   if node == nil:
     return
   let patternNode = node.findChild("patternFill")
@@ -533,13 +533,13 @@ proc typedFill(node: XlSpandomNode): Fill =
       if child.localName == "stop":
         result.gradient.stops.add typedColor(child.findChild("color"))
 
-proc typedSide(node: XlSpandomNode): Side =
+proc typedSide(node: XlsxSpandomNode): Side =
   if node == nil:
     return
   result.style = parseBorderStyle(node.readString("style").get(""))
   result.color = typedColor(node.findChild("color"))
 
-proc typedBorder(node: XlSpandomNode): Border =
+proc typedBorder(node: XlsxSpandomNode): Border =
   if node == nil:
     return
   let outline = node.readBool("outline")
@@ -556,7 +556,7 @@ proc typedBorder(node: XlSpandomNode): Border =
   result.vertical = typedSide(node.findChild("vertical"))
   result.horizontal = typedSide(node.findChild("horizontal"))
 
-proc typedAlignment(node: XlSpandomNode): Alignment =
+proc typedAlignment(node: XlsxSpandomNode): Alignment =
   if node == nil:
     return
   let horizontal = parseHorizontalAlign(node.readString("horizontal").get(""))
@@ -581,7 +581,7 @@ proc typedAlignment(node: XlSpandomNode): Alignment =
   let order = node.readInt("readingOrder")
   if order.isSome: result.hasReadingOrder = true; result.readingOrder = order.get
 
-proc typedProtection(node: XlSpandomNode): Protection =
+proc typedProtection(node: XlsxSpandomNode): Protection =
   if node == nil:
     return
   let locked = node.readBool("locked")
@@ -589,33 +589,33 @@ proc typedProtection(node: XlSpandomNode): Protection =
   let hidden = node.readBool("hidden")
   if hidden.isSome: result.hasHidden = true; result.hidden = hidden.get
 
-proc numFmts*(document: XlStylesDocument): seq[XlNumFmtInfo] =
+proc numFmts*(document: XlsxStylesDocument): seq[XlsxNumFmtInfo] =
   ## Custom number formats declared in `<numFmts>`.
   for node in elementChildren(document.stylesDoc.root.findChild("numFmts")):
     if node.localName == "numFmt":
-      result.add XlNumFmtInfo(
+      result.add XlsxNumFmtInfo(
         id: attrInt(node, "numFmtId", -1),
         code: node.attrValue("formatCode"))
 
-proc fonts*(document: XlStylesDocument): seq[Font] =
+proc fonts*(document: XlsxStylesDocument): seq[Font] =
   ## Font records, indexed by `fontId` in `cellXfs` and `dxfs`.
   for node in elementChildren(document.stylesDoc.root.findChild("fonts")):
     if node.localName == "font":
       result.add typedFont(node)
 
-proc fills*(document: XlStylesDocument): seq[Fill] =
+proc fills*(document: XlsxStylesDocument): seq[Fill] =
   ## Fill records, indexed by `fillId` in `cellXfs` and `dxfs`.
   for node in elementChildren(document.stylesDoc.root.findChild("fills")):
     if node.localName == "fill":
       result.add typedFill(node)
 
-proc borders*(document: XlStylesDocument): seq[Border] =
+proc borders*(document: XlsxStylesDocument): seq[Border] =
   ## Border records, indexed by `borderId` in `cellXfs` and `dxfs`.
   for node in elementChildren(document.stylesDoc.root.findChild("borders")):
     if node.localName == "border":
       result.add typedBorder(node)
 
-proc numFmtCode(document: XlStylesDocument, id: int): string =
+proc numFmtCode(document: XlsxStylesDocument, id: int): string =
   if id < 0:
     return ""
   let builtin = writerStyles.builtinNumFmtCode(id)
@@ -626,7 +626,7 @@ proc numFmtCode(document: XlStylesDocument, id: int): string =
       return item.code
   ""
 
-proc cellStyle*(document: XlStylesDocument, index: int): Style =
+proc cellStyle*(document: XlsxStylesDocument, index: int): Style =
   ## Resolve one `cellXfs` record to a typed `Style`.
   let nodes = elementChildren(document.xfTable("cellXfs"))
   if index < 0 or index >= nodes.len:
@@ -650,7 +650,7 @@ proc cellStyle*(document: XlStylesDocument, index: int): Style =
   result.alignment = typedAlignment(xf.findChild("alignment"))
   result.protection = typedProtection(xf.findChild("protection"))
 
-proc dxfStyles*(document: XlStylesDocument): seq[Style] =
+proc dxfStyles*(document: XlsxStylesDocument): seq[Style] =
   ## Differential formats as typed `Style` records, indexed by dxf id.
   for node in elementChildren(document.stylesDoc.root.findChild("dxfs")):
     if node.localName != "dxf":
@@ -670,18 +670,18 @@ proc dxfStyles*(document: XlStylesDocument): seq[Style] =
     style.protection = typedProtection(node.findChild("protection"))
     result.add style
 
-proc detachedFragment(xml: string): XlSpandomNode =
+proc detachedFragment(xml: string): XlsxSpandomNode =
   let parsed = parseSpandom(xml)
   parsed.root.detachSpandom()
   result = parsed.root
 
-proc appendRecord(document: XlStylesDocument, tableName, recordName, xml: string) =
+proc appendRecord(document: XlsxStylesDocument, tableName, recordName, xml: string) =
   let table = ensureContainer(document.stylesDoc, tableName)
   appendElement(table, detachedFragment(xml))
   updateCount(table, recordName)
   document.stylesDirty = true
 
-proc replaceElement(document: XlStylesDocument, tableName, recordName: string,
+proc replaceElement(document: XlsxStylesDocument, tableName, recordName: string,
                     index: int, xml: string) =
   let table = ensureContainer(document.stylesDoc, tableName)
   var seen = 0
@@ -698,7 +698,7 @@ proc replaceElement(document: XlStylesDocument, tableName, recordName: string,
 proc styleNumFmtCode(style: Style): string {.inline.} =
   style.numFmt.code
 
-proc internNumFmt*(document: XlStylesDocument, code: string): int =
+proc internNumFmt*(document: XlsxStylesDocument, code: string): int =
   ## Return the id of `code`, appending a custom format only when needed.
   if code.len == 0:
     return 0
@@ -715,7 +715,7 @@ proc internNumFmt*(document: XlStylesDocument, code: string): int =
   document.appendRecord("numFmts", "numFmt", writerStyles.serializeNumFmt(next, code))
   result = next
 
-proc internFont*(document: XlStylesDocument, font: Font): int =
+proc internFont*(document: XlsxStylesDocument, font: Font): int =
   ## Return the id of an equal font, adding a new `<font>` when needed.
   for index, existing in document.fonts():
     if existing == font:
@@ -723,7 +723,7 @@ proc internFont*(document: XlStylesDocument, font: Font): int =
   document.appendRecord("fonts", "font", writerStyles.serializeFont(font))
   result = document.fonts().len - 1
 
-proc internFill*(document: XlStylesDocument, fill: Fill): int =
+proc internFill*(document: XlsxStylesDocument, fill: Fill): int =
   ## Return the id of an equal fill, adding a new `<fill>` when needed.
   for index, existing in document.fills():
     if existing == fill:
@@ -731,7 +731,7 @@ proc internFill*(document: XlStylesDocument, fill: Fill): int =
   document.appendRecord("fills", "fill", writerStyles.serializeFill(fill))
   result = document.fills().len - 1
 
-proc internBorder*(document: XlStylesDocument, border: Border): int =
+proc internBorder*(document: XlsxStylesDocument, border: Border): int =
   ## Return the id of an equal border, adding a new `<border>` when needed.
   for index, existing in document.borders():
     if existing == border:
@@ -739,7 +739,7 @@ proc internBorder*(document: XlStylesDocument, border: Border): int =
   document.appendRecord("borders", "border", writerStyles.serializeBorder(border))
   result = document.borders().len - 1
 
-proc xfXml(document: XlStylesDocument, style: Style, xfId: int): string =
+proc xfXml(document: XlsxStylesDocument, style: Style, xfId: int): string =
   let numFmtId = document.internNumFmt(styleNumFmtCode(style))
   let fontId = document.internFont(style.font)
   let fillId = document.internFill(style.fill)
@@ -763,13 +763,13 @@ proc xfXml(document: XlStylesDocument, style: Style, xfId: int): string =
   if hasProtection: result.add writerStyles.serializeProtection(style.protection)
   result.add "</xf>"
 
-proc addCellXf*(document: XlStylesDocument, style: Style, xfId = 0): int =
+proc addCellXf*(document: XlsxStylesDocument, style: Style, xfId = 0): int =
   ## Append a cell format and return its stable `cellXfs` index.
   let table = ensureContainer(document.stylesDoc, "cellXfs")
   result = elementChildren(table).len
   document.appendRecord("cellXfs", "xf", document.xfXml(style, xfId))
 
-proc registerStyle*(document: XlStylesDocument, style: Style, xfId = 0): int =
+proc registerStyle*(document: XlsxStylesDocument, style: Style, xfId = 0): int =
   ## Return the id of an equal `cellXfs` record, appending one only when needed.
   ##
   ## The comparison uses the typed `Style` and the `xfId` attribute, so
@@ -789,17 +789,17 @@ proc registerStyle*(document: XlStylesDocument, style: Style, xfId = 0): int =
       return info.index
   document.addCellXf(style, xfId)
 
-proc updateCellXf*(document: XlStylesDocument, index: int, style: Style,
+proc updateCellXf*(document: XlsxStylesDocument, index: int, style: Style,
                    xfId = 0) =
   ## Replace `cellXfs[index]` without changing its id.
   document.replaceElement("cellXfs", "xf", index, document.xfXml(style, xfId))
 
-proc clearCellXf*(document: XlStylesDocument, index: int) =
+proc clearCellXf*(document: XlsxStylesDocument, index: int) =
   ## Reset `cellXfs[index]` to the default format, keeping its id stable.
   document.replaceElement("cellXfs", "xf", index,
     "<xf numFmtId=\"0\" fontId=\"0\" fillId=\"0\" borderId=\"0\" xfId=\"0\"/>")
 
-proc dxfXml(document: XlStylesDocument, style: Style): string =
+proc dxfXml(document: XlsxStylesDocument, style: Style): string =
   result = "<dxf>"
   if style.numFmt.code.len > 0:
     result.add "<numFmt numFmtId=\"" &
@@ -813,16 +813,16 @@ proc dxfXml(document: XlStylesDocument, style: Style): string =
     result.add writerStyles.serializeProtection(style.protection)
   result.add "</dxf>"
 
-proc addDxfStyle*(document: XlStylesDocument, style: Style): int =
+proc addDxfStyle*(document: XlsxStylesDocument, style: Style): int =
   ## Append a typed differential format and return its stable dxf id.
   let table = ensureContainer(document.stylesDoc, "dxfs")
   result = elementChildren(table).len
   document.appendRecord("dxfs", "dxf", document.dxfXml(style))
 
-proc updateDxfStyle*(document: XlStylesDocument, index: int, style: Style) =
+proc updateDxfStyle*(document: XlsxStylesDocument, index: int, style: Style) =
   ## Replace `dxfs[index]` without changing the id used by formatting rules.
   document.replaceElement("dxfs", "dxf", index, document.dxfXml(style))
 
-proc clearDxf*(document: XlStylesDocument, index: int) =
+proc clearDxf*(document: XlsxStylesDocument, index: int) =
   ## Reset `dxfs[index]` to an empty differential format, keeping its id.
   document.replaceElement("dxfs", "dxf", index, "<dxf/>")

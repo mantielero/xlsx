@@ -1,7 +1,8 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
+#
 #====================================================================
 
 ## Ergonomic streaming facade over the constant-memory writer and reader.
@@ -21,7 +22,7 @@ export value
 type
   StreamWriter* = ref object
     ## A constant-memory workbook writer.
-    writer: writerStream.XlStreamingWriter
+    writer: writerStream.XlsxStreamingWriter
     row: int
       ## Number of rows written so far.
 
@@ -34,10 +35,10 @@ type
     cells: seq[Value]
       ## Values by 1-based column (index 0 is column 1).
 
-proc toWriteCell(value: Value): writerStream.XlWriteCell =
+proc toWriteCell(value: Value): writerStream.XlsxWriteCell =
   case value.kind
   of xvkEmpty:
-    writerStream.XlWriteCell(kind: writerStream.wckEmpty)
+    writerStream.XlsxWriteCell(kind: writerStream.wckEmpty)
   of xvkNumber, xvkDate:
     writerStream.numberCell(value.number)
   of xvkText:
@@ -45,7 +46,7 @@ proc toWriteCell(value: Value): writerStream.XlWriteCell =
   of xvkBoolean:
     writerStream.boolCell(value.boolean)
   of xvkError:
-    writerStream.XlWriteCell(kind: writerStream.wckError, text: value.text)
+    writerStream.XlsxWriteCell(kind: writerStream.wckError, text: value.text)
 
 proc streamWriter*(path: string, sheetName = "Sheet1"): StreamWriter =
   ## Create a new workbook and start writing its first worksheet.
@@ -59,7 +60,7 @@ proc addSheet*(w: StreamWriter, name: string): StreamSheet =
 proc append*(s: StreamSheet, values: varargs[Value]) =
   ## Append the next row to the streamed worksheet.
   inc s.owner.row
-  var cells: seq[writerStream.XlWriteCell]
+  var cells: seq[writerStream.XlsxWriteCell]
   for value in values:
     cells.add toWriteCell(value)
   s.owner.writer.writeRow(s.owner.row, cells)

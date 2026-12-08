@@ -32,8 +32,8 @@ proc run() =
             inc formulas
             try:
               discard parseFormula(cell.formula)
-            except XlFormulaError as e:
-              raise newException(XlError,
+            except XlsxFormulaError as e:
+              raise newException(XlsxError,
                 path & " " & sheet.name & "!" & cell.reference & ": " &
                 cell.formula & " -> " & e.msg)
     finally:

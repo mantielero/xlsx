@@ -1,13 +1,13 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
 # Package
 version       = "0.1.0"
-author        = "Jose Maria Garcia"
+author        = "mantielero"
 description   = "Formula evaluator for the xlsx library (separate package)"
 license       = "MIT"
 srcDir        = "src"

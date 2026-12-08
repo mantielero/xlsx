@@ -1,7 +1,8 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
+#
 #====================================================================
 
 ## Structural edits (insert/delete rows and columns) for the editor.
@@ -19,28 +20,28 @@ import ./model
 import ./sheetxml
 
 type
-  XlStructureKind* = enum
+  XlsxStructureKind* = enum
     xsiInsertRow
     xsiDeleteRow
     xsiInsertCol
     xsiDeleteCol
 
-proc editFor(kind: XlStructureKind, at1, count: int): XlRefEdit =
+proc editFor(kind: XlsxStructureKind, at1, count: int): XlsxRefEdit =
   ## The reference edit for a 1-based `at`.
   let zero = at1 - 1
   case kind
   of xsiInsertRow:
-    XlRefEdit(axis: xraRow, operation: xroInsert, at: zero, count: count)
+    XlsxRefEdit(axis: xraRow, operation: xroInsert, at: zero, count: count)
   of xsiDeleteRow:
-    XlRefEdit(axis: xraRow, operation: xroDelete, at: zero, count: count)
+    XlsxRefEdit(axis: xraRow, operation: xroDelete, at: zero, count: count)
   of xsiInsertCol:
-    XlRefEdit(axis: xraCol, operation: xroInsert, at: zero, count: count)
+    XlsxRefEdit(axis: xraCol, operation: xroInsert, at: zero, count: count)
   of xsiDeleteCol:
-    XlRefEdit(axis: xraCol, operation: xroDelete, at: zero, count: count)
+    XlsxRefEdit(axis: xraCol, operation: xroDelete, at: zero, count: count)
 
-proc rewriteCellFormulas(model: XlSheetModel, edit: XlRefEdit, sheetName: string) =
+proc rewriteCellFormulas(model: XlsxSheetModel, edit: XlsxRefEdit, sheetName: string) =
   ## Rewrite every cell formula so references follow the structural edit.
-  var updates: seq[(int, int, XlCellValue)]
+  var updates: seq[(int, int, XlsxCellValue)]
   for row, col, cell in model.allCells:
     if cell.formula.len > 0:
       var updated = cell
@@ -51,7 +52,7 @@ proc rewriteCellFormulas(model: XlSheetModel, edit: XlRefEdit, sheetName: string
   for (row, col, cell) in updates:
     model.setCell(row, col, cell)
 
-proc shiftMerges(doc: var XlSheetDocument, edit: XlRefEdit) =
+proc shiftMerges(doc: var XlsxSheetDocument, edit: XlsxRefEdit) =
   ## Move merged ranges with the edit; drop ones fully deleted.
   if doc.merges.len == 0:
     return
@@ -63,11 +64,11 @@ proc shiftMerges(doc: var XlSheetDocument, edit: XlRefEdit) =
   doc.merges = kept
   doc.mergesDirty = true
 
-proc shiftRowOptions(doc: var XlSheetDocument, edit: XlRefEdit) =
+proc shiftRowOptions(doc: var XlsxSheetDocument, edit: XlsxRefEdit) =
   ## Shift per-row presentation options for a row edit.
   if edit.axis != xraRow:
     return
-  var moved = initTable[int, XlRowOptions]()
+  var moved = initTable[int, XlsxRowOptions]()
   var keys: seq[int]
   for k in doc.rowOptions.keys: keys.add k
   keys.sort()
@@ -82,11 +83,11 @@ proc shiftRowOptions(doc: var XlSheetDocument, edit: XlRefEdit) =
       # rows inside the deleted span are dropped
   doc.rowOptions = moved
 
-proc shiftColumnWidths(doc: var XlSheetDocument, edit: XlRefEdit) =
+proc shiftColumnWidths(doc: var XlsxSheetDocument, edit: XlsxRefEdit) =
   ## Shift column formats for a column edit.
   if edit.axis != xraCol:
     return
-  var kept: seq[XlColumnWidth]
+  var kept: seq[XlsxColumnWidth]
   for item in doc.columnWidths.mitems:
     if edit.operation == xroInsert:
       if item.col >= edit.at: item.col += edit.count
@@ -99,7 +100,7 @@ proc shiftColumnWidths(doc: var XlSheetDocument, edit: XlRefEdit) =
       # columns inside the deleted span are dropped
   doc.columnWidths = kept
 
-proc shiftFreeze(doc: var XlSheetDocument, edit: XlRefEdit) =
+proc shiftFreeze(doc: var XlsxSheetDocument, edit: XlsxRefEdit) =
   ## Clamp frozen panes to the remaining rows/columns.
   if edit.operation == xroDelete:
     if edit.axis == xraRow and doc.freezeRows > edit.at:
@@ -112,7 +113,7 @@ proc shiftFreeze(doc: var XlSheetDocument, edit: XlRefEdit) =
     elif edit.axis == xraCol and doc.freezeCols >= edit.at:
       doc.freezeCols += edit.count
 
-proc rewriteSqrefList(sqref: string, edit: XlRefEdit): string =
+proc rewriteSqrefList(sqref: string, edit: XlsxRefEdit): string =
   ## Rewrite a comma-separated A1 list, dropping entries that became invalid.
   var parts: seq[string]
   for part in sqref.split(','):
@@ -123,7 +124,7 @@ proc rewriteSqrefList(sqref: string, edit: XlRefEdit): string =
       parts.add rewritten
   parts.join(",")
 
-proc shiftValidations(doc: var XlSheetDocument, edit: XlRefEdit) =
+proc shiftValidations(doc: var XlsxSheetDocument, edit: XlsxRefEdit) =
   ## Rewrite data-validation `sqref`/formulas for a structural edit.
   for v in doc.validations.mitems:
     v.sqref = rewriteSqrefList(v.sqref, edit)
@@ -132,7 +133,7 @@ proc shiftValidations(doc: var XlSheetDocument, edit: XlRefEdit) =
     if v.formula2.len > 0:
       v.formula2 = rewriteReference(v.formula2, edit)
 
-proc shiftConditionalFormats(doc: var XlSheetDocument, edit: XlRefEdit) =
+proc shiftConditionalFormats(doc: var XlsxSheetDocument, edit: XlsxRefEdit) =
   ## Rewrite conditional-formatting `sqref` and formulas.
   for cf in doc.conditionalFormats.mitems:
     cf.sqref = rewriteSqrefList(cf.sqref, edit)
@@ -140,7 +141,7 @@ proc shiftConditionalFormats(doc: var XlSheetDocument, edit: XlRefEdit) =
       for f in r.formulas.mitems:
         f = rewriteReference(f, edit)
 
-proc shiftTables(doc: var XlSheetDocument, edit: XlRefEdit) =
+proc shiftTables(doc: var XlsxSheetDocument, edit: XlsxRefEdit) =
   ## Rewrite table `reference` ranges.
   for t in doc.tables.mitems:
     if t.reference.len > 0:
@@ -148,7 +149,7 @@ proc shiftTables(doc: var XlSheetDocument, edit: XlRefEdit) =
       if rewritten != "#REF!":
         t.reference = rewritten
 
-proc applyStructure*(doc: var XlSheetDocument, kind: XlStructureKind,
+proc applyStructure*(doc: var XlsxSheetDocument, kind: XlsxStructureKind,
                      at, count: int, sheetName = "") =
   ## Apply an insert/delete of `count` rows or columns at 1-based `at`.
   if count < 1:

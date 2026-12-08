@@ -1,7 +1,7 @@
 #====================================================================
 #
-#         Xl - Open XML Spreadsheet (Excel) Library for Nim
-#               Copyright (c) Chen Kai-Hung, Ward
+#         xlsx - Open XML Spreadsheet Library for Nim
+#               Copyright (c) 2026 mantielero
 #
 #====================================================================
 
@@ -16,7 +16,7 @@
 import std/[tables]
 
 type
-  XlSharedStrings* = ref object
+  XlsxSharedStrings* = ref object
     ## Interned string table for a workbook.
     strings*: seq[string]
       ## Strings in index order (as stored in `sharedStrings.xml`).
@@ -25,30 +25,30 @@ type
     hasRich*: seq[bool]
       ## Whether the string at each index carried rich-text runs when read.
 
-proc newSharedStrings*(): XlSharedStrings =
+proc newSharedStrings*(): XlsxSharedStrings =
   ## Create an empty string table.
-  XlSharedStrings()
+  XlsxSharedStrings()
 
-proc count*(sst: XlSharedStrings): int {.inline.} =
+proc count*(sst: XlsxSharedStrings): int {.inline.} =
   ## Number of strings.
   sst.strings.len
 
-proc get*(sst: XlSharedStrings, index: int): string =
+proc get*(sst: XlsxSharedStrings, index: int): string =
   ## Return the string at `index`; raises `IndexDefect` when out of range.
   sst.strings[index]
 
-proc isRich*(sst: XlSharedStrings, index: int): bool {.inline.} =
+proc isRich*(sst: XlsxSharedStrings, index: int): bool {.inline.} =
   ## Whether the entry at `index` held rich-text runs when it was read.
   index >= 0 and index < sst.hasRich.len and sst.hasRich[index]
 
-proc addExisting*(sst: XlSharedStrings, value: string, rich = false) =
+proc addExisting*(sst: XlsxSharedStrings, value: string, rich = false) =
   ## Append a string read from a file, keeping its original index.
   sst.strings.add value
   sst.hasRich.add rich
   if value notin sst.index:
     sst.index[value] = sst.strings.len - 1
 
-proc intern*(sst: XlSharedStrings, value: string): int =
+proc intern*(sst: XlsxSharedStrings, value: string): int =
   ## Return the index of `value`, adding it when new (deduplicating).
   let existing = sst.index.getOrDefault(value, -1)
   if existing >= 0:
@@ -58,7 +58,7 @@ proc intern*(sst: XlSharedStrings, value: string): int =
   sst.hasRich.add false
   sst.index[value] = result
 
-proc serializeBody*(sst: XlSharedStrings): string =
+proc serializeBody*(sst: XlsxSharedStrings): string =
   ## `<si>` entries of `sharedStrings.xml` (without the enclosing `<sst>`).
   for value in sst.strings:
     result.add "<si><t"

@@ -12,16 +12,16 @@ Conventions:
   imported directly (`import xlsx/book/bookapi`, `import xlsx/reader`, ...).
 - No compatibility shim with v1: see `docs/MIGRATING.md`.
 - Style values are immutable and combine with `+`.
-- Errors: `XlError` → `XlFormatError`, `XlLimitError`, `XlPasswordError`,
-  `XlIoError` (`xlsx/core/errors`).
+- Errors: `XlsxError` → `XlsxFormatError`, `XlsxLimitError`, `XlsxPasswordError`,
+  `XlsxIoError` (`xlsx/core/errors`).
 
 ## Core (`xlsx/core`)
 
 ```nim
 Value*   = object          ## kind: empty/number/text/bool/date/error
 Style*, Font*, Fill*, Border*, Align*, NumFmt*, Color*   ## immutable style values
-XlError* = object of CatchableError
-XlFormatError*, XlLimitError*, XlPasswordError*, XlIoError* = object of XlError
+XlsxError* = object of CatchableError
+XlsxFormatError*, XlsxLimitError*, XlsxPasswordError*, XlsxIoError* = object of XlsxError
 ```
 
 `Value` accessors: `asString`, `asFloat`, `asInt`, `asBool`, `asDateTime`
@@ -65,7 +65,7 @@ proc style*(bold=false, italic=false, size=0.0,
             fill="", color="", numFmt=""): Style
 proc `+`*(a, b: Style): Style
 proc `style=`*(cell: Cell, s: Style)
-proc `style=`*(r: Range, s: Style)                 # Style(raw: XlStyle(...)) for full fidelity
+proc `style=`*(r: Range, s: Style)                 # Style(raw: XlsxStyle(...)) for full fidelity
 
 proc row*(ws: Sheet, r: int): RowHandle            # 1-based; .height/.hidden/.outlineLevel/.collapsed
 proc col*(ws: Sheet, name: string): Column         # or col(ws, index)
@@ -77,17 +77,17 @@ proc deleteRows*(ws: Sheet, at, count = 1)
 proc insertCols*(ws: Sheet, at, count = 1)
 proc deleteCols*(ws: Sheet, at, count = 1)
 
-proc addValidation*(ws: Sheet, v: XlValidation)
-proc listValidation*(cells: string, source: openArray[string]): XlValidation
-proc numberValidation*(cells: string, op: XlValidationOperator; low: string; high = ""): XlValidation
-proc conditionalFormat*(ws: Sheet, sqref: string, rules: openArray[XlCfRuleSpec])
+proc addValidation*(ws: Sheet, v: XlsxValidation)
+proc listValidation*(cells: string, source: openArray[string]): XlsxValidation
+proc numberValidation*(cells: string, op: XlsxValidationOperator; low: string; high = ""): XlsxValidation
+proc conditionalFormat*(ws: Sheet, sqref: string, rules: openArray[XlsxCfRuleSpec])
 proc addTable*(ws: Sheet, ref, name: string, columns: openArray[string], ...)
 proc addComment*(cell: Cell, text: string, author = "Author")
 proc addImage*(ws: Sheet, cell: Cell | at: string, data: string, ...)
 
 proc setTitle*(wb: Workbook, title: string)
 proc setCreator*(wb: Workbook, creator: string)
-proc setProperties*(wb: Workbook, p: XlDocProperties)
+proc setProperties*(wb: Workbook, p: XlsxDocProperties)
 proc addCustomProperty*(wb: Workbook, name, value: string, kind = xdpText)
 proc protectSheet*(ws: Sheet, password = "", allowFormatting=false, allowSorting=false, allowAutoFilter=false)
 proc protectWorkbook*(wb: Workbook, password = "", lockStructure=true, lockWindows=false)

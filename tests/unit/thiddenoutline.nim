@@ -1,7 +1,7 @@
 ## Unit tests for Phase 5.2c hidden rows/columns and outline metadata.
 ##
-## The streaming reader exposes `collapsed`, `XlOutlinePr` and
-## `XlSheetFormatPr`; the writer adds typed helpers over `sekSheetPr`,
+## The streaming reader exposes `collapsed`, `XlsxOutlinePr` and
+## `XlsxSheetFormatPr`; the writer adds typed helpers over `sekSheetPr`,
 ## `sekSheetFormatPr`, `sekCols` and row options. The legacy API gains typed
 ## accessors that keep `<outlinePr>` in the DOM.
 
@@ -30,8 +30,8 @@ proc partText(path, part: string): string =
 proc expectWriteError(body: proc()) =
   try:
     body()
-    doAssert false, "expected XlWriteError"
-  except XlWriteError:
+    doAssert false, "expected XlsxWriteError"
+  except XlsxWriteError:
     discard
 
 proc testFixtureReads(root: string) =
@@ -97,26 +97,26 @@ proc testFixtureReads(root: string) =
       reader.close()
 
 proc testWriterRoundTrip() =
-  let outline = XlOutlinePr(summaryBelow: false, applyStyles: true)
-  let formatPr = XlSheetFormatPr(defaultRowHeight: 16.5,
+  let outline = XlsxOutlinePr(summaryBelow: false, applyStyles: true)
+  let formatPr = XlsxSheetFormatPr(defaultRowHeight: 16.5,
     outlineLevelRow: 1, outlineLevelCol: 2)
   let columns = @[
-    XlColumnRange(first: 0, last: 0, width: 12.5, hidden: true,
+    XlsxColumnRange(first: 0, last: 0, width: 12.5, hidden: true,
                   outlineLevel: 0, collapsed: true),
-    XlColumnRange(first: 1, last: 1, width: 20.0, outlineLevel: 1),
-    XlColumnRange(first: 2, last: 2, hidden: true)
+    XlsxColumnRange(first: 1, last: 1, width: 20.0, outlineLevel: 1),
+    XlsxColumnRange(first: 2, last: 2, hidden: true)
   ]
 
   let path = tempPath("typed")
   var writer = openStreamingWriter(path, "Outline",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   writer.setOutlinePr(outline)
   writer.setSheetFormatPr(formatPr)
   writer.setColumns(columns)
   writer.writeRow(1, @[numberCell(1)],
-    XlWriteRowOptions(hidden: true, outlineLevel: 0, collapsed: true))
+    XlsxWriteRowOptions(hidden: true, outlineLevel: 0, collapsed: true))
   writer.writeRow(2, @[numberCell(2)],
-    XlWriteRowOptions(outlineLevel: 1))
+    XlsxWriteRowOptions(outlineLevel: 1))
   writer.close()
 
   let xml = partText(path, "xl/worksheets/sheet1.xml")
@@ -132,7 +132,7 @@ proc testWriterRoundTrip() =
     doAssert sheet.outlinePr == outline
     doAssert sheet.sheetFormatPr == formatPr
     doAssert sheet.columns == columns
-    var rows: seq[XlStreamRow] = @[]
+    var rows: seq[XlsxStreamRow] = @[]
     for row in sheet.rows: rows.add row
     doAssert rows.len == 2
     doAssert rows[0].hidden
@@ -148,7 +148,7 @@ proc testWriterRoundTrip() =
 proc testWidthsCompatibility() =
   let path = tempPath("widths")
   var writer = openStreamingWriter(path, "Widths",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   writer.setColumnWidths(@[12.5, 12.5, 20.0])
   writer.writeRow(1, @[numberCell(1)], 18.0)
   writer.close()
@@ -161,25 +161,25 @@ proc testWidthsCompatibility() =
 proc testValidation() =
   let path = tempPath("invalid")
   var writer = openStreamingWriter(path, "Invalid",
-    XlWriteOptions(compression: false))
+    XlsxWriteOptions(compression: false))
   try:
-    expectWriteError(proc() = writer.setColumns(@[XlColumnRange(first: -1,
+    expectWriteError(proc() = writer.setColumns(@[XlsxColumnRange(first: -1,
       last: 0)]))
-    expectWriteError(proc() = writer.setColumns(@[XlColumnRange(first: 2,
+    expectWriteError(proc() = writer.setColumns(@[XlsxColumnRange(first: 2,
       last: 1)]))
-    expectWriteError(proc() = writer.setColumns(@[XlColumnRange(first: 0,
+    expectWriteError(proc() = writer.setColumns(@[XlsxColumnRange(first: 0,
       last: 0, width: 300.0)]))
-    expectWriteError(proc() = writer.setColumns(@[XlColumnRange(first: 0,
+    expectWriteError(proc() = writer.setColumns(@[XlsxColumnRange(first: 0,
       last: 0, outlineLevel: 8)]))
-    var formatPr: XlSheetFormatPr
+    var formatPr: XlsxSheetFormatPr
     formatPr.defaultRowHeight = 500.0
     expectWriteError(proc() = writer.setSheetFormatPr(formatPr))
-    formatPr = XlSheetFormatPr(outlineLevelCol: 9)
+    formatPr = XlsxSheetFormatPr(outlineLevelCol: 9)
     expectWriteError(proc() = writer.setSheetFormatPr(formatPr))
     expectWriteError(proc() = writer.writeRow(1, @[numberCell(1)],
-      XlWriteRowOptions(outlineLevel: 9)))
+      XlsxWriteRowOptions(outlineLevel: 9)))
     writer.writeRow(1, @[numberCell(1)])
-    expectWriteError(proc() = writer.setOutlinePr(XlOutlinePr()))
+    expectWriteError(proc() = writer.setOutlinePr(XlsxOutlinePr()))
   finally:
     writer.close()
   removeFile(path)
