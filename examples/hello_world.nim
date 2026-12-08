@@ -29,5 +29,5 @@ sheet["A6"] = "In order to see Russian, Chinese, and Japanese characters " &
   "you need to have appropriate fonts on your PC."
 sheet.range("A6:J6").merge()
 
-workbook.save("hello_world.xlsx")
+workbook.save("hello_world.xlsx")  # write the workbook to disk
 workbook.close()

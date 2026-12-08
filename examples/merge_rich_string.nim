@@ -16,7 +16,7 @@ import xlsx/core/styles
 var workbook = newWorkbook("Merge Rich String")
 let sheet = workbook.active
 
-sheet.range("B2:E5").merge()
+sheet.range("B2:E5").merge()  # one merged cell
 sheet["B2"] = "This is red and this is blue"
 var align = Alignment()
 align.hasHorizontal = true
@@ -25,5 +25,5 @@ align.hasVertical = true
 align.vertical = vcCenter
 sheet["B2"].style = cellStyle(Style(alignment: align))
 
-workbook.save("merge_rich_string.xlsx")
+workbook.save("merge_rich_string.xlsx")  # persisted example
 workbook.close()

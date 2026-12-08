@@ -121,21 +121,15 @@ task testCompat, "Run OS-compatibility smoke tests (macOS/Windows CI)":
 
 # Examples
 task example, "Build all the examples":
+  ## Compile and run every example program.
+  let names = [
+    "cell_referencing", "compat", "demo", "doc_properties", "hello_world",
+    "hyperlink", "merge_rich_string", "protection", "skyscrapers", "styles",
+    "template", "tutorial1", "tutorial2", "tutorial3"
+  ]
   withDir "examples":
-    exec "nim r cell_referencing.nim"
-    exec "nim r compat.nim"
-    exec "nim r demo.nim"
-    exec "nim r doc_properties.nim"
-    exec "nim r hello_world.nim"
-    exec "nim r hyperlink.nim"
-    exec "nim r merge_rich_string.nim"
-    exec "nim r protection.nim"
-    exec "nim r skyscrapers.nim"
-    exec "nim r styles.nim"
-    exec "nim r template.nim"
-    exec "nim r tutorial1.nim"
-    exec "nim r tutorial2.nim"
-    exec "nim r tutorial3.nim"
+    for name in names:
+      exec "nim r " & name & ".nim"
 
 # Documentation
 task docs, "Generate the HTML API documentation into docs/ (GitHub Pages root)":

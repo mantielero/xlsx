@@ -90,9 +90,9 @@ for i, row in skyscrapers:
   sheet[r, 6] = row.imperial
   sheet[r, 7] = row.floors
   sheet[r, 8] = row.built
-  if i mod 2 == 0:
+  if i mod 2 == 0:  # alternate the row banding
     for col in 1 .. 8:
       sheet[r, col].style = cellStyle(Style(fill: solidFill("DDEBF7")))
 
-workbook.save("skyscrapers.xlsx")
+workbook.save("skyscrapers.xlsx")  # write the workbook to disk
 workbook.close()

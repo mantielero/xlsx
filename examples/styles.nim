@@ -164,5 +164,5 @@ wrapped.hasWrapText = true
 wrapped.wrapText = true
 sheet[row, 2].style = alignmentStyle(wrapped)
 
-workbook.save("styles.xlsx")
+workbook.save("styles.xlsx")  # persisted example
 workbook.close()

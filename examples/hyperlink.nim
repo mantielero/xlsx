@@ -32,5 +32,5 @@ sheet["A1"].style = redLink
 sheet["A3"] = "https://www.google.com/"
 sheet["A3"].style = redLink
 
-workbook.save("hyperlink.xlsx")
+workbook.save("hyperlink.xlsx")  # write the workbook to disk
 workbook.close()

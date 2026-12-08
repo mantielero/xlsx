@@ -36,7 +36,7 @@ for i in 1 .. workbook.sheetCount:
         output(cell)
         wrote = true
     if wrote:
-      stdout.write("\n")
-  stdout.write("\n")
+      stdout.write('\n')
+  stdout.write('\n')
 
 workbook.close()
