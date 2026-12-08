@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tutorial · xlsx — Nim Spreadsheet Library</title>
+  <meta name="description" content="Learn how to create, read, edit and stream Excel workbooks with xlsx.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/xlsx/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav container">
+      <a class="brand" href="/xlsx/">
+        <span class="brand-mark">xlsx</span>
+        <span class="brand-sub">for Nim</span>
+      </a>
+      <button class="nav-toggle" aria-label="Toggle menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
+      <ul class="nav-links">
+        
+        
+        <li><a class="nav-link" href="/xlsx/" >Home</a></li>
+        
+        <li><a class="nav-link" href="/xlsx/tutorial/" >Tutorial</a></li>
+        
+        <li><a class="nav-link" href="/xlsx/api/" >API</a></li>
+        
+        <li><a class="nav-link" href="https://github.com/mantielero/xlsx" target="_blank" rel="noopener">GitHub</a></li>
+        
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    
+<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow">xlsx for Nim</p>
+    <h1>Tutorial</h1>
+    <p class="lead">Learn how to create, read, edit and stream Excel workbooks with xlsx.</p>
+  </div>
+</section>
+<section class="page-body">
+  <div class="container prose">
+    <p>This tutorial walks through the main workflows of <code>xlsx</code>: creating workbooks, reading and editing existing files, styling cells, working with formulas, and handling large datasets with the streaming API.</p>
+<h2 id="installation">Installation</h2>
+<p>Install the package with Nimble:</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>nimble install xlsx
+</span></span></code></pre></div><p><code>xlsx</code> requires Nim 2.0.16 or newer. Its only dependencies are <a href="https://github.com/guzba/zippy">zippy</a> (ZIP) and <a href="https://github.com/cheatfate/nimcrypto">nimcrypto</a> (encryption/protection).</p>
+<h2 id="quick-start">Quick start</h2>
+<p>The ergonomic editor API lives in <code>xlsx/book/bookapi</code>. You can also <code>import xlsx</code> to get the full public API.</p>
+<p>Indices are <strong>1-based</strong>, matching Excel: <code>sheet[1, 2]</code> means row 1, column 2 (<code>B1</code>).</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-nim" data-lang="nim"><span style="display:flex;"><span><span style="color:#cf222e">import</span> xlsx<span style="color:#0550ae">/</span>book<span style="color:#0550ae">/</span>bookapi
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">var</span> workbook <span style="color:#0550ae">=</span> newWorkbook<span style="color:#1f2328">(</span><span style="color:#0a3069">&#34;Hello&#34;</span><span style="color:#1f2328">)</span>
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">let</span> sheet <span style="color:#0550ae">=</span> workbook<span style="color:#1f2328">.</span>active
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#57606a"># Address cells by A1 reference or by 1-based (row, col).</span>
+</span></span><span style="display:flex;"><span>sheet<span style="color:#0550ae">[</span><span style="color:#0a3069">&#34;A1&#34;</span><span style="color:#0550ae">]</span> <span style="color:#0550ae">=</span> <span style="color:#0a3069">&#34;English:&#34;</span>
+</span></span><span style="display:flex;"><span>sheet<span style="color:#0550ae">[</span><span style="color:#0550ae">1</span><span style="color:#1f2328">,</span> <span style="color:#0550ae">2</span><span style="color:#0550ae">]</span> <span style="color:#0550ae">=</span> <span style="color:#0a3069">&#34;Hello&#34;</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>sheet<span style="color:#0550ae">[</span><span style="color:#0a3069">&#34;A2&#34;</span><span style="color:#0550ae">]</span> <span style="color:#0550ae">=</span> <span style="color:#0a3069">&#34;Russian:&#34;</span>
+</span></span><span style="display:flex;"><span>sheet<span style="color:#0550ae">[</span><span style="color:#0a3069">&#34;B2&#34;</span><span style="color:#0550ae">]</span> <span style="color:#0550ae">=</span> <span style="color:#0a3069">&#34;Здравствуйте&#34;</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>workbook<span style="color:#1f2328">.</span>save<span style="color:#1f2328">(</span><span style="color:#0a3069">&#34;hello.xlsx&#34;</span><span style="color:#1f2328">)</span>
+</span></span><span style="display:flex;"><span>workbook<span style="color:#1f2328">.</span>close<span style="color:#1f2328">()</span>
+</span></span></code></pre></div><h2 id="open-read-and-edit">Open, read and edit</h2>
+<p>Open an existing workbook, read values, modify cells, and save atomically. Calling <code>save()</code> with no path writes back to the file you opened.</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-nim" data-lang="nim"><span style="display:flex;"><span><span style="color:#cf222e">import</span> xlsx<span style="color:#0550ae">/</span>book<span style="color:#0550ae">/</span>bookapi
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">var</span> workbook <span style="color:#0550ae">=</span> openWorkbook<span style="color:#1f2328">(</span><span style="color:#0a3069">&#34;hello.xlsx&#34;</span><span style="color:#1f2328">)</span>
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">let</span> sheet <span style="color:#0550ae">=</span> workbook<span style="color:#1f2328">.</span>active
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#57606a"># Read a value. Value exposes asString/asFloat/asInt/asBool/asDateTime.</span>
+</span></span><span style="display:flex;"><span>echo sheet<span style="color:#0550ae">[</span><span style="color:#0a3069">&#34;A1&#34;</span><span style="color:#0550ae">]</span><span style="color:#1f2328">.</span>value<span style="color:#1f2328">.</span>asString
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#57606a"># Write new values.</span>
+</span></span><span style="display:flex;"><span>sheet<span style="color:#0550ae">[</span><span style="color:#0a3069">&#34;B2&#34;</span><span style="color:#0550ae">]</span> <span style="color:#0550ae">=</span> <span style="color:#0550ae">42</span>
+</span></span><span style="display:flex;"><span>sheet<span style="color:#0550ae">[</span><span style="color:#0a3069">&#34;C2&#34;</span><span style="color:#0550ae">]</span> <span style="color:#0550ae">=</span> <span style="color:#cf222e">true</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>workbook<span style="color:#1f2328">.</span>save<span style="color:#1f2328">(</span><span style="color:#0a3069">&#34;hello-updated.xlsx&#34;</span><span style="color:#1f2328">)</span>   <span style="color:#57606a"># or save() to write in place</span>
+</span></span><span style="display:flex;"><span>workbook<span style="color:#1f2328">.</span>close<span style="color:#1f2328">()</span>
+</span></span></code></pre></div><p><code>Value</code> also provides type checks: <code>isNumber</code>, <code>isText</code>, <code>isEmpty</code>, <code>isDate</code>, <code>isBoolean</code>, <code>isError</code>.</p>
+<h2 id="styles">Styles</h2>
+<p>Styles are immutable values that you compose with <code>+</code>. Later fields win when styles are combined.</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-nim" data-lang="nim"><span style="display:flex;"><span><span style="color:#cf222e">import</span> xlsx<span style="color:#0550ae">/</span>book<span style="color:#0550ae">/</span>bookapi
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">var</span> workbook <span style="color:#0550ae">=</span> newWorkbook<span style="color:#1f2328">(</span><span style="color:#0a3069">&#34;Styles&#34;</span><span style="color:#1f2328">)</span>
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">let</span> sheet <span style="color:#0550ae">=</span> workbook<span style="color:#1f2328">.</span>active
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>sheet<span style="color:#0550ae">[</span><span style="color:#0a3069">&#34;A1&#34;</span><span style="color:#0550ae">]</span> <span style="color:#0550ae">=</span> <span style="color:#0a3069">&#34;Report&#34;</span>
+</span></span><span style="display:flex;"><span>sheet<span style="color:#0550ae">[</span><span style="color:#0a3069">&#34;A1&#34;</span><span style="color:#0550ae">]</span><span style="color:#1f2328">.</span>style <span style="color:#0550ae">=</span> style<span style="color:#1f2328">(</span>bold <span style="color:#0550ae">=</span> <span style="color:#cf222e">true</span><span style="color:#1f2328">,</span> size <span style="color:#0550ae">=</span> <span style="color:#0550ae">14.0</span><span style="color:#1f2328">,</span> fill <span style="color:#0550ae">=</span> <span style="color:#0a3069">&#34;#DDEEFF&#34;</span><span style="color:#1f2328">)</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#57606a"># Combine styles.</span>
+</span></span><span style="display:flex;"><span>sheet<span style="color:#0550ae">[</span><span style="color:#0a3069">&#34;B2&#34;</span><span style="color:#0550ae">]</span> <span style="color:#0550ae">=</span> <span style="color:#0550ae">12.5</span>
+</span></span><span style="display:flex;"><span>sheet<span style="color:#0550ae">[</span><span style="color:#0a3069">&#34;B2&#34;</span><span style="color:#0550ae">]</span><span style="color:#1f2328">.</span>style <span style="color:#0550ae">=</span> style<span style="color:#1f2328">(</span>bold <span style="color:#0550ae">=</span> <span style="color:#cf222e">true</span><span style="color:#1f2328">)</span> <span style="color:#0550ae">+</span> style<span style="color:#1f2328">(</span>numFmt <span style="color:#0550ae">=</span> <span style="color:#0a3069">&#34;0.00&#34;</span><span style="color:#1f2328">)</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>workbook<span style="color:#1f2328">.</span>save<span style="color:#1f2328">(</span><span style="color:#0a3069">&#34;styles.xlsx&#34;</span><span style="color:#1f2328">)</span>
+</span></span><span style="display:flex;"><span>workbook<span style="color:#1f2328">.</span>close<span style="color:#1f2328">()</span>
+</span></span></code></pre></div><p>For full fidelity (fonts, borders, alignment, fills, named styles), use the style types from <code>xlsx/core/styles</code> and apply them with <code>cellStyle</code> / <code>Style(raw: ...)</code> as shown in the API reference.</p>
+<h2 id="ranges-merges-and-layout">Ranges, merges and layout</h2>
+<p>Work with rectangular ranges, merge cells, and control row/column layout.</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-nim" data-lang="nim"><span style="display:flex;"><span><span style="color:#cf222e">import</span> xlsx<span style="color:#0550ae">/</span>book<span style="color:#0550ae">/</span>bookapi
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">var</span> workbook <span style="color:#0550ae">=</span> newWorkbook<span style="color:#1f2328">(</span><span style="color:#0a3069">&#34;Layout&#34;</span><span style="color:#1f2328">)</span>
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">let</span> sheet <span style="color:#0550ae">=</span> workbook<span style="color:#1f2328">.</span>active
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>sheet<span style="color:#0550ae">[</span><span style="color:#0a3069">&#34;A1&#34;</span><span style="color:#0550ae">]</span> <span style="color:#0550ae">=</span> <span style="color:#0a3069">&#34;Quarterly report&#34;</span>
+</span></span><span style="display:flex;"><span>sheet<span style="color:#1f2328">.</span><span style="color:#cf222e">range</span><span style="color:#1f2328">(</span><span style="color:#0a3069">&#34;A1:C1&#34;</span><span style="color:#1f2328">).</span>merge<span style="color:#1f2328">()</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>sheet<span style="color:#1f2328">.</span>col<span style="color:#1f2328">(</span><span style="color:#0a3069">&#34;A&#34;</span><span style="color:#1f2328">).</span>width <span style="color:#0550ae">=</span> <span style="color:#0550ae">24</span>
+</span></span><span style="display:flex;"><span>sheet<span style="color:#1f2328">.</span>col<span style="color:#1f2328">(</span><span style="color:#0a3069">&#34;B&#34;</span><span style="color:#1f2328">).</span>width <span style="color:#0550ae">=</span> <span style="color:#0550ae">12</span>
+</span></span><span style="display:flex;"><span>sheet<span style="color:#1f2328">.</span>row<span style="color:#1f2328">(</span><span style="color:#0550ae">1</span><span style="color:#1f2328">).</span>height <span style="color:#0550ae">=</span> <span style="color:#0550ae">28</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#57606a"># Freeze the top row.</span>
+</span></span><span style="display:flex;"><span>sheet<span style="color:#1f2328">.</span>freeze<span style="color:#1f2328">(</span>rows <span style="color:#0550ae">=</span> <span style="color:#0550ae">1</span><span style="color:#1f2328">)</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>workbook<span style="color:#1f2328">.</span>save<span style="color:#1f2328">(</span><span style="color:#0a3069">&#34;layout.xlsx&#34;</span><span style="color:#1f2328">)</span>
+</span></span><span style="display:flex;"><span>workbook<span style="color:#1f2328">.</span>close<span style="color:#1f2328">()</span>
+</span></span></code></pre></div><h2 id="formulas">Formulas</h2>
+<p>Write formulas as strings (the leading <code>=</code> is optional). Excel 2010+ / dynamic-array function names are qualified automatically when needed.</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-nim" data-lang="nim"><span style="display:flex;"><span><span style="color:#cf222e">import</span> xlsx<span style="color:#0550ae">/</span>book<span style="color:#0550ae">/</span>bookapi
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">var</span> workbook <span style="color:#0550ae">=</span> newWorkbook<span style="color:#1f2328">(</span><span style="color:#0a3069">&#34;Formulas&#34;</span><span style="color:#1f2328">)</span>
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">let</span> sheet <span style="color:#0550ae">=</span> workbook<span style="color:#1f2328">.</span>active
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>sheet<span style="color:#0550ae">[</span><span style="color:#0a3069">&#34;A1&#34;</span><span style="color:#0550ae">]</span> <span style="color:#0550ae">=</span> <span style="color:#0550ae">10</span>
+</span></span><span style="display:flex;"><span>sheet<span style="color:#0550ae">[</span><span style="color:#0a3069">&#34;A2&#34;</span><span style="color:#0550ae">]</span> <span style="color:#0550ae">=</span> <span style="color:#0550ae">20</span>
+</span></span><span style="display:flex;"><span>sheet<span style="color:#0550ae">[</span><span style="color:#0a3069">&#34;B1&#34;</span><span style="color:#0550ae">]</span><span style="color:#1f2328">.</span>formula <span style="color:#0550ae">=</span> <span style="color:#0a3069">&#34;SUM(A1:A2)&#34;</span>          <span style="color:#57606a"># stored as a normal formula</span>
+</span></span><span style="display:flex;"><span>sheet<span style="color:#0550ae">[</span><span style="color:#0a3069">&#34;B2&#34;</span><span style="color:#0550ae">]</span><span style="color:#1f2328">.</span>formula <span style="color:#0550ae">=</span> <span style="color:#0a3069">&#34;XLOOKUP(A1,A:A,B:B)&#34;</span>  <span style="color:#57606a"># qualified for storage</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#57606a"># Array and dynamic-array formulas.</span>
+</span></span><span style="display:flex;"><span>sheet<span style="color:#0550ae">[</span><span style="color:#0a3069">&#34;C1&#34;</span><span style="color:#0550ae">]</span><span style="color:#1f2328">.</span>arrayFormula<span style="color:#1f2328">(</span><span style="color:#0a3069">&#34;SUM(A1:A2*1)&#34;</span><span style="color:#1f2328">,</span> <span style="color:#0a3069">&#34;C1:C2&#34;</span><span style="color:#1f2328">)</span>
+</span></span><span style="display:flex;"><span>sheet<span style="color:#0550ae">[</span><span style="color:#0a3069">&#34;D1&#34;</span><span style="color:#0550ae">]</span><span style="color:#1f2328">.</span>dynamicFormula<span style="color:#1f2328">(</span><span style="color:#0a3069">&#34;UNIQUE(A1:A2)&#34;</span><span style="color:#1f2328">,</span> <span style="color:#0a3069">&#34;D1&#34;</span><span style="color:#1f2328">)</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>workbook<span style="color:#1f2328">.</span>save<span style="color:#1f2328">(</span><span style="color:#0a3069">&#34;formulas.xlsx&#34;</span><span style="color:#1f2328">)</span>
+</span></span><span style="display:flex;"><span>workbook<span style="color:#1f2328">.</span>close<span style="color:#1f2328">()</span>
+</span></span></code></pre></div><h2 id="structural-edits">Structural edits</h2>
+<p>Insert or delete rows and columns with 1-based positions. Affected formulas, merged cells, validations, conditional formats and table ranges are rewritten automatically.</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-nim" data-lang="nim"><span style="display:flex;"><span><span style="color:#cf222e">import</span> xlsx<span style="color:#0550ae">/</span>book<span style="color:#0550ae">/</span>bookapi
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">var</span> workbook <span style="color:#0550ae">=</span> openWorkbook<span style="color:#1f2328">(</span><span style="color:#0a3069">&#34;report.xlsx&#34;</span><span style="color:#1f2328">)</span>
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">let</span> sheet <span style="color:#0550ae">=</span> workbook<span style="color:#1f2328">.</span>active
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>sheet<span style="color:#1f2328">.</span>insertRows<span style="color:#1f2328">(</span><span style="color:#0550ae">2</span><span style="color:#1f2328">,</span> <span style="color:#0550ae">1</span><span style="color:#1f2328">)</span>   <span style="color:#57606a"># insert one row at row 2</span>
+</span></span><span style="display:flex;"><span>sheet<span style="color:#1f2328">.</span>deleteCols<span style="color:#1f2328">(</span><span style="color:#0550ae">3</span><span style="color:#1f2328">,</span> <span style="color:#0550ae">1</span><span style="color:#1f2328">)</span>   <span style="color:#57606a"># delete column C</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>workbook<span style="color:#1f2328">.</span>save<span style="color:#1f2328">()</span>
+</span></span><span style="display:flex;"><span>workbook<span style="color:#1f2328">.</span>close<span style="color:#1f2328">()</span>
+</span></span></code></pre></div><h2 id="streaming-reader-and-writer">Streaming reader and writer</h2>
+<p>For large worksheets, use the streaming APIs to keep memory bounded.</p>
+<h3 id="constant-memory-writer">Constant-memory writer</h3>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-nim" data-lang="nim"><span style="display:flex;"><span><span style="color:#cf222e">import</span> xlsx
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">var</span> writer <span style="color:#0550ae">=</span> openStreamingWriter<span style="color:#1f2328">(</span><span style="color:#0a3069">&#34;big.xlsx&#34;</span><span style="color:#1f2328">)</span>
+</span></span><span style="display:flex;"><span>writer<span style="color:#1f2328">.</span>writeRow<span style="color:#1f2328">(</span><span style="color:#0550ae">1</span><span style="color:#1f2328">,</span> <span style="color:#0550ae">@[</span>textCell<span style="color:#1f2328">(</span><span style="color:#0a3069">&#34;Name&#34;</span><span style="color:#1f2328">),</span> textCell<span style="color:#1f2328">(</span><span style="color:#0a3069">&#34;Score&#34;</span><span style="color:#1f2328">)</span><span style="color:#0550ae">]</span><span style="color:#1f2328">)</span>
+</span></span><span style="display:flex;"><span>writer<span style="color:#1f2328">.</span>writeRow<span style="color:#1f2328">(</span><span style="color:#0550ae">2</span><span style="color:#1f2328">,</span> <span style="color:#0550ae">@[</span>textCell<span style="color:#1f2328">(</span><span style="color:#0a3069">&#34;Ada&#34;</span><span style="color:#1f2328">),</span> numberCell<span style="color:#1f2328">(</span><span style="color:#0550ae">42</span><span style="color:#1f2328">)</span><span style="color:#0550ae">]</span><span style="color:#1f2328">)</span>
+</span></span><span style="display:flex;"><span>writer<span style="color:#1f2328">.</span>writeRow<span style="color:#1f2328">(</span><span style="color:#0550ae">3</span><span style="color:#1f2328">,</span> <span style="color:#0550ae">@[</span>textCell<span style="color:#1f2328">(</span><span style="color:#0a3069">&#34;Grace&#34;</span><span style="color:#1f2328">),</span> numberCell<span style="color:#1f2328">(</span><span style="color:#0550ae">99</span><span style="color:#1f2328">)</span><span style="color:#0550ae">]</span><span style="color:#1f2328">)</span>
+</span></span><span style="display:flex;"><span>writer<span style="color:#1f2328">.</span>close<span style="color:#1f2328">()</span>
+</span></span></code></pre></div><p>The writer also supports array/dynamic-array formulas, validations, conditional formatting, tables, comments, images, charts, sheet protection and more. See the <a href="../xlsx.html">writer API reference</a>.</p>
+<h3 id="bounded-memory-reader">Bounded-memory reader</h3>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-nim" data-lang="nim"><span style="display:flex;"><span><span style="color:#cf222e">import</span> xlsx
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">var</span> reader <span style="color:#0550ae">=</span> openReader<span style="color:#1f2328">(</span><span style="color:#0a3069">&#34;big.xlsx&#34;</span><span style="color:#1f2328">)</span>
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">for</span> row <span style="color:#0550ae">in</span> reader<span style="color:#1f2328">.</span>sheet<span style="color:#1f2328">(</span><span style="color:#0550ae">0</span><span style="color:#1f2328">).</span>rows<span style="color:#1f2328">:</span>
+</span></span><span style="display:flex;"><span>  <span style="color:#cf222e">for</span> cell <span style="color:#0550ae">in</span> row<span style="color:#1f2328">.</span>cells<span style="color:#1f2328">:</span>
+</span></span><span style="display:flex;"><span>    <span style="color:#cf222e">if</span> <span style="color:#0550ae">not</span> cell<span style="color:#1f2328">.</span>isEmpty<span style="color:#1f2328">:</span>
+</span></span><span style="display:flex;"><span>      echo cell<span style="color:#1f2328">.</span>value<span style="color:#1f2328">.</span>asString
+</span></span><span style="display:flex;"><span>reader<span style="color:#1f2328">.</span>close<span style="color:#1f2328">()</span>
+</span></span></code></pre></div><p>You can select how shared strings are handled (<code>ssmEager</code>, <code>ssmLazy</code>, <code>ssmMmap</code>) with <code>XlsxReaderOptions</code> when opening the reader.</p>
+<h2 id="typed-mapping">Typed mapping</h2>
+<p>Map Nim objects/tuples to rows with <code>writeObjects</code> / <code>readObjects</code>.</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-nim" data-lang="nim"><span style="display:flex;"><span><span style="color:#cf222e">import</span> xlsx<span style="color:#0550ae">/</span>book<span style="color:#0550ae">/</span>bookapi
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">import</span> xlsx<span style="color:#0550ae">/</span>book<span style="color:#0550ae">/</span>objects
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">type</span> Person <span style="color:#0550ae">=</span> <span style="color:#cf222e">object</span>
+</span></span><span style="display:flex;"><span>  name<span style="color:#1f2328">:</span> <span style="color:#cf222e">string</span>
+</span></span><span style="display:flex;"><span>  score<span style="color:#1f2328">:</span> <span style="color:#cf222e">int</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">var</span> wb <span style="color:#0550ae">=</span> newWorkbook<span style="color:#1f2328">(</span><span style="color:#0a3069">&#34;People&#34;</span><span style="color:#1f2328">)</span>
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">let</span> ws <span style="color:#0550ae">=</span> wb<span style="color:#1f2328">.</span>active
+</span></span><span style="display:flex;"><span>ws<span style="color:#1f2328">.</span>writeObjects<span style="color:#1f2328">(</span><span style="color:#0a3069">&#34;A1&#34;</span><span style="color:#1f2328">,</span> <span style="color:#0550ae">@[</span>Person<span style="color:#1f2328">(</span>name<span style="color:#1f2328">:</span> <span style="color:#0a3069">&#34;Ada&#34;</span><span style="color:#1f2328">,</span> score<span style="color:#1f2328">:</span> <span style="color:#0550ae">42</span><span style="color:#1f2328">)</span><span style="color:#0550ae">]</span><span style="color:#1f2328">,</span> header <span style="color:#0550ae">=</span> <span style="color:#cf222e">true</span><span style="color:#1f2328">)</span>
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">let</span> people <span style="color:#0550ae">=</span> readObjects<span style="color:#1f2328">(</span>ws<span style="color:#1f2328">,</span> <span style="color:#0a3069">&#34;A1&#34;</span><span style="color:#1f2328">,</span> Person<span style="color:#1f2328">,</span> header <span style="color:#0550ae">=</span> <span style="color:#cf222e">true</span><span style="color:#1f2328">)</span>
+</span></span><span style="display:flex;"><span>wb<span style="color:#1f2328">.</span>close<span style="color:#1f2328">()</span>
+</span></span></code></pre></div><h2 id="document-properties-and-protection">Document properties and protection</h2>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-nim" data-lang="nim"><span style="display:flex;"><span><span style="color:#cf222e">import</span> xlsx<span style="color:#0550ae">/</span>book<span style="color:#0550ae">/</span>bookapi
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">var</span> workbook <span style="color:#0550ae">=</span> newWorkbook<span style="color:#1f2328">(</span><span style="color:#0a3069">&#34;Secure&#34;</span><span style="color:#1f2328">)</span>
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">let</span> sheet <span style="color:#0550ae">=</span> workbook<span style="color:#1f2328">.</span>active
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>workbook<span style="color:#1f2328">.</span>setTitle<span style="color:#1f2328">(</span><span style="color:#0a3069">&#34;Quarterly report&#34;</span><span style="color:#1f2328">)</span>
+</span></span><span style="display:flex;"><span>workbook<span style="color:#1f2328">.</span>setCreator<span style="color:#1f2328">(</span><span style="color:#0a3069">&#34;Finance&#34;</span><span style="color:#1f2328">)</span>
+</span></span><span style="display:flex;"><span>workbook<span style="color:#1f2328">.</span>addCustomProperty<span style="color:#1f2328">(</span><span style="color:#0a3069">&#34;Department&#34;</span><span style="color:#1f2328">,</span> <span style="color:#0a3069">&#34;Finance&#34;</span><span style="color:#1f2328">)</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>sheet<span style="color:#1f2328">.</span>protectSheet<span style="color:#1f2328">(</span>password <span style="color:#0550ae">=</span> <span style="color:#0a3069">&#34;pw&#34;</span><span style="color:#1f2328">,</span> allowFormatting <span style="color:#0550ae">=</span> <span style="color:#cf222e">true</span><span style="color:#1f2328">)</span>
+</span></span><span style="display:flex;"><span>workbook<span style="color:#1f2328">.</span>protectWorkbook<span style="color:#1f2328">(</span>password <span style="color:#0550ae">=</span> <span style="color:#0a3069">&#34;pw&#34;</span><span style="color:#1f2328">,</span> lockStructure <span style="color:#0550ae">=</span> <span style="color:#cf222e">true</span><span style="color:#1f2328">)</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span>workbook<span style="color:#1f2328">.</span>save<span style="color:#1f2328">(</span><span style="color:#0a3069">&#34;secure.xlsx&#34;</span><span style="color:#1f2328">)</span>
+</span></span><span style="display:flex;"><span>workbook<span style="color:#1f2328">.</span>close<span style="color:#1f2328">()</span>
+</span></span></code></pre></div><p>Password-encrypted workbooks (MS-OFFCRYPTO Agile 4.4) can be opened with:</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-nim" data-lang="nim"><span style="display:flex;"><span><span style="color:#cf222e">let</span> workbook <span style="color:#0550ae">=</span> openWorkbook<span style="color:#1f2328">(</span><span style="color:#0a3069">&#34;secret.xlsx&#34;</span><span style="color:#1f2328">,</span> password <span style="color:#0550ae">=</span> <span style="color:#0a3069">&#34;hunter2&#34;</span><span style="color:#1f2328">)</span>
+</span></span></code></pre></div><h2 id="formula-tools">Formula tools</h2>
+<p><code>xlsx</code> ships formula utilities that do not evaluate formulas (evaluation lives in the separate <code>xlsx_calc</code> package).</p>
+<div class="highlight"><pre tabindex="0" style="background-color:#f7f7f7;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-nim" data-lang="nim"><span style="display:flex;"><span><span style="color:#cf222e">import</span> xlsx
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#57606a"># Tokenize and parse.</span>
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">let</span> tokens <span style="color:#0550ae">=</span> tokenizeFormula<span style="color:#1f2328">(</span><span style="color:#0a3069">&#34;SUM(A1:A3)&#34;</span><span style="color:#1f2328">)</span>
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">let</span> tree <span style="color:#0550ae">=</span> parseFormula<span style="color:#1f2328">(</span><span style="color:#0a3069">&#34;SUM(A1:A3)&#34;</span><span style="color:#1f2328">)</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#57606a"># Qualify Excel 2010+ / dynamic-array names for storage.</span>
+</span></span><span style="display:flex;"><span>doAssert qualifyFormula<span style="color:#1f2328">(</span><span style="color:#0a3069">&#34;XLOOKUP(A1,B1,C1)&#34;</span><span style="color:#1f2328">)</span> <span style="color:#0550ae">==</span> <span style="color:#0a3069">&#34;_xlfn.XLOOKUP(A1,B1,C1)&#34;</span>
+</span></span><span style="display:flex;"><span>
+</span></span><span style="display:flex;"><span><span style="color:#57606a"># Rewrite references after inserting a row.</span>
+</span></span><span style="display:flex;"><span><span style="color:#cf222e">let</span> edit <span style="color:#0550ae">=</span> XlsxRefEdit<span style="color:#1f2328">(</span>axis<span style="color:#1f2328">:</span> xraRow<span style="color:#1f2328">,</span> operation<span style="color:#1f2328">:</span> xroInsert<span style="color:#1f2328">,</span> at<span style="color:#1f2328">:</span> <span style="color:#0550ae">0</span><span style="color:#1f2328">,</span> count<span style="color:#1f2328">:</span> <span style="color:#0550ae">1</span><span style="color:#1f2328">)</span>
+</span></span><span style="display:flex;"><span>doAssert rewriteFormula<span style="color:#1f2328">(</span><span style="color:#0a3069">&#34;A1+A2&#34;</span><span style="color:#1f2328">,</span> edit<span style="color:#1f2328">)</span> <span style="color:#0550ae">==</span> <span style="color:#0a3069">&#34;A2+A3&#34;</span>
+</span></span></code></pre></div><h2 id="next-steps">Next steps</h2>
+<ul>
+<li>Browse the <a href="../api/">full API reference</a> generated from the embedded source documentation.</li>
+<li>See the <a href="https://github.com/mantielero/xlsx/blob/main/docs/COMPAT.md">compatibility matrix</a> for read/write/preserve status per feature.</li>
+<li>Read <a href="https://github.com/mantielero/xlsx/blob/main/docs/MIGRATING.md">migrating to 2.0.0</a> if you are coming from the old v1 API.</li>
+<li>Look at the <a href="https://github.com/mantielero/xlsx/tree/main/examples"><code>examples/</code></a> directory in the repository.</li>
+</ul>
+
+    
+  </div>
+</section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="footer-brand">xlsx</div>
+        <p>A pure Nim library for Open XML spreadsheets.</p>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/mantielero/xlsx">GitHub</a>
+        <a href="/xlsx/api/">API Reference</a>
+        <a href="/xlsx/tutorial/">Tutorial</a>
+        <a href="https://github.com/mantielero/xlsx/blob/main/license.txt">MIT License</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>Built with <a href="https://gohugo.io">Hugo</a>. API docs generated from Nim source.</span>
+    </div>
+  </footer>
+</body>
+</html>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8" standalone="yes"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+	<channel>
+		<title>Tutorial on xlsx — Nim Spreadsheet Library</title>
+		<link>https://mantielero.github.io/xlsx/tutorial/</link>
+		<description>Recent content in Tutorial on xlsx — Nim Spreadsheet Library</description>
+		<generator>Hugo</generator>
+		<language>en-us</language>
+		
+		
+		
+		
+			<atom:link href="https://mantielero.github.io/xlsx/tutorial/index.xml" rel="self" type="application/rss+xml" />
+	</channel>
+</rss>

@@ -12,7 +12,7 @@ version       = "2.0.0"
 author        = "mantielero"
 description   = "xlsx - a pure Nim library to read, write and edit .xlsx/.xlsm/.xltx/.xltm files"
 license       = "MIT"
-skipDirs      = @["examples", "docs", "xlsx_calc"]
+skipDirs      = @["examples", "docs", "site", "xlsx_calc"]
 srcDir        = "src"
 
 # Dependencies
@@ -132,10 +132,10 @@ task example, "Build all the examples":
       exec "nim r " & name & ".nim"
 
 # Documentation
-task docs, "Generate the HTML API documentation into docs/ (GitHub Pages root)":
+task docs, "Generate the API docs and build the Hugo site into docs/ (GitHub Pages root)":
   exec "nim doc --project --index:on --path:src --outdir:docs src/xlsx.nim"
-  # GitHub Pages entry point and Jekyll opt-out (docgen clears the outdir).
-  writeFile("docs/index.html", "<meta http-equiv=\"refresh\" content=\"0; url=xlsx.html\" />\n")
+  # Rebuild the Hugo site (keeps nimdoc files in docs/; provides the home/tutorial pages).
+  exec "hugo --source site --destination ../docs"
   writeFile("docs/.nojekyll", "")
 
 # Local v2 migration levels (PLAN-V2, section 5.2). CI stays disabled until

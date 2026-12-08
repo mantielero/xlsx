@@ -122,3 +122,6 @@ nimcache/
 /tests/unit/tbookdocprops
 /tests/unit/tbookcontainers
 /tests/unit/tbookdeferred
+
+# Hugo build lock
+/site/.hugo_build.lock
