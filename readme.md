@@ -61,7 +61,7 @@ since been rewritten and now draws on the projects listed above.
 ## Installation
 
 ```sh
-nimble install xlsx
+nimble install https://github.com/mantielero/xlsx
 ```
 
 Formula **evaluation** is a separate package, `xlsx_calc` (see below); the core

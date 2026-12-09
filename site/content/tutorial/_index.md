@@ -10,7 +10,7 @@ This tutorial walks through the main workflows of `xlsx`: creating workbooks, re
 Install the package with Nimble:
 
 ```bash
-nimble install xlsx
+nimble install https://github.com/mantielero/xlsx
 ```
 
 `xlsx` requires Nim 2.0.16 or newer. Its only dependencies are [zippy](https://github.com/guzba/zippy) (ZIP) and [nimcrypto](https://github.com/cheatfate/nimcrypto) (encryption/protection).
