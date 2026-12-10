@@ -26,7 +26,7 @@ proc main() =
     threads = (if paramCount() >= 7: parseInt(paramStr(7)) else: 0)
 
   let started = getMonoTime()
-  var writer = openStreamingWriter(path, "Sheet1", XlWriteOptions(
+  var writer = openStreamingWriter(path, "Sheet1", XlsxWriteOptions(
     stringMode: mode, compression: compression,
     compressionBlockSize: blockSize, compressionThreads: threads))
   for row in 0 ..< rows:

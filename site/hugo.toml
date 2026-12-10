@@ -32,6 +32,10 @@ disableKinds = ["taxonomy", "term"]
     url = "/api/"
     weight = 3
   [[menu.main]]
+    name = "Benchmarks"
+    url = "/benchmarks/"
+    weight = 4
+  [[menu.main]]
     name = "GitHub"
     url = "https://github.com/mantielero/xlsx"
     weight = 4

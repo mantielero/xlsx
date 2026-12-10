@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Benchmarks · xlsx — Nim Spreadsheet Library</title>
+  <meta name="description" content="Read and write performance compared across spreadsheet libraries and languages.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/xlsx/css/style.css">
+</head>
+<body>
+  <header class="site-header">
+    <nav class="nav container">
+      <a class="brand" href="/xlsx/">
+        <span class="brand-mark">xlsx</span>
+        <span class="brand-sub">for Nim</span>
+      </a>
+      <button class="nav-toggle" aria-label="Toggle menu" onclick="document.querySelector('.nav-links').classList.toggle('open')">☰</button>
+      <ul class="nav-links">
+        
+        
+        <li><a class="nav-link" href="/xlsx/" >Home</a></li>
+        
+        <li><a class="nav-link" href="/xlsx/tutorial/" >Tutorial</a></li>
+        
+        <li><a class="nav-link" href="/xlsx/api/" >API</a></li>
+        
+        <li><a class="nav-link" href="/xlsx/benchmarks/" >Benchmarks</a></li>
+        
+        <li><a class="nav-link" href="https://github.com/mantielero/xlsx" target="_blank" rel="noopener">GitHub</a></li>
+        
+      </ul>
+    </nav>
+  </header>
+
+  <main>
+    
+<section class="page-hero">
+  <div class="container">
+    <p class="eyebrow">xlsx for Nim</p>
+    <h1>Benchmarks</h1>
+    <p class="lead">Read and write performance compared across spreadsheet libraries and languages.</p>
+  </div>
+</section>
+<section class="page-body">
+  <div class="container prose">
+    <p>This comparison measures a single representative workload: <strong>100,000 rows × 10 columns</strong> of numeric data (a large worksheet). Times are wall-clock seconds; memory is peak RSS. Lower is better.</p>
+<p>Libraries that only support reading are marked <strong>N/A</strong> for writing.</p>
+<h2 id="results-numbers-100k-rows--10-cols">Results (numbers, 100k rows × 10 cols)</h2>
+<table>
+	<thead>
+			<tr>
+					<th>Operation</th>
+					<th>Library</th>
+					<th style="text-align: right">Language</th>
+					<th style="text-align: right">Time</th>
+					<th style="text-align: right">Peak RSS</th>
+					<th>Notes</th>
+			</tr>
+	</thead>
+	<tbody>
+			<tr>
+					<td>Read</td>
+					<td><strong>xlsx</strong> (this repo, editor)</td>
+					<td style="text-align: right">Nim</td>
+					<td style="text-align: right">0.79 s</td>
+					<td style="text-align: right">127 MiB</td>
+					<td><code>openWorkbook</code> (DOM/editor)</td>
+			</tr>
+			<tr>
+					<td>Read</td>
+					<td>khchen/xl (original)</td>
+					<td style="text-align: right">Nim</td>
+					<td style="text-align: right">11.13 s</td>
+					<td style="text-align: right">5,418 MiB</td>
+					<td>Original <code>xl</code> this project forked from (<code>xl.load</code>)</td>
+			</tr>
+			<tr>
+					<td>Read</td>
+					<td>ringabout/xlsx</td>
+					<td style="text-align: right">Nim</td>
+					<td style="text-align: right">0.40 s</td>
+					<td style="text-align: right">127 MiB</td>
+					<td>Read-only parser (<code>parseExcel</code>)</td>
+			</tr>
+			<tr>
+					<td>Read</td>
+					<td>calamine</td>
+					<td style="text-align: right">Rust</td>
+					<td style="text-align: right">0.33 s</td>
+					<td style="text-align: right">73 MiB</td>
+					<td></td>
+			</tr>
+			<tr>
+					<td>Read</td>
+					<td>xlsxio</td>
+					<td style="text-align: right">C</td>
+					<td style="text-align: right">0.50 s</td>
+					<td style="text-align: right">16 MiB</td>
+					<td>Streaming reader</td>
+			</tr>
+			<tr>
+					<td>Read</td>
+					<td>OpenXLSX</td>
+					<td style="text-align: right">C++</td>
+					<td style="text-align: right">0.47 s</td>
+					<td style="text-align: right">310 MiB</td>
+					<td></td>
+			</tr>
+			<tr>
+					<td>Write</td>
+					<td><strong>xlsx</strong> (this repo, editor)</td>
+					<td style="text-align: right">Nim</td>
+					<td style="text-align: right">5.17 s</td>
+					<td style="text-align: right">5,332 MiB</td>
+					<td>DOM/editor write</td>
+			</tr>
+			<tr>
+					<td>Write</td>
+					<td><strong>xlsx</strong> (this repo, streaming)</td>
+					<td style="text-align: right">Nim</td>
+					<td style="text-align: right">0.29 s</td>
+					<td style="text-align: right">44 MiB</td>
+					<td>Constant-memory streaming writer</td>
+			</tr>
+			<tr>
+					<td>Write</td>
+					<td>khchen/xl (original)</td>
+					<td style="text-align: right">Nim</td>
+					<td style="text-align: right">9.34 s</td>
+					<td style="text-align: right">5,953 MiB</td>
+					<td>Original <code>xl</code> API</td>
+			</tr>
+			<tr>
+					<td>Write</td>
+					<td>ringabout/xlsx</td>
+					<td style="text-align: right">Nim</td>
+					<td style="text-align: right">N/A</td>
+					<td style="text-align: right">N/A</td>
+					<td>Read-only library (no writer)</td>
+			</tr>
+			<tr>
+					<td>Write</td>
+					<td>rust_xlsxwriter</td>
+					<td style="text-align: right">Rust</td>
+					<td style="text-align: right">0.71 s</td>
+					<td style="text-align: right">109 MiB</td>
+					<td></td>
+			</tr>
+			<tr>
+					<td>Write</td>
+					<td>libxlsxwriter</td>
+					<td style="text-align: right">C</td>
+					<td style="text-align: right">1.06 s</td>
+					<td style="text-align: right">121 MiB</td>
+					<td></td>
+			</tr>
+			<tr>
+					<td>Write</td>
+					<td>xlsxio</td>
+					<td style="text-align: right">C</td>
+					<td style="text-align: right">4.02 s</td>
+					<td style="text-align: right">16 MiB</td>
+					<td></td>
+			</tr>
+			<tr>
+					<td>Write</td>
+					<td>OpenXLSX</td>
+					<td style="text-align: right">C++</td>
+					<td style="text-align: right">6.88 s</td>
+					<td style="text-align: right">380 MiB</td>
+					<td></td>
+			</tr>
+	</tbody>
+</table>
+<h2 id="notes">Notes</h2>
+<ul>
+<li><strong>xlsx (this repo)</strong> is measured in two modes: the ergonomic editor API (materializes the workbook) and the streaming writer (bounded memory). The streaming writer is the right choice for large exports.</li>
+<li><strong>khchen/xl</strong> is the original Nim library this project was forked from.</li>
+<li><strong>ringabout/xlsx</strong> (<a href="https://github.com/ringabout/xlsx">https://github.com/ringabout/xlsx</a>) is a Nim XLSX parser; it supports reading (<code>parseExcel</code>) but not writing workbooks.</li>
+<li>The reference libraries (calamine, rust_xlsxwriter, libxlsxwriter, xlsxio, OpenXLSX) are measured with the same dataset and harness as the rest of the project.</li>
+<li>Numbers come from the local <code>bench/</code> harness on Linux x86_64 (same machine, release builds). <code>khchen/xl</code> and <code>ringabout/xlsx</code> were measured with the same dataset/checksum; the rest match the recorded 100k-numbers runs in <code>bench/RESULTS.md</code>.</li>
+</ul>
+<h2 id="reproduce">Reproduce</h2>
+<p>The full harness lives in <a href="https://github.com/mantielero/xlsx/tree/main/bench"><code>bench/</code></a> (datasets, external reference builds, runners, and raw results).</p>
+<div class="highlight"><pre tabindex="0" style="color:#e6edf3;background-color:#0d1117;-moz-tab-size:4;-o-tab-size:4;tab-size:4;-webkit-text-size-adjust:none;"><code class="language-bash" data-lang="bash"><span style="display:flex;"><span>./bench/setup.sh
+</span></span><span style="display:flex;"><span>python3 bench/bench.py prepare --levels 10k 100k
+</span></span><span style="display:flex;"><span>python3 bench/bench.py run --levels 10k 100k
+</span></span><span style="display:flex;"><span>python3 bench/bench.py report
+</span></span></code></pre></div><p>See <a href="https://github.com/mantielero/xlsx/blob/main/bench/RESULTS.md"><code>bench/RESULTS.md</code></a> for the full matrix (10k/100k/1M rows, numbers/strings/dates) and environment details.</p>
+
+    
+  </div>
+</section>
+
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div>
+        <div class="footer-brand">xlsx</div>
+        <p>A pure Nim library for Open XML spreadsheets.</p>
+      </div>
+      <div class="footer-links">
+        <a href="https://github.com/mantielero/xlsx">GitHub</a>
+        <a href="/xlsx/api/">API Reference</a>
+        <a href="/xlsx/tutorial/">Tutorial</a>
+        <a href="https://github.com/mantielero/xlsx/blob/main/license.txt">MIT License</a>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>Built with <a href="https://gohugo.io">Hugo</a>. API docs generated from Nim source.</span>
+    </div>
+  </footer>
+</body>
+</html>
