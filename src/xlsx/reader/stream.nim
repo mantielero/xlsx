@@ -3533,9 +3533,9 @@ iterator rows*(sheet: XlsxStreamSheet): XlsxStreamRow =
     sharedMasters = initTable[int, tuple[formula, reference: string]]()
     running = true
 
-  var
-    profZipNs: int64 = 0
-    profLoopNs: int64 = 0
+  when defined(xlsxProfile):
+    var profZipNs: int64 = 0
+    var profLoopNs: int64 = 0
   while running:
     when defined(xlsxProfile):
       let tz0 = getMonoTime()
