@@ -71,11 +71,27 @@
 			</tr>
 			<tr>
 					<td>Read</td>
-					<td><strong>xlsx</strong> (this repo, streaming)</td>
+					<td><strong>xlsx</strong> (this repo, streaming, eager default)</td>
 					<td style="text-align: right">Nim</td>
-					<td style="text-align: right">0.99 s</td>
+					<td style="text-align: right">0.83 s</td>
 					<td style="text-align: right">16 MiB</td>
-					<td><code>openReader</code> streaming iterator (bounded memory; optimized perf/reader-optimization, n=5 mean)</td>
+					<td><code>openReader</code> default (<code>readSheetMetadata=true</code>), n=5 mean</td>
+			</tr>
+			<tr>
+					<td>Read</td>
+					<td><strong>xlsx</strong> (this repo, streaming, deferred metadata)</td>
+					<td style="text-align: right">Nim</td>
+					<td style="text-align: right">0.68 s / 0.90 s</td>
+					<td style="text-align: right">16 MiB</td>
+					<td><code>deferSheetMetadata=true</code>; 0.68 s rows-only, 0.90 s total including explicit metadata load, n=5 mean</td>
+			</tr>
+			<tr>
+					<td>Read</td>
+					<td><strong>xlsx</strong> (this repo, streaming, metadata disabled)</td>
+					<td style="text-align: right">Nim</td>
+					<td style="text-align: right">0.58 s</td>
+					<td style="text-align: right">16 MiB</td>
+					<td><code>readSheetMetadata=false</code> (rows only, no metadata), n=5 mean</td>
 			</tr>
 			<tr>
 					<td>Read</td>
