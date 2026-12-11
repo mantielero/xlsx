@@ -116,8 +116,16 @@ type
       ## Directory for the mmap mode's temporary file; empty means the system
       ## temporary directory.
     readSheetMetadata*: bool = true
-      ## Collect dimension, column and merge metadata in an initial bounded pass.
-      ## Set to false when only rows are consumed.
+      ## Collect worksheet metadata (dimension, columns, views, merges, filters,
+      ## validations, conditional formatting, tables, comments, drawings, page
+      ## settings, print settings and sparklines) during `openReader`.
+      ## Set to false when only rows are consumed and metadata will not be
+      ## requested later.
+    deferSheetMetadata*: bool = false
+      ## When `true` and `readSheetMetadata` is also `true`, `openReader`
+      ## skips worksheet metadata loading but leaves it available for an
+      ## explicit `loadSheetMetadata` call. When `readSheetMetadata` is
+      ## `false`, metadata is not loaded and is not made available later.
     readImageData*: bool = false
       ## Load related image bytes into `XlsxImage.data`. Metadata is always read;
       ## bytes are opt-in so image-heavy workbooks stay bounded by default.
@@ -154,6 +162,20 @@ type
     svVisible
     svHidden
     svVeryHidden
+
+  XlsxSheetMetadataState* = enum
+    ## Loading state of worksheet metadata exposed by `XlsxStreamSheet`.
+    xmsNotRequested
+      ## Metadata was not loaded and will not be loaded automatically because
+      ## `readSheetMetadata=false`.
+    xmsDeferred
+      ## Metadata was not loaded during `openReader`, but can be loaded later
+      ## with `loadSheetMetadata`.
+    xmsLoaded
+      ## Metadata was loaded successfully.
+    xmsError
+      ## The last explicit metadata load attempt failed; the sheet keeps the
+      ## previous metadata values and the load can be retried.
 
   XlsxCellRange* = object
     ## Rectangular A1 range with zero-based, inclusive bounds.
@@ -963,6 +985,8 @@ type
       ## Sheet-scoped `_xlnm.Print_Titles`, when present.
     protection*: Option[XlsxStreamSheetProtection]
       ## Sheet protection from `<sheetProtection>`, when present.
+    metadataState*: XlsxSheetMetadataState = xmsNotRequested
+      ## Loading state of worksheet metadata for this sheet.
     reader: XlsxReader
 
   SharedStringSpan = tuple[start, length: int, hasRuns: bool]
@@ -991,6 +1015,7 @@ type
     sharedMemFile: MemFile
     hasSharedMemFile: bool
     sharedTempPath: string
+    closed: bool
 
 proc defaultReaderOptions*(): XlsxReaderOptions {.inline.} =
   ## Default options: `ssmMemory` and the system temporary directory.
@@ -2766,13 +2791,40 @@ proc loadDrawings(reader: XlsxReader, sheet: XlsxStreamSheet) =
     for chart in parsed[1]:
       sheet.charts.add chart
 
-proc loadSheetMetadata(reader: XlsxReader, sheet: XlsxStreamSheet) =
+proc resetSheetMetadata(sheet: XlsxStreamSheet) =
+  sheet.dimension = XlsxCellRange()
+  sheet.mergedCells.setLen(0)
+  sheet.columns.setLen(0)
+  sheet.outlinePr = XlsxOutlinePr()
+  sheet.sheetFormatPr = XlsxSheetFormatPr()
+  sheet.views.setLen(0)
+  sheet.autoFilter = none(XlsxAutoFilter)
+  sheet.dataValidations.setLen(0)
+  sheet.conditionalFormatting.setLen(0)
+  sheet.tables.setLen(0)
+  sheet.comments.setLen(0)
+  sheet.images.setLen(0)
+  sheet.charts.setLen(0)
+  sheet.sparklines.setLen(0)
+  sheet.hasExtensions = false
+  sheet.extensionXml = ""
+  sheet.printOptions = none(XlsxPrintOptions)
+  sheet.pageMargins = none(XlsxPageMargins)
+  sheet.pageSetup = none(XlsxPageSetup)
+  sheet.headerFooter = none(XlsxHeaderFooter)
+  # printArea/printTitles come from workbook defined names, attached at open.
+  sheet.protection = none(XlsxStreamSheetProtection)
+
+proc loadSheetMetadataInternal(reader: XlsxReader, sheet: XlsxStreamSheet) =
   ## Read `<dimension>`, `<sheetPr>`, `<sheetFormatPr>`, `<cols>`,
   ## `<sheetViews>`, `<autoFilter>`, `<mergeCells>`, `<dataValidations>`,
   ## `<conditionalFormatting>` and page settings in one bounded pass. The
   ## `sheetData` elements are ignored here, so memory use does not depend on the
   ## number of cells. Table parts are read through worksheet relationships in
-  ## a separate bounded pass.
+  ## a separate bounded pass. The package is reopened as a fresh ZIP entry
+  ## stream, so this can run before, after or independently of row iteration.
+  if reader.closed:
+    failStream("cannot load sheet metadata from a closed reader")
   var
     stream = reader.pkg.openPartStream(sheet.part)
     tokenizer = newXmlTokenizer()
@@ -3200,6 +3252,55 @@ proc loadSheetMetadata(reader: XlsxReader, sheet: XlsxStreamSheet) =
   if tokenizer.next().kind == xtNeedMore:
     failStream("incomplete worksheet XML: " & sheet.part)
 
+proc loadSheetMetadata*(reader: XlsxReader, sheet: XlsxStreamSheet) =
+  ## Load worksheet metadata on demand. This reopens the worksheet ZIP entry
+  ## and parses it in a bounded pass (skipping `sheetData` body bytes), so it
+  ## does not keep a worksheet stream open and it does not depend on row
+  ## iteration state. Tables, comments and drawings are also loaded from their
+  ## related package parts.
+  ##
+  ## The call is idempotent: once metadata is loaded successfully, later calls
+  ## return without re-reading or re-decompressing parts. If `readSheetMetadata`
+  ## was `false`, this raises because deferred loading was not requested. If a
+  ## load fails, the sheet state is reset and `metadataState` becomes
+  ## `xmsError`; a later call may retry. Loading uses the reader's existing
+  ## package (ZIP) handle; it is valid before iteration, after iteration, or
+  ## without iterating, but not after `reader.close()`.
+  if reader == nil or sheet == nil:
+    failStream("sheet metadata load requested for a nil reader/sheet")
+  if reader.closed:
+    failStream("cannot load sheet metadata from a closed reader")
+  if sheet.reader != reader:
+    failStream("sheet does not belong to this reader: " & sheet.name)
+  case sheet.metadataState
+  of xmsLoaded:
+    return
+  of xmsNotRequested:
+    failStream("sheet metadata was not requested for this reader: " & sheet.name)
+  of xmsDeferred, xmsError:
+    discard
+  resetSheetMetadata(sheet)
+  try:
+    reader.loadTables(sheet)
+    reader.loadComments(sheet)
+    reader.loadDrawings(sheet)
+    reader.loadSheetMetadataInternal(sheet)
+    sheet.metadataState = xmsLoaded
+  except CatchableError:
+    resetSheetMetadata(sheet)
+    sheet.metadataState = xmsError
+    raise
+
+proc loadSheetMetadata*(sheet: XlsxStreamSheet) =
+  ## Convenience overload; loads metadata using `sheet.reader`.
+  if sheet == nil or sheet.reader == nil:
+    failStream("sheet metadata load requested for a nil sheet/reader")
+  loadSheetMetadata(sheet.reader, sheet)
+
+proc metadataLoaded*(sheet: XlsxStreamSheet): bool =
+  ## Whether worksheet metadata has been loaded successfully.
+  sheet != nil and sheet.metadataState == xmsLoaded
+
 proc documentPropertyPart(reader: XlsxReader, suffix, fallback: string): string =
   ## Resolve a document-property part through package relationships, falling
   ## back to the conventional OPC name when the relationship is absent.
@@ -3350,7 +3451,7 @@ proc openReader*(path: string, options = defaultReaderOptions()): XlsxReader =
     if result.options.readDocumentProperties:
       profTime(loadDocPropsNs):
         result.loadDocumentProperties()
-    if result.options.readSheetMetadata:
+    if result.options.readSheetMetadata and not result.options.deferSheetMetadata:
       for sheet in result.sheets:
         profTime(loadTablesNs):
           result.loadTables(sheet)
@@ -3359,7 +3460,14 @@ proc openReader*(path: string, options = defaultReaderOptions()): XlsxReader =
         profTime(loadDrawingsNs):
           result.loadDrawings(sheet)
         profTime(loadMetadataNs):
-          result.loadSheetMetadata(sheet)
+          result.loadSheetMetadataInternal(sheet)
+        sheet.metadataState = xmsLoaded
+    elif result.options.readSheetMetadata and result.options.deferSheetMetadata:
+      for sheet in result.sheets:
+        sheet.metadataState = xmsDeferred
+    else:
+      for sheet in result.sheets:
+        sheet.metadataState = xmsNotRequested
     when defined(xlsxProfile):
       gXlsxProfile.openTotalNs += (getMonoTime() - tOpen).inNanoseconds
   except CatchableError:
@@ -3370,8 +3478,11 @@ proc openReader*(path: string, options = defaultReaderOptions()): XlsxReader =
 proc close*(reader: XlsxReader) =
   ## Release the underlying package mapping and mmap temporary file.
   ## Calls after this one are undefined.
+  if reader == nil or reader.closed:
+    return
   reader.cleanupSharedStrings()
   reader.pkg.close()
+  reader.closed = true
 
 proc count*(reader: XlsxReader): int {.inline.} =
   ## Number of worksheets.
