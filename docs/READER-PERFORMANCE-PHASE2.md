@@ -51,10 +51,29 @@ normal-build overhead intended). `bench_read_xl_stream.nim` prints
 - `perf`/flamegraph could not be captured (`kernel.perf_event_paranoid`); only
   internal counters were used.
 
+## Optimization applied (this phase)
+
+`75793b0` `Decode memory-mode shared strings in a single pass`
+
+- `ssmMemory` now decodes shared strings during one tokenizer pass
+  (`collectSharedStringsFromString`) instead of indexing spans then decoding
+  each span again.
+- `ssmLazy`/`ssmMmap` keep the span/index path (random access needed).
+
+Measured after change (strings 100k, 3 runs, same harness):
+
+| Mode | Mean | sd | IC95% | RSS mean |
+|---|---:|---:|---:|---:|
+| memory | 1.634 s | 0.002 s | ±0.002 s | 133.3 MiB |
+| lazy | 1.954 s | 0.005 s | ±0.006 s | 104.0 MiB |
+| mmap | 2.520 s | 0.040 s | ±0.045 s | 104.8 MiB |
+
+Numbers 100k sanity after change: 1.002 s mean (sd 0.015), 16.0 MiB RSS.
+
 ## Not done (next)
 
-- Correct byte-scan skip for metadata `sheetData`.
-- Single-pass shared-string decode/index for `ssmMemory` (and measure lazy/mmap).
-- Full matrix (10k/100k/1M, numeric/repeated-text/unique-text/mixed/sparse) ×
-  ssmMemory/lazy/mmap, 5 runs each.
-- Before/after for the next code optimization.
+- Correct byte-scan skip for metadata `sheetData` (prototype reverted: chunk-boundary bug).
+- Reduce shared-string load cost further (lazy/mmap still index+decode separately; mmap slower).
+- Full matrix (10k/100k/1M, numeric/repeated-text/unique-text/mixed/sparse) × ssmMemory/lazy/mmap, 5 runs each.
+- Flamegraph when `perf` is available (blocked by `kernel.perf_event_paranoid`).
+- Differential/large-file stress runs beyond existing suites.
