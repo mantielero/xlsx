@@ -2826,28 +2826,18 @@ proc loadSheetMetadata(reader: XlsxReader, sheet: XlsxStreamSheet) =
       case token.kind
       of xtStart:
         if token.localIs("sheetData"):
-          # sheetData is the bulk of the worksheet; skip it at token level by
-          # draining until its matching end tag.
+          # Skip sheetData body: metadata lives outside it. Use a tokenizer-level
+          # byte scan (no token/text/attr decoding) that respects nesting,
+          # comments, CDATA, PIs, quoted attrs and chunk boundaries.
           if token.selfClosing:
             continue
-          var depth = 1
-          while depth > 0:
-            let t2 = tokenizer.next()
-            case t2.kind
-            of xtNeedMore:
-              let got2 = stream.read(buffer)
-              if got2 > 0:
-                tokenizer.addChunk(buffer.toOpenArray(0, got2 - 1))
-              else:
-                tokenizer.addChunk([], final = true)
-            of xtEof:
-              failStream("incomplete worksheet XML: " & sheet.part)
-            of xtStart:
-              if t2.localIs("sheetData") and not t2.selfClosing: inc depth
-            of xtEnd:
-              if t2.localIs("sheetData"): dec depth
+          var skipDepth = 1
+          while not tokenizer.skipElementBody("sheetData", skipDepth):
+            let got2 = stream.read(buffer)
+            if got2 > 0:
+              tokenizer.addChunk(buffer.toOpenArray(0, got2 - 1))
             else:
-              discard
+              tokenizer.addChunk([], final = true)
           continue
         if extensionDepth > 0:
           if token.localIs("extLst"):

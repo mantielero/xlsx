@@ -264,4 +264,62 @@ testRejectsDtdAndLimits()
 fuzzTokenizer()
 testSpandomRawPreservation()
 testSpandomTextAndChildren()
+block skipElementBody:
+  proc collectAfterSkip(xml: string, chunkSize: int): seq[string] =
+    var tokenizer = newXmlTokenizer()
+    var pos = 0
+    var finalSent = false
+    while true:
+      if pos < xml.len:
+        let e = min(pos + chunkSize, xml.len)
+        let isFinal = e == xml.len
+        tokenizer.addChunk(xml.toOpenArrayByte(pos, e - 1), final = isFinal)
+        finalSent = isFinal
+        pos = e
+      elif not finalSent:
+        tokenizer.addChunk([], final = true)
+        finalSent = true
+      let tok = tokenizer.next()
+      case tok.kind
+      of xtNeedMore: continue
+      of xtEof: break
+      of xtStart:
+        let name = tok.localName.sliceString
+        result.add "S:" & name
+        if name == "sheetData" and not tok.selfClosing:
+          var depth = 1
+          while not tokenizer.skipElementBody("sheetData", depth):
+            if pos < xml.len:
+              let e = min(pos + chunkSize, xml.len)
+              let isFinal = e == xml.len
+              tokenizer.addChunk(xml.toOpenArrayByte(pos, e - 1), final = isFinal)
+              finalSent = isFinal
+              pos = e
+            elif not finalSent:
+              tokenizer.addChunk([], final = true)
+              finalSent = true
+            else:
+              doAssert false, "skipElementBody needs more data after final"
+          result.add "SKIPPED"
+      of xtEnd:
+        result.add "E:" & tok.localName.sliceString
+      else:
+        discard
+
+  let base = """<?xml version="1.0"?><worksheet><sheetPr/><sheetData><row r="1"><c r="A1"><v>1</v></c></row></sheetData><mergeCells count="1"/><pageMargins/></worksheet>"""
+  let expected = @["S:worksheet","S:sheetPr","E:sheetPr","S:sheetData","SKIPPED","S:mergeCells","E:mergeCells","S:pageMargins","E:pageMargins","E:worksheet"]
+  for cs in [1,2,3,4,5,7,8,15,16,31,64,1024]:
+    doAssert collectAfterSkip(base, cs) == expected, "chunk=" & $cs
+
+  # namespaced tags, nested same-name, comments/CDATA/PI and quoted '>' inside attrs
+  let tricky = """<x:worksheet xmlns:x="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><x:sheetData><x:row><x:c r="A1" t="inlineStr"><x:is><x:t>a&gt;b</x:t></x:is></x:c></row><x:sheetData attr=">"><![CDATA[</sheetData>]]><!-- </sheetData> --><?pi </sheetData>?><x:row/></x:sheetData></x:row></x:sheetData><x:mergeCells/></x:worksheet>"""
+  let trickyExpected = @["S:worksheet","S:sheetData","SKIPPED","S:mergeCells","E:mergeCells","E:worksheet"]
+  for cs in [1,2,3,7,17,64,256]:
+    doAssert collectAfterSkip(tricky, cs) == trickyExpected, "tricky chunk=" & $cs
+
+  # self-closing sheetData
+  let selfClosing = """<worksheet><sheetData/><mergeCells/></worksheet>"""
+  for cs in [1,3,8,64]:
+    doAssert collectAfterSkip(selfClosing, cs) == @["S:worksheet","S:sheetData","E:sheetData","S:mergeCells","E:mergeCells","E:worksheet"]
+
 echo "txmlio: all tokenizer and spandom tests passed"

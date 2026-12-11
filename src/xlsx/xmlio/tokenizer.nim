@@ -424,6 +424,155 @@ proc findSequence(t: XlsxXmlTokenizer, start: int, value: string): int =
     failXml("unterminated XML construct: " & value)
   -1
 
+proc skipName(t: XlsxXmlTokenizer, start: int): int =
+  ## Advance past an XML name. Returns -1 when incomplete and not final.
+  if start >= t.buffer.len:
+    if t.final:
+      failXml("expected an XML name at position " & $start)
+    return -1
+  if not isNameStart(t.byteAt(start)):
+    failXml("expected an XML name at position " & $start)
+  var pos = start
+  while pos < t.buffer.len and isNameChar(t.byteAt(pos)):
+    inc pos
+  if pos == t.buffer.len and not t.final:
+    return -1
+  result = pos
+
+proc localNameMatchesAt(t: XlsxXmlTokenizer, nameStart, nameEnd: int, local: string): bool =
+  var actualStart = nameStart
+  var i = nameStart
+  while i < nameEnd:
+    if t.byteAt(i) == byte(':'):
+      actualStart = i + 1
+      break
+    inc i
+  let actualLen = nameEnd - actualStart
+  if actualLen != local.len: return false
+  for j in 0 ..< local.len:
+    if t.byteAt(actualStart + j) != byte(local[j]):
+      return false
+  true
+
+proc skipElementBody*(t: XlsxXmlTokenizer, localName: string, depth: var int): bool =
+  ## Skip body content until the matching end tag of `localName` is consumed.
+  ## Call after consuming a non-self-closing start token for `localName`.
+  ## `depth` must start at 1. Returns true when the end tag was consumed.
+  ## Returns false when more input is needed; caller must addChunk() and retry.
+  ## On false, `t.pos` is rewound to the start of the incomplete markup so the
+  ## next call resumes safely. No text/attribute decoding or token objects.
+  while true:
+    if t.pos >= t.buffer.len:
+      if t.final:
+        failXml("unterminated element: " & localName)
+      return false
+    if t.byteAt(t.pos) != byte('<'):
+      inc t.pos
+      continue
+
+    let markupStart = t.pos
+    if t.pos + 1 >= t.buffer.len:
+      if t.final: failXml("unterminated markup while skipping " & localName)
+      t.pos = markupStart
+      return false
+    let b1 = t.byteAt(t.pos + 1)
+
+    if b1 == byte('!'):
+      # Distinguish comment / CDATA / declaration. Need enough for prefix.
+      if t.startsWithAt(t.pos, "<!--"):
+        let endPos = t.findSequence(t.pos + 4, "-->")
+        if endPos < 0: t.pos = markupStart; return false
+        t.pos = endPos + 3
+        continue
+      # CDATA prefix may be split across chunks.
+      let cdataPrefix = "<![CDATA["
+      var maybeCdata = true
+      let avail = t.buffer.len - t.pos
+      for k in 0 ..< min(avail, cdataPrefix.len):
+        if t.byteAt(t.pos + k) != byte(cdataPrefix[k]):
+          maybeCdata = false
+          break
+      if maybeCdata and avail < cdataPrefix.len:
+        if t.final: failXml("unterminated CDATA while skipping " & localName)
+        t.pos = markupStart
+        return false
+      if t.startsWithAt(t.pos, cdataPrefix):
+        let endPos = t.findSequence(t.pos + 9, "]]>")
+        if endPos < 0: t.pos = markupStart; return false
+        t.pos = endPos + 3
+        continue
+      if t.startsWithAt(t.pos, "<!DOCTYPE") or t.startsWithAt(t.pos, "<!ENTITY"):
+        failXml("DTD declarations are not allowed")
+      let endPos = t.findSequence(t.pos + 2, ">")
+      if endPos < 0: t.pos = markupStart; return false
+      t.pos = endPos + 1
+      continue
+
+    if b1 == byte('?'):
+      let endPos = t.findSequence(t.pos + 2, "?>")
+      if endPos < 0: t.pos = markupStart; return false
+      t.pos = endPos + 2
+      continue
+
+    if b1 == byte('/'):
+      let nameStart = t.pos + 2
+      let nameEnd = t.skipName(nameStart)
+      if nameEnd < 0: t.pos = markupStart; return false
+      var p = nameEnd
+      while p < t.buffer.len and isSpace(t.byteAt(p)):
+        inc p
+      if p >= t.buffer.len:
+        if t.final: failXml("unterminated end tag while skipping " & localName)
+        t.pos = markupStart
+        return false
+      if t.byteAt(p) != byte('>'):
+        failXml("unexpected characters in end tag while skipping " & localName)
+      if t.localNameMatchesAt(nameStart, nameEnd, localName):
+        dec depth
+        if depth == 0:
+          t.pos = p + 1
+          dec t.depth
+          return true
+      t.pos = p + 1
+      continue
+
+    # Start tag
+    let nameStart = t.pos + 1
+    let nameEnd = t.skipName(nameStart)
+    if nameEnd < 0: t.pos = markupStart; return false
+    let same = t.localNameMatchesAt(nameStart, nameEnd, localName)
+    var p = nameEnd
+    var quote: byte = 0
+    while true:
+      if p >= t.buffer.len:
+        if t.final: failXml("unterminated start tag while skipping " & localName)
+        t.pos = markupStart
+        return false
+      let c = t.byteAt(p)
+      if quote != 0:
+        if c == quote:
+          quote = 0
+        inc p
+        continue
+      if c == byte('"') or c == byte(39):
+        quote = c
+        inc p
+        continue
+      if c == byte('>'):
+        t.pos = p + 1
+        if same:
+          inc depth
+        break
+      if c == byte('/') and p + 1 < t.buffer.len and t.byteAt(p + 1) == byte('>'):
+        t.pos = p + 2
+        # self-closing same-name tag: no depth change
+        break
+      if c == byte('/') and p + 1 >= t.buffer.len:
+        if t.final: failXml("unterminated start tag while skipping " & localName)
+        t.pos = markupStart
+        return false
+      inc p
+
 proc parseAttributes(t: XlsxXmlTokenizer, token: var XlsxXmlToken): bool =
   ## Parse attributes. Returns false when the input is incomplete.
   var pos = t.pos
