@@ -60,6 +60,7 @@ OPTIONAL = {"opendocs"}
 
 VERSIONS = {
     "xl": "baseline fork, commit 3f4a3ee50eff48e03502a6d3a5dc335ff9ba00b6",
+    "xl_stream": "streaming reader (openReader), same build as xl",
     "calamine": "0.38.0",
     "rust_xlsxwriter": "0.104.0",
     "libxlsxwriter": "1.2.5",
