@@ -77,3 +77,34 @@ Numbers 100k sanity after change: 1.002 s mean (sd 0.015), 16.0 MiB RSS.
 - Full matrix (10k/100k/1M, numeric/repeated-text/unique-text/mixed/sparse) × ssmMemory/lazy/mmap, 5 runs each.
 - Flamegraph when `perf` is available (blocked by `kernel.perf_event_paranoid`).
 - Differential/large-file stress runs beyond existing suites.
+
+## Actualización: API aditiva de metadata diferida (`perf/reader-initialization`)
+
+Se añadió `deferSheetMetadata` (default `false`) y API pública
+`loadSheetMetadata(reader, sheet)` / `loadSheetMetadata(sheet)` +
+`metadataLoaded(sheet)` + `XlsxSheetMetadataState`.
+
+Semántica:
+- `readSheetMetadata=true, deferSheetMetadata=false`: comportamiento actual (eager).
+- `readSheetMetadata=true, deferSheetMetadata=true`: `openReader` no carga metadata de hoja; queda `xmsDeferred` y se carga bajo demanda.
+- `readSheetMetadata=false`: `xmsNotRequested`; no se carga automáticamente ni bajo demanda. `readSheetMetadata` tiene precedencia sobre `deferSheetMetadata`.
+
+La carga diferida reabre la entrada ZIP de la worksheet (stream fresco), es
+idempotente tras éxito, y funciona antes/después/sin iteración de filas; falla
+tras `close()` o si el XML es inválido (estado `xmsError`, reintentable). No
+cambia `rows()`.
+
+Medición local (release, 100k×10, una corrida orientativa):
+
+| Dataset | modo | open ms | first row ms | iter ms | meta ms | total sin meta | total con meta |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| numbers_100k | eager | 238.2 | 0.47 | 588.7 | 0.0 | 826.9 | 826.9 |
+| numbers_100k | deferred | 0.4 | 0.46 | 595.9 | 225.2 | **596.4** | 821.6 |
+| numbers_100k | disabled | 0.5 | 0.58 | 570.7 | 0.0 | 571.2 | 571.2 |
+| strings_100k | eager | 642.6 | 0.43 | 691.6 | 0.0 | 1334.2 | 1334.2 |
+| strings_100k | deferred | 403.2 | 0.41 | 686.4 | 242.6 | **1089.6** | 1332.3 |
+| strings_100k | disabled | 434.6 | 0.41 | 711.6 | 0.0 | 1146.2 | 1146.2 |
+
+Lectura: el beneficio principal es apertura/tiempo-hasta-primer-uso cuando no se
+pide metadata (o se pide más tarde), no una reducción del trabajo total cuando
+se carga toda la metadata.

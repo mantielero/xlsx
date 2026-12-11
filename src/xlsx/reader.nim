@@ -17,7 +17,13 @@
 ##
 ## Worksheet metadata is available before iterating rows: sheet visibility,
 ## declared dimension, merged ranges, column definitions and workbook defined
-## names. Streamed rows carry their hidden flag and outline level.
+## names. By default metadata is loaded eagerly during `openReader`. Set
+## `deferSheetMetadata=true` (with `readSheetMetadata=true`) to open fast and
+## load metadata later with `loadSheetMetadata` (idempotent; reopens the ZIP
+## entry, so it works before/after row iteration but not after `close`). Set
+## `readSheetMetadata=false` when metadata is not needed at all.
+## `readSheetMetadata` takes precedence over `deferSheetMetadata`.
+## Streamed rows carry their hidden flag and outline level.
 ## `readSheetsParallel` and `summarizeSheetsParallel` distribute whole sheets
 ## across workers when compiled with `--threads:on`.
 
