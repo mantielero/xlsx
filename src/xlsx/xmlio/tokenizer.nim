@@ -414,12 +414,29 @@ proc parseName(t: XlsxXmlTokenizer, start: int): int =
     raise newException(XlsxXmlLimitError, "incomplete XML name")
   result = pos
 
+proc cMemchr(s: pointer, c: cint, n: csize_t): pointer {.importc: "memchr", header: "<string.h>".}
+
+proc findByte(t: XlsxXmlTokenizer, start: int, needle: byte): int =
+  let remaining = t.buffer.len - start
+  if remaining <= 0:
+    return -1
+  let found = cMemchr(t.buffer[start].addr, cint(needle), csize_t(remaining))
+  if found == nil:
+    -1
+  else:
+    cast[int](found) - cast[int](t.buffer[0].addr)
+
 proc findSequence(t: XlsxXmlTokenizer, start: int, value: string): int =
+  if value.len == 0: return start
   var pos = start
+  let first = byte(value[0])
   while pos + value.len <= t.buffer.len:
-    if t.startsWithAt(pos, value):
-      return pos
-    inc pos
+    let hit = t.findByte(pos, first)
+    if hit < 0 or hit + value.len > t.buffer.len:
+      break
+    if t.startsWithAt(hit, value):
+      return hit
+    pos = hit + 1
   if t.final:
     failXml("unterminated XML construct: " & value)
   -1
@@ -467,7 +484,13 @@ proc skipElementBody*(t: XlsxXmlTokenizer, localName: string, depth: var int): b
         failXml("unterminated element: " & localName)
       return false
     if t.byteAt(t.pos) != byte('<'):
-      inc t.pos
+      let hit = t.findByte(t.pos, byte('<'))
+      if hit < 0:
+        t.pos = t.buffer.len
+        if t.final:
+          failXml("unterminated element: " & localName)
+        return false
+      t.pos = hit
       continue
 
     let markupStart = t.pos
