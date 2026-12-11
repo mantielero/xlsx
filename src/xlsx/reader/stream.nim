@@ -1143,32 +1143,42 @@ proc boolValue*(cell: XlsxStreamCell): bool =
   of "0", "FALSE", "": false
   else: failStream("invalid boolean in cell " & cell.reference & ": " & cell.value)
 
-proc parseCellRef(value: string): tuple[row, col: int] =
+proc parseCellRefSlice(slice: XlsxSlice): tuple[row, col: int] =
   var i = 0
-  if i < value.len and value[i] == '$': inc i
+  if i < slice.len and slice.data[i] == byte('$'): inc i
   var col = 0
-  while i < value.len:
-    let c = value[i]
+  while i < slice.len:
+    let c = char(slice.data[i])
     let digit =
       if c >= 'A' and c <= 'Z': ord(c) - ord('A') + 1
       elif c >= 'a' and c <= 'z': ord(c) - ord('a') + 1
       else: break
     col = col * 26 + digit
     inc i
-  if col == 0 or i >= value.len:
-    failStream("invalid cell reference: " & value)
-  if value[i] == '$': inc i
-  let rowText = value[i .. ^1]
-  if rowText.len == 0:
-    failStream("invalid cell reference: " & value)
-  try:
-    result.row = parseInt(rowText) - 1
-  except ValueError:
-    failStream("invalid cell reference: " & value)
+  if col == 0 or i >= slice.len:
+    failStream("invalid cell reference: " & slice.sliceString)
+  if slice.data[i] == byte('$'): inc i
+  if i >= slice.len:
+    failStream("invalid cell reference: " & slice.sliceString)
+  var row = 0
+  while i < slice.len:
+    let b = slice.data[i]
+    if b < byte('0') or b > byte('9'):
+      failStream("invalid cell reference: " & slice.sliceString)
+    row = row * 10 + int(b - byte('0'))
+    inc i
+  result.row = row - 1
   result.col = col - 1
   if result.row < 0 or result.row >= MaxRows or
      result.col < 0 or result.col >= MaxCols:
-    failStream("cell reference outside Excel limits: " & value)
+    failStream("cell reference outside Excel limits: " & slice.sliceString)
+
+proc parseCellRef(value: string): tuple[row, col: int] =
+  if value.len == 0:
+    failStream("invalid cell reference: " & value)
+  var tmp = value
+  let slice = XlsxSlice(data: cast[ptr UncheckedArray[byte]](addr tmp[0]), len: tmp.len)
+  parseCellRefSlice(slice)
 
 proc parseCellRange(value: string): XlsxCellRange =
   ## Parse an A1 cell reference or range into normalized zero-based bounds.
@@ -1718,10 +1728,8 @@ proc parseCellKindSlice(slice: XlsxSlice): XlsxStreamCellType =
 
 proc parseCellKind(value: string): XlsxStreamCellType =
   if value.len == 0: return sctNumber
-  # fallback for string callers
-  var tmp: seq[byte]
   case value
-  of "", "n": sctNumber
+  of "n": sctNumber
   of "s": sctSharedString
   of "str": sctStr
   of "inlineStr": sctInlineStr
@@ -3448,18 +3456,27 @@ iterator rows*(sheet: XlsxStreamSheet): XlsxStreamRow =
           bufHighWater = -1
         elif inRow and token.localIs("c"):
           inCell = true
-          refText = token.attrString("r")
+          let rSlice = token.attrSlice("r")
+          refText.setLen(0)
           value.setLen(0)
           formula.setLen(0)
           formulaType = sftNone
           formulaRef = ""
           sharedIndex = -1
-          inlineText = ""
-          inlineState = newRichTextState()
+          inlineText.setLen(0)
+          inlineState.runs.setLen(0)
+          inlineState.runText.setLen(0)
+          inlineState.inRun = false
+          inlineState.inProperties = false
+          inlineState.inText = false
+          inlineState.phoneticDepth = 0
+          inlineState.hasRuns = false
+          inlineState.runFont = default(Font)
           style = token.attrInt("s", -1)
           kind = parseCellKindSlice(token.attrSlice("t"))
-          if refText.len > 0:
-            col = parseCellRef(refText).col
+          if rSlice.len > 0:
+            col = parseCellRefSlice(rSlice).col
+            addSlice(refText, rSlice)
           else:
             col = lastCol + 1
           if col < 0 or col >= MaxCols:
@@ -3484,8 +3501,15 @@ iterator rows*(sheet: XlsxStreamSheet): XlsxStreamRow =
           sharedIndex = token.attrInt("si", -1)
         elif inCell and token.localIs("is"):
           inInline = true
-          inlineText = ""
-          inlineState = newRichTextState()
+          inlineText.setLen(0)
+          inlineState.runs.setLen(0)
+          inlineState.runText.setLen(0)
+          inlineState.inRun = false
+          inlineState.inProperties = false
+          inlineState.inText = false
+          inlineState.phoneticDepth = 0
+          inlineState.hasRuns = false
+          inlineState.runFont = default(Font)
       of xtEnd:
         if token.localIs("is") and inInline:
           inInline = false
