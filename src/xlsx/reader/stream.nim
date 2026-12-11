@@ -1690,7 +1690,36 @@ proc cell*(row: XlsxStreamRow, reference: string): XlsxStreamCell =
     XlsxStreamCell(col: rc.col, reference: reference, kind: sctEmpty,
                  style: -1, sharedIndex: -1)
 
+proc parseCellKindSlice(slice: XlsxSlice): XlsxStreamCellType =
+  if slice.len == 0: return sctNumber
+  case slice.len
+  of 1:
+    case char(slice.data[0])
+    of 'n', 'N': return sctNumber
+    of 's', 'S': return sctSharedString
+    of 'b', 'B': return sctBoolean
+    of 'e', 'E': return sctError
+    of 'd', 'D': return sctDate
+    else: discard
+  of 3:
+    let a = toLowerAscii(char(slice.data[0]))
+    let b = toLowerAscii(char(slice.data[1]))
+    let c = toLowerAscii(char(slice.data[2]))
+    if a == 's' and b == 't' and c == 'r': return sctStr
+  of 9:
+    var ok = true
+    let expected = "inlinestr"
+    for i in 0 ..< 9:
+      if toLowerAscii(char(slice.data[i])) != expected[i]:
+        ok = false; break
+    if ok: return sctInlineStr
+  else: discard
+  failStream("unsupported cell type: " & slice.sliceString)
+
 proc parseCellKind(value: string): XlsxStreamCellType =
+  if value.len == 0: return sctNumber
+  # fallback for string callers
+  var tmp: seq[byte]
   case value
   of "", "n": sctNumber
   of "s": sctSharedString
@@ -3428,7 +3457,7 @@ iterator rows*(sheet: XlsxStreamSheet): XlsxStreamRow =
           inlineText = ""
           inlineState = newRichTextState()
           style = token.attrInt("s", -1)
-          kind = parseCellKind(token.attrString("t"))
+          kind = parseCellKindSlice(token.attrSlice("t"))
           if refText.len > 0:
             col = parseCellRef(refText).col
           else:

@@ -183,6 +183,14 @@ proc splitName(slice: XlsxSlice): tuple[prefix, local: XlsxSlice] =
       return
   result.local = slice
 
+proc sliceEquals*(slice: XlsxSlice, value: string): bool {.inline.} =
+  if slice.len != value.len:
+    return false
+  for i in 0 ..< value.len:
+    if slice.data[i] != byte(value[i]):
+      return false
+  true
+
 proc addDecoded(t: XlsxXmlTokenizer, b: byte) =
   t.decoded.add char(b)
 
@@ -488,10 +496,12 @@ proc parseAttributes(t: XlsxXmlTokenizer, token: var XlsxXmlToken): bool =
     token.attrs.add XlsxXmlAttr(name: nameSlice, localName: split.local,
                               value: decoded, ownedValue: ownedValue)
 
-    let lowered = sliceString(split.local)
-    if lowered == "xmlns":
+    # Namespace declarations are rare; avoid allocating strings for every
+    # attribute. Only record xmlns declarations (handled again at root by
+    # registerNamespaces for strict detection, but keep here for completeness).
+    if sliceEquals(split.local, "xmlns") and split.prefix.len == 0:
       t.namespaces[""] = sliceString(decoded)
-    elif sliceString(split.prefix) == "xmlns":
+    elif sliceEquals(split.prefix, "xmlns"):
       t.namespaces[sliceString(split.local)] = sliceString(decoded)
     pos = t.pos
 
