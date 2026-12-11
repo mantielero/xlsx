@@ -1,13 +1,13 @@
 #====================================================================
 #
 #         xlsx - Open XML Spreadsheet Library for Nim
-#               Copyright (c) 2026 mantielero
+#               Copyright (c) 2026 Nim Community
 #
 #====================================================================
 
 # Package
 version       = "0.1.0"
-author        = "mantielero"
+author        = "Nim Community"
 description   = "Formula evaluator for the xlsx library (separate package)"
 license       = "MIT"
 srcDir        = "src"

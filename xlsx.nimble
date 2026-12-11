@@ -1,7 +1,7 @@
 #====================================================================
 #
 #         xlsx - Open XML Spreadsheet Library for Nim
-#               Copyright (c) 2026 mantielero
+#               Copyright (c) 2026 Nim Community
 #
 #====================================================================
 
@@ -9,7 +9,7 @@ import std/os
 
 # Package
 version       = "2.0.0"
-author        = "mantielero"
+author        = "Nim Community"
 description   = "xlsx - a pure Nim library to read, write and edit .xlsx/.xlsm/.xltx/.xltm files"
 license       = "MIT"
 skipDirs      = @["examples", "docs", "site", "xlsx_calc"]
