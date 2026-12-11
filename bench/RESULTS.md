@@ -316,3 +316,34 @@ flat between 100k and 1M rows in both modes, so memory remains bounded by the
 worker pool and block size. During tuning, 4 MiB blocks reached ~231 MiB RSS at
 100k rows versus ~44 MiB with 1 MiB blocks while improving size by only 0.3%,
 which is why the default block size is 1 MiB.
+
+## opendocs (nimbase/opendocs) — exploratory comparison (2026-12-11)
+
+Repository: https://github.com/nimbase/opendocs (cloned at `ae5f828` / `main`, shallow clone on 2026-12-11). Built with `nim c -d:release --mm:orc` (Nim 2.2.14) using the same bench harness (`bench/time_one.py`, one process per run, wall-clock, peak RSS = `ru_maxrss`). Datasets are the same generated `bench/data/*` files.
+
+Bench sources added in this repo: `bench/nim/bench_read_opendocs.nim`, `bench/nim/bench_write_opendocs.nim`. `bench/bench.py` also registers `opendocs` as a reader/writer for future runs.
+
+**Method note (apples-to-oranges):** this `xlsx`'s bench reads by cell value through the editor/stream model (`sheet[row,col].value` / typed cells) and writes typed cells. opendocs' reader bench uses `getRows` (formatted string grid, builds the full sheet in memory) because that is its native read API; opendocs' writer uses `setCellInt`/`setCellStr`/`setCellNum`. Counts/sums are derived from the returned strings, so the work done is not identical. Results below are indicative, not a strict like-for-like microbenchmark.
+
+### opendocs read
+
+| Level | Dataset | n | Mean (s) | sd (s) | 95% CI (± s) | min (s) | max (s) | Mean RSS (MiB) | RSS sd (MiB) | Note |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 10k | numbers | 5 | 0.735 | 0.020 | 0.017 | 0.713 | 0.767 | 931.2 | 0.2 | |
+| 10k | strings | 5 | 88.951 | 2.202 | 1.930 | 87.024 | 92.665 | 951.9 | 0.4 | very slow vs others (same dataset) |
+| 10k | dates | 5 | 1.743 | 0.044 | 0.039 | 1.699 | 1.811 | 937.5 | 0.1 | |
+| 100k | numbers | 3 | 36.390 | 16.467 | 18.634 | 25.647 | 55.348 | 7880.8 | 325.2 | high variance / memory |
+| 100k | strings | 3 | - | - | - | - | - | - | - | crashed all 3 runs: `SIGSEGV` (rc -11, nil deref) |
+| 100k | dates | 3 | 33.676 | 1.814 | 2.052 | 32.045 | 35.629 | 8296.4 | 80.0 | |
+
+### opendocs write
+
+| Level | Dataset | n | Mean (s) | sd (s) | 95% CI (± s) | min (s) | max (s) | Mean RSS (MiB) | RSS sd (MiB) | Output (MiB) |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 10k | numbers | 5 | 11.868 | 0.063 | 0.055 | 11.784 | 11.952 | 58.9 | 0.2 | 0.5 |
+| 10k | strings | 5 | 12.013 | 0.096 | 0.084 | 11.926 | 12.155 | 80.0 | 0.6 | 0.9 |
+| 10k | dates | 5 | 11.852 | 0.063 | 0.056 | 11.761 | 11.919 | 59.1 | 0.3 | 0.5 |
+
+100k/1m opendocs writes were not run (the 10k write is already ~12 s per run, which extrapolates to hours for 100k/1m in this harness).
+
+**Caveats:** opendocs is a broader multi-format package (DOCX/PDF/XLSX/...) and its XLSX reader builds a formatted string grid (`getRows`) rather than exposing a typed streaming cell iterator; memory/time include that representation. The 100k strings read crashed (SIGSEGV) on this machine/build; numbers/dates 100k reads completed but used ~8 GiB RSS. Treat these numbers as a rough point of comparison, not a definitive ranking.

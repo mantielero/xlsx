@@ -42,6 +42,7 @@ READERS = {
     "calamine": "read_calamine",
     "xlsxio": "read_xlsxio",
     "OpenXLSX": "read_openxlsx",
+    "opendocs": "read_opendocs",
 }
 
 WRITERS = {
@@ -50,7 +51,11 @@ WRITERS = {
     "libxlsxwriter": "write_libxlsxwriter",
     "xlsxio": "write_xlsxio",
     "OpenXLSX": "write_openxlsx",
+    "opendocs": "write_opendocs",
 }
+
+# Optional: not built by setup.sh (needs external nimble deps); skipped when missing.
+OPTIONAL = {"opendocs"}
 
 VERSIONS = {
     "xl": "baseline fork, commit 3f4a3ee50eff48e03502a6d3a5dc335ff9ba00b6",
@@ -59,6 +64,7 @@ VERSIONS = {
     "libxlsxwriter": "1.2.5",
     "xlsxio": "0.2.37",
     "OpenXLSX": "0.5.1",
+    "opendocs": "nimbase/opendocs (https://github.com/nimbase/opendocs)",
 }
 
 
@@ -66,7 +72,7 @@ def require_binaries() -> None:
     missing = [
         name
         for name in list(READERS.values()) + list(WRITERS.values()) + ["generate"]
-        if not (BUILD / name).is_file()
+        if not (BUILD / name).is_file() and name not in {READERS.get(k) or WRITERS.get(k) for k in OPTIONAL}
     ]
     if missing:
         raise SystemExit(
@@ -228,6 +234,11 @@ def run(
                 if key in merged and not force:
                     print(f"read   {name:16} {dataset:7} {level:5} cached", flush=True)
                     continue
+                if not (BUILD / binary).is_file():
+                    if name in OPTIONAL:
+                        print(f"read   {name:16} {dataset:7} {level:5} skipped (missing binary)", flush=True)
+                        continue
+                    raise SystemExit(f"missing benchmark binary: {binary}\nrun ./bench/setup.sh first")
                 samples = [
                     run_command(
                         name,
@@ -248,6 +259,11 @@ def run(
                 if key in merged and not force:
                     print(f"write  {name:16} {dataset:7} {level:5} cached", flush=True)
                     continue
+                if not (BUILD / binary).is_file():
+                    if name in OPTIONAL:
+                        print(f"write  {name:16} {dataset:7} {level:5} skipped (missing binary)", flush=True)
+                        continue
+                    raise SystemExit(f"missing benchmark binary: {binary}\nrun ./bench/setup.sh first")
                 out = OUTPUT / f"{name}_{dataset}_{level}.xlsx"
                 samples = [
                     run_command(
