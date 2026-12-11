@@ -124,8 +124,9 @@ type
     deferSheetMetadata*: bool = false
       ## When `true` and `readSheetMetadata` is also `true`, `openReader`
       ## skips worksheet metadata loading but leaves it available for an
-      ## explicit `loadSheetMetadata` call. When `readSheetMetadata` is
-      ## `false`, metadata is not loaded and is not made available later.
+      ## explicit `loadSheetMetadata` call. `readSheetMetadata` takes precedence
+      ## over `deferSheetMetadata`: if `readSheetMetadata` is `false`, metadata
+      ## is not loaded and cannot be requested later.
     readImageData*: bool = false
       ## Load related image bytes into `XlsxImage.data`. Metadata is always read;
       ## bytes are opt-in so image-heavy workbooks stay bounded by default.
@@ -985,8 +986,7 @@ type
       ## Sheet-scoped `_xlnm.Print_Titles`, when present.
     protection*: Option[XlsxStreamSheetProtection]
       ## Sheet protection from `<sheetProtection>`, when present.
-    metadataState*: XlsxSheetMetadataState = xmsNotRequested
-      ## Loading state of worksheet metadata for this sheet.
+    metadataState: XlsxSheetMetadataState = xmsNotRequested
     reader: XlsxReader
 
   SharedStringSpan = tuple[start, length: int, hasRuns: bool]
@@ -3266,6 +3266,9 @@ proc loadSheetMetadata*(reader: XlsxReader, sheet: XlsxStreamSheet) =
   ## `xmsError`; a later call may retry. Loading uses the reader's existing
   ## package (ZIP) handle; it is valid before iteration, after iteration, or
   ## without iterating, but not after `reader.close()`.
+  ##
+  ## Each load opens an independent ZIP/deflate stream; there is no guarantee of
+  ## thread-safety for concurrent loads on the same reader or sheet.
   if reader == nil or sheet == nil:
     failStream("sheet metadata load requested for a nil reader/sheet")
   if reader.closed:
@@ -3296,6 +3299,10 @@ proc loadSheetMetadata*(sheet: XlsxStreamSheet) =
   if sheet == nil or sheet.reader == nil:
     failStream("sheet metadata load requested for a nil sheet/reader")
   loadSheetMetadata(sheet.reader, sheet)
+
+proc metadataState*(sheet: XlsxStreamSheet): XlsxSheetMetadataState =
+  ## Loading state of worksheet metadata for this sheet.
+  if sheet == nil: xmsNotRequested else: sheet.metadataState
 
 proc metadataLoaded*(sheet: XlsxStreamSheet): bool =
   ## Whether worksheet metadata has been loaded successfully.

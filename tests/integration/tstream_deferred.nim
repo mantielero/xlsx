@@ -9,8 +9,8 @@ proc repoRoot(): string =
   normalizePath(result)
 
 proc assertSameMeta(a, b: XlsxStreamSheet) =
-  doAssert a.metadataState == xmsLoaded
-  doAssert b.metadataState == xmsLoaded
+  doAssert a.metadataState() == xmsLoaded
+  doAssert b.metadataState() == xmsLoaded
   doAssert a.dimension.reference == b.dimension.reference
   doAssert a.dimension.firstRow == b.dimension.firstRow
   doAssert a.dimension.firstCol == b.dimension.firstCol
@@ -46,7 +46,7 @@ proc countRows(sheet: XlsxStreamSheet): int =
 block eagerDefault:
   let r = openReader(repoRoot() / "tests/fixtures/openpyxl/sample.xlsx")
   let s = r.sheet(0)
-  doAssert s.metadataState == xmsLoaded
+  doAssert s.metadataState() == xmsLoaded
   doAssert metadataLoaded(s)
   doAssert s.dimension.reference.len > 0
   r.close()
@@ -55,11 +55,11 @@ block deferredNotLoadedOnOpen:
   let r = openReader(repoRoot() / "tests/fixtures/openpyxl/sample.xlsx",
                      XlsxReaderOptions(readSheetMetadata: true, deferSheetMetadata: true))
   let s = r.sheet(0)
-  doAssert s.metadataState == xmsDeferred
+  doAssert s.metadataState() == xmsDeferred
   doAssert not metadataLoaded(s)
   # rows still work
   doAssert countRows(s) > 0
-  doAssert s.metadataState == xmsDeferred
+  doAssert s.metadataState() == xmsDeferred
   r.close()
 
 block deferredLoadBeforeIter:
@@ -69,9 +69,9 @@ block deferredLoadBeforeIter:
     XlsxReaderOptions(readSheetMetadata: true, deferSheetMetadata: true))
   let se = eager.sheet(0)
   let sd = deferred.sheet(0)
-  doAssert sd.metadataState == xmsDeferred
+  doAssert sd.metadataState() == xmsDeferred
   loadSheetMetadata(deferred, sd)
-  doAssert sd.metadataState == xmsLoaded
+  doAssert sd.metadataState() == xmsLoaded
   assertSameMeta(sd, se)
   doAssert countRows(sd) == countRows(se)
   eager.close()
@@ -85,9 +85,9 @@ block deferredLoadAfterIter:
   let se = eager.sheet(0)
   let sd = deferred.sheet(0)
   let rowsBefore = countRows(sd)
-  doAssert sd.metadataState == xmsDeferred
+  doAssert sd.metadataState() == xmsDeferred
   loadSheetMetadata(sd) # convenience overload
-  doAssert sd.metadataState == xmsLoaded
+  doAssert sd.metadataState() == xmsLoaded
   assertSameMeta(sd, se)
   doAssert rowsBefore == countRows(se)
   # can iterate again after metadata load
@@ -105,7 +105,7 @@ block idempotent:
   let merges = s.mergedCells.len
   loadSheetMetadata(deferred, s)
   loadSheetMetadata(s)
-  doAssert s.metadataState == xmsLoaded
+  doAssert s.metadataState() == xmsLoaded
   doAssert s.dimension.reference == dim
   doAssert s.mergedCells.len == merges
   deferred.close()
@@ -114,14 +114,14 @@ block disabledNotLoadable:
   let r = openReader(repoRoot() / "tests/fixtures/openpyxl/sample.xlsx",
                      XlsxReaderOptions(readSheetMetadata: false))
   let s = r.sheet(0)
-  doAssert s.metadataState == xmsNotRequested
+  doAssert s.metadataState() == xmsNotRequested
   var raised = false
   try:
     loadSheetMetadata(r, s)
   except CatchableError:
     raised = true
   doAssert raised
-  doAssert s.metadataState == xmsNotRequested
+  doAssert s.metadataState() == xmsNotRequested
   r.close()
 
 block closedReader:
@@ -158,7 +158,7 @@ block deferredAllSheetsEquivalent:
   for i in 0 ..< eager.count:
     let se = eager.sheet(i)
     let sd = deferred.sheet(i)
-    doAssert sd.metadataState == xmsDeferred
+    doAssert sd.metadataState() == xmsDeferred
     # load some after iter, some before
     if i mod 2 == 0:
       discard countRows(sd)
@@ -195,13 +195,13 @@ block malformedXmlDeferred:
   except CatchableError:
     raised = true
   doAssert raised
-  doAssert s.metadataState == xmsError
+  doAssert s.metadataState() == xmsError
   var raised2 = false
   try:
     loadSheetMetadata(r, s)
   except CatchableError:
     raised2 = true
   doAssert raised2
-  doAssert s.metadataState == xmsError
+  doAssert s.metadataState() == xmsError
   r.close()
   removeFile(tmp.path)
