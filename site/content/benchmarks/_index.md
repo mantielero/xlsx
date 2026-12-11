@@ -12,7 +12,7 @@ Libraries that only support reading are marked **N/A** for writing.
 | Operation | Library | Language | Time | Peak RSS | Notes |
 |---|---|---:|---:|---:|---|
 | Read | **xlsx** (this repo, editor) | Nim | 0.79 s | 127 MiB | `openWorkbook` (DOM/editor) |
-| Read | **xlsx** (this repo, streaming) | Nim | 1.65 s | 16 MiB | `openReader` streaming iterator (bounded memory) |
+| Read | **xlsx** (this repo, streaming) | Nim | 0.99 s | 16 MiB | `openReader` streaming iterator (bounded memory; optimized perf/reader-optimization, n=5 mean) |
 | Read | khchen/xl (original) | Nim | 11.13 s | 5,418 MiB | Original `xl` this project forked from (`xl.load`) |
 | Read | ringabout/xlsx | Nim | 0.40 s | 127 MiB | Read-only parser (`parseExcel`) |
 | Read | calamine | Rust | 0.33 s | 73 MiB |  |
