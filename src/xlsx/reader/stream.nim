@@ -2039,6 +2039,49 @@ proc indexSharedStringsFromString(xml: string, spans: var seq[SharedStringSpan])
     pos += count
     tokenizer.collectSpans(state, spans)
 
+proc collectSharedStringsFromString(xml: string, values: var seq[string],
+                                    riches: var seq[RichTexts]) =
+  ## Single-pass decode for ssmMemory: avoids indexing then re-tokenizing spans.
+  var
+    tokenizer = newXmlTokenizer()
+    state = newRichTextState()
+    current = ""
+    inSi = false
+    pos = 0
+  while pos < xml.len:
+    let count = min(ChunkSize, xml.len - pos)
+    tokenizer.addChunk(xml.toOpenArrayByte(pos, pos + count - 1),
+                       final = pos + count == xml.len)
+    pos += count
+    while true:
+      let token = tokenizer.next()
+      case token.kind
+      of xtEof, xtNeedMore:
+        break
+      of xtStart:
+        if token.localIs("si"):
+          inSi = true
+          current.setLen(0)
+          state = newRichTextState()
+          if token.selfClosing:
+            values.add ""
+            riches.add @[]
+            inSi = false
+        elif inSi:
+          token.observeRichToken(state, current)
+      of xtEnd:
+        if inSi:
+          token.observeRichToken(state, current)
+          if token.localIs("si") and not token.syntheticEnd:
+            values.add current
+            riches.add state.runs
+            inSi = false
+      of xtText, xtCData:
+        if inSi:
+          token.observeRichToken(state, current)
+      else:
+        discard
+
 proc indexSharedStringsFromMemory(data: ptr UncheckedArray[byte], length: int,
                                   spans: var seq[SharedStringSpan]) =
   var
@@ -2196,12 +2239,7 @@ proc loadSharedStrings(reader: XlsxReader, workbookPart: string) =
   case reader.options.sharedStrings
   of ssmMemory:
     let xml = reader.pkg.readPart(part)
-    var spans: seq[SharedStringSpan] = @[]
-    indexSharedStringsFromString(xml, spans)
-    for span in spans:
-      var riches: RichTexts
-      reader.sharedValues.add decodeSharedString(xml, span, riches)
-      reader.sharedRiches.add riches
+    collectSharedStringsFromString(xml, reader.sharedValues, reader.sharedRiches)
   of ssmLazy:
     reader.sharedData = reader.pkg.readPart(part)
     indexSharedStringsFromString(reader.sharedData, reader.sharedSpans)
@@ -2790,6 +2828,8 @@ proc loadSheetMetadata(reader: XlsxReader, sheet: XlsxStreamSheet) =
         if token.localIs("sheetData"):
           # sheetData is the bulk of the worksheet; skip it at token level by
           # draining until its matching end tag.
+          if token.selfClosing:
+            continue
           var depth = 1
           while depth > 0:
             let t2 = tokenizer.next()
