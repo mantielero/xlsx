@@ -70,6 +70,14 @@ Shared-string modes (strings 100k×10, n=3, `bench_read_stream`, wall+RSS only):
 `openWorkbook` strings 100k×10 was not completed within the 300 s per-run limit
 used during this pass (needs a dedicated long run/profiling).
 
+## Quick profiling (`perf stat`, numbers 100k×10, n=1)
+
+- `openReader` (streaming): 1.010 s elapsed, 4,245,060,747 cycles, 17,535,693,500 instructions, 1,047,861 cache-misses, 1.005 s user.
+- `openWorkbook` (DOM): 1.469 s elapsed, 4,976,820,347 cycles, 16,040,876,501 instructions, 8,974,854 cache-misses, 1.174 s user / 0.293 s sys.
+
+This confirms lower cache-miss/RSS pressure for streaming; CPU remains dominated
+by XML parsing/ZIP decode/string handling. No flamegraph was captured.
+
 ## Correctness
 
 Passed after changes:
@@ -79,7 +87,7 @@ Passed after changes:
 - `tests/integration/tdifferential_stream.nim`
 - `tests/unit/tbookapi.nim`
 
-Full `nimble test` was not rerun on the perf branch before this note.
+Full `nimble test` was not rerun on the perf branch before merge.
 
 ## Remaining work / bottlenecks
 
