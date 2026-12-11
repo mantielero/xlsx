@@ -2661,6 +2661,30 @@ proc loadSheetMetadata(reader: XlsxReader, sheet: XlsxStreamSheet) =
 
       case token.kind
       of xtStart:
+        if token.localIs("sheetData"):
+          # sheetData is the bulk of the worksheet; skip it at token level by
+          # draining until its matching end tag. We still tokenize (cheap to
+          # branch) but avoid building metadata structures. The metadata pass
+          # only needs elements outside sheetData.
+          var depth = 1
+          while depth > 0:
+            let t2 = tokenizer.next()
+            case t2.kind
+            of xtNeedMore:
+              let got2 = stream.read(buffer)
+              if got2 > 0:
+                tokenizer.addChunk(buffer.toOpenArray(0, got2 - 1))
+              else:
+                tokenizer.addChunk([], final = true)
+            of xtEof:
+              failStream("incomplete worksheet XML: " & sheet.part)
+            of xtStart:
+              if t2.localIs("sheetData") and not t2.selfClosing: inc depth
+            of xtEnd:
+              if t2.localIs("sheetData"): dec depth
+            else:
+              discard
+          continue
         if extensionDepth > 0:
           if token.localIs("extLst"):
             inc extensionDepth
@@ -3215,7 +3239,7 @@ proc definedNamesFor*(sheet: XlsxStreamSheet): seq[XlsxDefinedName] =
     if item.sheetIndex == -1 or item.sheetIndex == sheet.index:
       result.add item
 
-proc buildRow(index: int, cells: Table[int, XlsxStreamCell],
+proc buildRow(index: int, cells: var seq[XlsxStreamCell], maxCol: int,
               hidden: bool, outlineLevel: int,
               collapsed: bool): XlsxStreamRow =
   result.index = index
@@ -3223,14 +3247,10 @@ proc buildRow(index: int, cells: Table[int, XlsxStreamCell],
   result.hidden = hidden
   result.outlineLevel = outlineLevel
   result.collapsed = collapsed
-  var maxCol = -1
-  for col in cells.keys:
-    if col > maxCol:
-      maxCol = col
   if maxCol >= 0:
     result.cells = newSeq[XlsxStreamCell](maxCol + 1)
     for col in 0 .. maxCol:
-      if cells.hasKey(col):
+      if col < cells.len and cells[col].kind != sctEmpty:
         result.cells[col] = cells[col]
       else:
         result.cells[col] = XlsxStreamCell(
@@ -3241,8 +3261,25 @@ proc buildRow(index: int, cells: Table[int, XlsxStreamCell],
           sharedIndex: -1
         )
 
-proc storeCell(sheet: XlsxStreamSheet, cells: var Table[int, XlsxStreamCell],
-               col: int, refText: string, kind: XlsxStreamCellType,
+proc emptyStreamCell(col, rowIndex: int): XlsxStreamCell {.inline.} =
+  XlsxStreamCell(col: col, reference: cellRef(rowIndex, col), kind: sctEmpty,
+                 style: -1, sharedIndex: -1)
+
+proc ensureCellBuf(cells: var seq[XlsxStreamCell], col, rowIndex: int) {.inline.} =
+  if col >= cells.len:
+    let old = cells.len
+    cells.setLen(col + 1)
+    for i in old .. col:
+      cells[i] = emptyStreamCell(i, rowIndex)
+
+proc resetCellBuf(cells: var seq[XlsxStreamCell], rowIndex, maxCol: int) {.inline.} =
+  if maxCol >= 0:
+    let limit = min(maxCol, cells.high)
+    for i in 0 .. limit:
+      cells[i] = emptyStreamCell(i, rowIndex)
+
+proc storeCell(sheet: XlsxStreamSheet, cells: var seq[XlsxStreamCell],
+               rowIndex, col: int, refText: string, kind: XlsxStreamCellType,
                value, formula: string, formulaType: XlsxStreamFormulaType,
                formulaRef: string, sharedIndex, style: int,
                inlineRiches: RichTexts) =
@@ -3264,6 +3301,7 @@ proc storeCell(sheet: XlsxStreamSheet, cells: var Table[int, XlsxStreamCell],
   elif finalKind == sctNumber and finalValue.len > 0 and style >= 0 and
        style < sheet.reader.styleIsDate.len and sheet.reader.styleIsDate[style]:
     finalKind = sctDate
+  ensureCellBuf(cells, col, rowIndex)
   cells[col] = XlsxStreamCell(
     col: col,
     reference: refText,
@@ -3300,6 +3338,8 @@ iterator rows*(sheet: XlsxStreamSheet): XlsxStreamRow =
     rowOutline = -1
     rowCollapsed = false
     lastCol = -1
+    maxColSeen = -1
+    bufHighWater = -1
     col = 0
     refText = ""
     kind = sctNumber
@@ -3310,7 +3350,7 @@ iterator rows*(sheet: XlsxStreamSheet): XlsxStreamRow =
     sharedIndex = -1
     inlineText = ""
     style = -1
-    cells = initTable[int, XlsxStreamCell]()
+    cells: seq[XlsxStreamCell] = @[]
     sharedMasters = initTable[int, tuple[formula, reference: string]]()
     running = true
 
@@ -3349,8 +3389,10 @@ iterator rows*(sheet: XlsxStreamSheet): XlsxStreamRow =
           rowCollapsed = token.attrBool("collapsed", false)
           nextRow = rowIndex + 1
           inRow = true
-          cells.clear()
+          resetCellBuf(cells, rowIndex, bufHighWater)
           lastCol = -1
+          maxColSeen = -1
+          bufHighWater = -1
         elif inRow and token.localIs("c"):
           inCell = true
           refText = token.attrString("r")
@@ -3370,6 +3412,7 @@ iterator rows*(sheet: XlsxStreamSheet): XlsxStreamRow =
           if col < 0 or col >= MaxCols:
             failStream("column index outside Excel limits: " & $col)
           lastCol = col
+          if col > maxColSeen: maxColSeen = col
         elif inCell and token.localIs("v"):
           inValue = true
           value = ""
@@ -3419,12 +3462,14 @@ iterator rows*(sheet: XlsxStreamSheet): XlsxStreamRow =
                          $sharedIndex & " in " & effectiveRef)
         elif token.localIs("c") and inCell:
           let effectiveRef = if refText.len > 0: refText else: cellRef(rowIndex, col)
-          sheet.storeCell(cells, col, effectiveRef, kind,
+          sheet.storeCell(cells, rowIndex, col, effectiveRef, kind,
             (if kind == sctInlineStr: inlineText else: value), formula,
             formulaType, formulaRef, sharedIndex, style, inlineState.runs)
+          if col > maxColSeen: maxColSeen = col
+          if maxColSeen > bufHighWater: bufHighWater = maxColSeen
           inCell = false
         elif token.localIs("row") and inRow:
-          yield buildRow(rowIndex, cells, rowHidden, rowOutline, rowCollapsed)
+          yield buildRow(rowIndex, cells, maxColSeen, rowHidden, rowOutline, rowCollapsed)
           inRow = false
         elif token.localIs("sheetData"):
           inSheetData = false
