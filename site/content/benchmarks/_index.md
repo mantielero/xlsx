@@ -12,6 +12,7 @@ Libraries that only support reading are marked **N/A** for writing.
 | Operation | Library | Language | Time | Peak RSS | Notes |
 |---|---|---:|---:|---:|---|
 | Read | **xlsx** (this repo, editor) | Nim | 0.79 s | 127 MiB | `openWorkbook` (DOM/editor) |
+| Read | **xlsx** (this repo, streaming) | Nim | 1.65 s | 16 MiB | `openReader` streaming iterator (bounded memory) |
 | Read | khchen/xl (original) | Nim | 11.13 s | 5,418 MiB | Original `xl` this project forked from (`xl.load`) |
 | Read | ringabout/xlsx | Nim | 0.40 s | 127 MiB | Read-only parser (`parseExcel`) |
 | Read | calamine | Rust | 0.33 s | 73 MiB |  |
@@ -30,7 +31,7 @@ Libraries that only support reading are marked **N/A** for writing.
 
 ## Notes
 
-- **xlsx (this repo)** is measured in two modes: the ergonomic editor API (materializes the workbook) and the streaming writer (bounded memory). The streaming writer is the right choice for large exports.
+- **xlsx (this repo)** is measured in two modes: the ergonomic editor API (materializes the workbook) and the streaming reader/writer (bounded memory). The streaming writer is the right choice for large exports; the streaming reader keeps RSS flat when reading large sheets.
 - **khchen/xl** is the original Nim library this project was forked from.
 - **ringabout/xlsx** (https://github.com/ringabout/xlsx) is a Nim XLSX parser; it supports reading (`parseExcel`) but not writing workbooks.
 - **opendocs** (https://github.com/nimbase/opendocs) is a Nim multi-format document library. Its XLSX read bench uses `getRows` (formatted string grid, full sheet in memory), so the read path is not directly equivalent to typed cell iteration; the 100k numbers read showed high variance (25.6–55.3 s, n=3) and ~7.9 GiB RSS, and the 100k strings read crashed (SIGSEGV). Writing was measured at 10k only.

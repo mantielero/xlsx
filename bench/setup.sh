@@ -67,6 +67,8 @@ cp "$ROOT"/bench/rust/target/release/{generate,read_calamine,write_rust_xlsxwrit
 nim c -d:release --mm:orc --path:"$ROOT" \
   --out:"$ROOT/bench/build/read_xl" "$ROOT/bench/nim/bench_read_xl.nim" >/dev/null
 nim c -d:release --mm:orc --path:"$ROOT" \
+  --out:"$ROOT/bench/build/read_xl_stream" "$ROOT/bench/nim/bench_read_xl_stream.nim" >/dev/null
+nim c -d:release --mm:orc --path:"$ROOT" \
   --out:"$ROOT/bench/build/write_xl" "$ROOT/bench/nim/bench_write_xl.nim" >/dev/null
 nim c -d:release --mm:orc --path:"$ROOT" \
   --out:"$ROOT/bench/build/write_stream_xl" "$ROOT/bench/nim/bench_write_stream.nim" >/dev/null

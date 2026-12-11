@@ -39,6 +39,7 @@ DATASETS = ("numbers", "strings", "dates")
 
 READERS = {
     "xl": "read_xl",
+    "xl_stream": "read_xl_stream",
     "calamine": "read_calamine",
     "xlsxio": "read_xlsxio",
     "OpenXLSX": "read_openxlsx",

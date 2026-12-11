@@ -347,3 +347,15 @@ Bench sources added in this repo: `bench/nim/bench_read_opendocs.nim`, `bench/ni
 100k/1m opendocs writes were not run (the 10k write is already ~12 s per run, which extrapolates to hours for 100k/1m in this harness).
 
 **Caveats:** opendocs is a broader multi-format package (DOCX/PDF/XLSX/...) and its XLSX reader builds a formatted string grid (`getRows`) rather than exposing a typed streaming cell iterator; memory/time include that representation. The 100k strings read crashed (SIGSEGV) on this machine/build; numbers/dates 100k reads completed but used ~8 GiB RSS. Treat these numbers as a rough point of comparison, not a definitive ranking.
+
+## Streaming reader (`read_xl_stream`) — 100k rows × 10 cols (2026-12-11)
+
+Built with `nim c -d:release --mm:orc` (Nim 2.2.14). Same harness (`bench/time_one.py`, one process per run, wall-clock, peak RSS = `ru_maxrss`), same `bench/data/*` datasets. n=3 runs per case.
+
+| Level | Dataset | n | Mean (s) | sd (s) | 95% CI (± s) | min (s) | max (s) | Mean RSS (MiB) | RSS sd (MiB) | Checksum |
+|---|---|---:|---:|---:|---:|---:|---:|---:|---:|---|
+| 100k | numbers | 3 | 1.649 | 0.010 | 0.011 | 1.641 | 1.659 | 15.7 | 0.2 | `count=1000000 number_sum=499999500000.000000 text_length=0 errors=0` |
+| 100k | strings | 3 | 2.456 | 0.473 | 0.535 | 1.996 | 2.940 | 155.6 | 2.8 | `count=1000000 number_sum=0.000000 text_length=15000000 errors=0` |
+| 100k | dates | 3 | 1.316 | 0.016 | 0.019 | 1.305 | 1.335 | 15.9 | 0.1 | `count=1000000 number_sum=89999950000.000000 text_length=0 errors=0` |
+
+Notes: this uses `openReader` + `sheet.rows` (streaming iterator) instead of the editor DOM (`openWorkbook`). Memory stays bounded for numbers/dates (~16 MiB); strings are higher because shared strings are materialized. Compare with the editor reader (`xl`) in the 100k table above (numbers: 0.794 s / 126.9 MiB in the original baseline; 1.483 s / 501.3 MiB in the 2026-12-11 rebuild measurement).
