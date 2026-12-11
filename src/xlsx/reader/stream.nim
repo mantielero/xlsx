@@ -962,14 +962,38 @@ proc attrString(token: XlsxXmlToken, name: string): string =
   let slice = token.attrSlice(name)
   if slice.len == 0: "" else: slice.sliceString
 
+proc addSlice(dest: var string, slice: XlsxSlice) {.inline.} =
+  if slice.len <= 0: return
+  let start = dest.len
+  dest.setLen(start + slice.len)
+  copyMem(dest[start].addr, slice.data, slice.len)
+
+proc parseIntSlice(slice: XlsxSlice, name: string): int =
+  if slice.len == 0:
+    failStream("invalid integer attribute " & name & ": ")
+  var i = 0
+  var sign = 1
+  if slice.data[0] == byte('-'):
+    sign = -1
+    i = 1
+  elif slice.data[0] == byte('+'):
+    i = 1
+  if i >= slice.len:
+    failStream("invalid integer attribute " & name & ": " & slice.sliceString)
+  var n: int64 = 0
+  while i < slice.len:
+    let b = slice.data[i]
+    if b < byte('0') or b > byte('9'):
+      failStream("invalid integer attribute " & name & ": " & slice.sliceString)
+    n = n * 10 + int64(b - byte('0'))
+    inc i
+  result = int(n) * sign
+
 proc attrInt(token: XlsxXmlToken, name: string, default: int): int =
-  let value = token.attrString(name)
-  if value.len == 0:
+  let slice = token.attrSlice(name)
+  if slice.len == 0:
     return default
-  try:
-    parseInt(value)
-  except ValueError:
-    failStream("invalid integer attribute " & name & ": " & value)
+  parseIntSlice(slice, name)
 
 proc attrBool(token: XlsxXmlToken, name: string, default: bool): bool =
   let value = token.attrString(name).toLowerAscii
@@ -3396,8 +3420,8 @@ iterator rows*(sheet: XlsxStreamSheet): XlsxStreamRow =
         elif inRow and token.localIs("c"):
           inCell = true
           refText = token.attrString("r")
-          value = ""
-          formula = ""
+          value.setLen(0)
+          formula.setLen(0)
           formulaType = sftNone
           formulaRef = ""
           sharedIndex = -1
@@ -3415,10 +3439,10 @@ iterator rows*(sheet: XlsxStreamSheet): XlsxStreamRow =
           if col > maxColSeen: maxColSeen = col
         elif inCell and token.localIs("v"):
           inValue = true
-          value = ""
+          value.setLen(0)
         elif inCell and token.localIs("f"):
           inFormula = true
-          formula = ""
+          formula.setLen(0)
           let typeText = token.attrString("t").toLowerAscii
           formulaType =
             case typeText
@@ -3475,9 +3499,9 @@ iterator rows*(sheet: XlsxStreamSheet): XlsxStreamRow =
           inSheetData = false
       of xtText, xtCData:
         if inValue:
-          value.add token.text.sliceString
+          addSlice(value, token.text)
         elif inFormula:
-          formula.add token.text.sliceString
+          addSlice(formula, token.text)
       else:
         discard
 
