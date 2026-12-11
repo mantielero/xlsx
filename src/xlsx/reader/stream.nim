@@ -18,6 +18,8 @@
 ## collected in bounded passes without building a worksheet DOM.
 
 import std/[math, memfiles, options, os, strutils, tables, tempfiles, times]
+when defined(xlsxProfile):
+  import std/monotimes
 import ../opc
 import ../private/fastfloat
 import ../richtext
@@ -27,6 +29,69 @@ import ../core/sheetprotection
 import ../core/workbookprotection
 import ../core/docprops
 export sheetprotection, workbookprotection, docprops
+
+when defined(xlsxProfile):
+  type XlsxProfileStats* = object
+    openTotalNs*: int64
+    openPackageNs*: int64
+    workbookParseNs*: int64
+    loadStylesNs*: int64
+    loadSharedStringsNs*: int64
+    loadDocPropsNs*: int64
+    loadMetadataNs*: int64
+    loadTablesNs*: int64
+    loadCommentsNs*: int64
+    loadDrawingsNs*: int64
+    rowsTotalNs*: int64
+    rowsZipReadNs*: int64
+    rowsTokenizeNs*: int64
+    rowsCellBuildNs*: int64
+    rowsYieldNs*: int64
+    sharedStringsCount*: int64
+    rowsCount*: int64
+    cellsCount*: int64
+
+  var gXlsxProfile*: XlsxProfileStats
+
+  proc resetXlsxProfile*() =
+    gXlsxProfile = XlsxProfileStats()
+
+  template profTime*(field: untyped, body: untyped) =
+    let t0 = getMonoTime()
+    body
+    gXlsxProfile.field += (getMonoTime() - t0).inNanoseconds
+
+  template profTimeAccum*(accNs: var int64, body: untyped) =
+    let t0 = getMonoTime()
+    body
+    accNs += (getMonoTime() - t0).inNanoseconds
+
+  proc xlsxProfileReport*(): string =
+    proc ms(ns: int64): string = $(ns.float / 1_000_000.0)
+    result = "xlsxProfile:" &
+      " openTotalMs=" & ms(gXlsxProfile.openTotalNs) &
+      " openPackageMs=" & ms(gXlsxProfile.openPackageNs) &
+      " workbookParseMs=" & ms(gXlsxProfile.workbookParseNs) &
+      " loadStylesMs=" & ms(gXlsxProfile.loadStylesNs) &
+      " loadSharedStringsMs=" & ms(gXlsxProfile.loadSharedStringsNs) &
+      " loadDocPropsMs=" & ms(gXlsxProfile.loadDocPropsNs) &
+      " loadMetadataMs=" & ms(gXlsxProfile.loadMetadataNs) &
+      " loadTablesMs=" & ms(gXlsxProfile.loadTablesNs) &
+      " loadCommentsMs=" & ms(gXlsxProfile.loadCommentsNs) &
+      " loadDrawingsMs=" & ms(gXlsxProfile.loadDrawingsNs) &
+      " rowsTotalMs=" & ms(gXlsxProfile.rowsTotalNs) &
+      " rowsZipReadMs=" & ms(gXlsxProfile.rowsZipReadNs) &
+      " rowsTokenizeMs=" & ms(gXlsxProfile.rowsTokenizeNs) &
+      " rowsCellBuildMs=" & ms(gXlsxProfile.rowsCellBuildNs) &
+      " rowsYieldMs=" & ms(gXlsxProfile.rowsYieldNs) &
+      " sharedStringsCount=" & $gXlsxProfile.sharedStringsCount &
+      " rowsCount=" & $gXlsxProfile.rowsCount &
+      " cellsCount=" & $gXlsxProfile.cellsCount
+else:
+  template profTime*(field: untyped, body: untyped) =
+    body
+  template profTimeAccum*(accNs: var int64, body: untyped) =
+    body
 
 const
   MaxRows = 1_048_576
@@ -2724,9 +2789,7 @@ proc loadSheetMetadata(reader: XlsxReader, sheet: XlsxStreamSheet) =
       of xtStart:
         if token.localIs("sheetData"):
           # sheetData is the bulk of the worksheet; skip it at token level by
-          # draining until its matching end tag. We still tokenize (cheap to
-          # branch) but avoid building metadata structures. The metadata pass
-          # only needs elements outside sheetData.
+          # draining until its matching end tag.
           var depth = 1
           while depth > 0:
             let t2 = tokenizer.next()
@@ -3214,8 +3277,11 @@ proc loadDocumentProperties(reader: XlsxReader) =
 proc openReader*(path: string, options = defaultReaderOptions()): XlsxReader =
   ## Open `path` for streaming reads without loading whole worksheets.
   ## `options` selects how `sharedStrings.xml` is stored and decoded.
+  when defined(xlsxProfile):
+    let tOpen = getMonoTime()
   result = XlsxReader(options: options)
-  result.pkg = openPackage(path, password = options.password)
+  profTime(openPackageNs):
+    result.pkg = openPackage(path, password = options.password)
   try:
     var workbookPart = ""
     for rel in result.pkg.relationships():
@@ -3228,32 +3294,44 @@ proc openReader*(path: string, options = defaultReaderOptions()): XlsxReader =
       else:
         failStream("workbook relationship not found")
 
-    let
-      workbookXml = result.pkg.readPart(workbookPart)
-      rels = result.pkg.relationships(workbookPart)
-    var date1904 = false
-    for item in parseWorkbookSheets(workbookXml, date1904,
-                                    result.definedNames,
-                                    result.workbookProtection):
-      result.sheets.add XlsxStreamSheet(
-        name: item.name,
-        part: relationshipTarget(rels, item.rid, "/worksheet"),
-        index: result.sheets.len,
-        visibility: item.visibility,
-        reader: result
-      )
-    result.attachPrintSettings()
-    result.date1904 = date1904
-    result.loadStyles(workbookPart)
-    result.loadSharedStrings(workbookPart)
+    profTime(workbookParseNs):
+      let
+        workbookXml = result.pkg.readPart(workbookPart)
+        rels = result.pkg.relationships(workbookPart)
+      var date1904 = false
+      for item in parseWorkbookSheets(workbookXml, date1904,
+                                      result.definedNames,
+                                      result.workbookProtection):
+        result.sheets.add XlsxStreamSheet(
+          name: item.name,
+          part: relationshipTarget(rels, item.rid, "/worksheet"),
+          index: result.sheets.len,
+          visibility: item.visibility,
+          reader: result
+        )
+      result.attachPrintSettings()
+      result.date1904 = date1904
+    profTime(loadStylesNs):
+      result.loadStyles(workbookPart)
+    profTime(loadSharedStringsNs):
+      result.loadSharedStrings(workbookPart)
+    when defined(xlsxProfile):
+      gXlsxProfile.sharedStringsCount = int64(result.sharedStringCount)
     if result.options.readDocumentProperties:
-      result.loadDocumentProperties()
+      profTime(loadDocPropsNs):
+        result.loadDocumentProperties()
     if result.options.readSheetMetadata:
       for sheet in result.sheets:
-        result.loadTables(sheet)
-        result.loadComments(sheet)
-        result.loadDrawings(sheet)
-        result.loadSheetMetadata(sheet)
+        profTime(loadTablesNs):
+          result.loadTables(sheet)
+        profTime(loadCommentsNs):
+          result.loadComments(sheet)
+        profTime(loadDrawingsNs):
+          result.loadDrawings(sheet)
+        profTime(loadMetadataNs):
+          result.loadSheetMetadata(sheet)
+    when defined(xlsxProfile):
+      gXlsxProfile.openTotalNs += (getMonoTime() - tOpen).inNanoseconds
   except CatchableError:
     result.cleanupSharedStrings()
     result.pkg.close()
@@ -3415,8 +3493,16 @@ iterator rows*(sheet: XlsxStreamSheet): XlsxStreamRow =
     sharedMasters = initTable[int, tuple[formula, reference: string]]()
     running = true
 
+  var
+    profZipNs: int64 = 0
+    profLoopNs: int64 = 0
   while running:
+    when defined(xlsxProfile):
+      let tz0 = getMonoTime()
     let got = stream.read(buffer)
+    when defined(xlsxProfile):
+      profZipNs += (getMonoTime() - tz0).inNanoseconds
+      let tl0 = getMonoTime()
     if got > 0:
       tokenizer.addChunk(buffer.toOpenArray(0, got - 1))
     else:
@@ -3444,6 +3530,8 @@ iterator rows*(sheet: XlsxStreamSheet): XlsxStreamRow =
             failStream("row index outside Excel limits: " & $rowIndex)
           if rowIndex > nextRow:
             for gap in nextRow ..< rowIndex:
+              when defined(xlsxProfile):
+                inc gXlsxProfile.rowsCount
               yield XlsxStreamRow(index: gap, number: gap + 1, cells: @[])
           rowHidden = token.attrBool("hidden", false)
           rowOutline = token.attrInt("outlineLevel", -1)
@@ -3464,14 +3552,7 @@ iterator rows*(sheet: XlsxStreamSheet): XlsxStreamRow =
           formulaRef = ""
           sharedIndex = -1
           inlineText.setLen(0)
-          inlineState.runs.setLen(0)
-          inlineState.runText.setLen(0)
-          inlineState.inRun = false
-          inlineState.inProperties = false
-          inlineState.inText = false
-          inlineState.phoneticDepth = 0
-          inlineState.hasRuns = false
-          inlineState.runFont = default(Font)
+          inlineState = newRichTextState()
           style = token.attrInt("s", -1)
           kind = parseCellKindSlice(token.attrSlice("t"))
           if rSlice.len > 0:
@@ -3545,7 +3626,11 @@ iterator rows*(sheet: XlsxStreamSheet): XlsxStreamRow =
           if col > maxColSeen: maxColSeen = col
           if maxColSeen > bufHighWater: bufHighWater = maxColSeen
           inCell = false
+          when defined(xlsxProfile):
+            inc gXlsxProfile.cellsCount
         elif token.localIs("row") and inRow:
+          when defined(xlsxProfile):
+            inc gXlsxProfile.rowsCount
           yield buildRow(rowIndex, cells, maxColSeen, rowHidden, rowOutline, rowCollapsed)
           inRow = false
         elif token.localIs("sheetData"):
@@ -3558,8 +3643,15 @@ iterator rows*(sheet: XlsxStreamSheet): XlsxStreamRow =
       else:
         discard
 
+    when defined(xlsxProfile):
+      profLoopNs += (getMonoTime() - tl0).inNanoseconds
     if got == 0:
       break
+
+  when defined(xlsxProfile):
+    gXlsxProfile.rowsZipReadNs += profZipNs
+    gXlsxProfile.rowsTokenizeNs += profLoopNs
+    gXlsxProfile.rowsTotalNs += profZipNs + profLoopNs
 
   if tokenizer.next().kind == xtNeedMore:
     failStream("incomplete worksheet XML: " & sheet.part)

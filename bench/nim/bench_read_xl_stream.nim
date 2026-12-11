@@ -2,6 +2,8 @@
 
 import std/[cmdline, math, strutils]
 import ../../src/xlsx/reader
+when defined(xlsxProfile):
+  import ../../src/xlsx/reader/stream as streamProfile
 
 proc main() =
   if paramCount() != 1:
@@ -39,5 +41,7 @@ proc main() =
   reader.close()
   echo "count=", count, " number_sum=", numberSum.formatFloat(ffDecimal, 6),
     " text_length=", textLength, " errors=", errors
+  when defined(xlsxProfile):
+    echo streamProfile.xlsxProfileReport()
 
 main()
